@@ -204,6 +204,16 @@ td.bkc{white-space:nowrap;font-size:14px}td.bkc .mi{color:var(--ord);font-weight
 .tl li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
 .tl time{font:800 16px var(--disp);color:var(--navy2);white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:800;color:var(--navy2);background:var(--navyt);border-radius:20px;padding:1px 9px;margin-inline-end:6px}
+/* ---------- the presentations tab: one card per teachers' deck */
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
+.deck{display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--seal)}
+.dk-h{display:flex;gap:12px;align-items:flex-start}
+.dk-ic{flex:none;width:44px;height:44px;border-radius:10px;background:var(--seal);color:#fff;display:grid;place-items:center}
+.dk-ic svg{width:22px;height:22px}
+.deck h3{font-size:19px;line-height:1.4}
+.deck time{display:block;font:800 13px var(--disp);color:var(--muted);margin-top:3px}
+.dk-n{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.dk-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
 /* ---------- footer: the navy bar and the white logo tab of the notes */
 .ft{margin-top:48px;background:var(--navy);color:var(--onnavy)}
 .ft .wrap{display:flex;align-items:center;gap:18px;min-height:58px;font-size:14px}
@@ -257,7 +267,7 @@ td.bkc{white-space:nowrap;font-size:14px}td.bkc .mi{color:var(--ord);font-weight
   <div class="logo"><img src="img/face.png" alt=""><img src="img/word.png" alt="Professor" style="margin-top:4px"></div>
  </div>
  <div class="wrap"><nav class="tabs" aria-label="أقسام الموقع">
-  <a href="#home" data-v="home">اللوحة</a><a href="#files" data-v="files">الملفات</a><a href="#decisions" data-v="decisions">القرارات</a>
+  <a href="#home" data-v="home">اللوحة</a><a href="#files" data-v="files">الملفات</a><a href="#decisions" data-v="decisions">القرارات</a><a href="#decks" data-v="decks">العروض</a>
  </nav></div>
 </header>
 <main id="app" aria-live="polite"><div class="wrap"><p class="note loadnote">عم نجيب البيانات…</p></div></main>
@@ -330,6 +340,7 @@ function render(force){if(!force&&busy()){pending=true;return}pending=false;
  if(h.startsWith('s-')&&subjOf(h.slice(2)))app.innerHTML=vSubject(subjOf(h.slice(2)));
  else if(h==='files')app.innerHTML='<div class="wrap">'+vFiles()+'</div>';
  else if(h==='decisions')app.innerHTML='<div class="wrap">'+vDecisions()+'</div>';
+ else if(h==='decks')app.innerHTML='<div class="wrap">'+vDecks()+'</div>';
  else app.innerHTML='<div class="wrap">'+vHome()+'</div>';
  if(h==='files'){const q=document.getElementById('q');if(q&&filesQ){q.value=filesQ;filterFiles()}}}
 /* ---------------- the board */
@@ -405,15 +416,25 @@ function vFiles(){
   lessonRows.push({c:cOf(s.c),title:`${s.name} · ${l.title}`,sub:`${GL[s.grade]||''}${s.track?' '+(TL[s.track]||''):''} · ${PR[k]||k}${x.v?' · '+x.v:''} · ${ST[x.s||'']}`,files:x.files,order:(s.order??0)*1000+(l.n??0)})}}
  lessonRows.sort((a,b)=>a.order-b.order);
  const fr=r=>`<div class="frow" data-q="${esc((r.title+' '+r.sub+' '+(r.files||[]).map(f=>f.lp||f.u||'').join(' ')).toLowerCase())}"${r.c?` data-c="${r.c}"`:''}><div><b><bdi>${esc(r.title)}</bdi></b><div class="sub">${esc(r.sub)}</div></div><div class="files">${fileLinks(r.files)}</div></div>`;
- const groups=Object.entries(GROUPS).map(([g,label])=>{const list=S.refs.filter(r=>r.g===g).sort((a,b)=>(a.order??0)-(b.order??0));if(!list.length)return'';
+ const refs=S.refs.filter(r=>r.g!=='deck');
+ const groups=Object.entries(GROUPS).filter(([g])=>g!=='deck').map(([g,label])=>{const list=refs.filter(r=>r.g===g).sort((a,b)=>(a.order??0)-(b.order??0));if(!list.length)return'';
   return`<div class="fgroup"><h2>${esc(label)}</h2>${list.map(r=>fr({title:r.title,sub:[r.meta,r.date,r.note].filter(Boolean).join(' · '),files:r.files})).join('')}</div>`}).join('');
- const allF=[...S.refs.map(r=>r.files||[]),...lessonRows.map(r=>r.files)],nSite=allF.flatMap(F=>F.filter(f=>f&&safeU(f.u))).length,nLp=allF.flatMap(F=>F.filter(f=>f&&f.lp&&!f.u&&!hasTwin(F,f))).length;
- return`<section class="band"><h2>كل <em>الملفات</em></h2><p class="note">${num(nSite)} ملف عالموقع. «⤓» بينزّل الملف باسمه الكامل، و«↗» بيفتحه بتبويب جديد. ${nLp?num(nLp)+' ملف لسا عاللابتوب بس: زر «لابتوب» بينسخ مساره.':'وكل ملف عاللابتوب إلو نسخة هون.'}</p>
+ const allF=[...refs.map(r=>r.files||[]),...lessonRows.map(r=>r.files)],nSite=allF.flatMap(F=>F.filter(f=>f&&safeU(f.u))).length,nLp=allF.flatMap(F=>F.filter(f=>f&&f.lp&&!f.u&&!hasTwin(F,f))).length;
+ return`<section class="band"><h2>كل <em>الملفات</em></h2><p class="note">${num(nSite)} ملف عالموقع. «⤓» بينزّل الملف باسمه الكامل، و«↗» بيفتحه بتبويب جديد. ${nLp?num(nLp)+' ملف لسا عاللابتوب بس: زر «لابتوب» بينسخ مساره.':'وكل ملف عاللابتوب إلو نسخة هون.'} عروض المدرّسين بنافذة <a href="#decks">العروض</a>.</p>
  <input class="search" id="q" type="search" placeholder="دوّر على مادة، درس، أو ملف" aria-label="بحث بالملفات">
  <div class="fgroup"><h2>ملفات الدروس</h2>${lessonRows.map(fr).join('')}</div>${groups}<p class="muted" id="nores" hidden>ما في نتائج.</p></section>`}
 function filterFiles(){const q=(document.getElementById('q')?.value||'').trim().toLowerCase();filesQ=q;let n=0;
  document.querySelectorAll('.frow').forEach(r=>{const ok=!q||r.dataset.q.includes(q);r.hidden=!ok;if(ok)n++});
  document.querySelectorAll('.fgroup').forEach(g=>{g.hidden=!g.querySelector('.frow:not([hidden])')});const nr=document.getElementById('nores');if(nr)nr.hidden=n>0}
+/* ---------------- presentations */
+const DECK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/><path d="M10.5 8.2v3.6L13.6 10z" fill="currentColor"/></svg>';
+function deckCard(r){const F=(Array.isArray(r.files)?r.files:[]).filter(f=>f&&safeU(f.u)),main=F.find(f=>/\.html$/i.test(f.u));
+ return`<article class="card deck"><div class="dk-h"><span class="dk-ic">${DECK_IC}</span><div><h3><bdi>${esc(r.title)}</bdi></h3>${r.date?`<time>${esc(r.date)}</time>`:''}</div></div>
+  ${r.note?`<p class="dk-n">${esc(r.note)}</p>`:''}
+  <div class="dk-b">${main?`<a class="btn fill" href="${esc(main.u)}" target="_blank" rel="noopener">افتح العرض ↗</a>`:''}<span class="files">${fileLinks(F)}</span></div></article>`}
+function vDecks(){const list=S.refs.filter(r=>r.g==='deck').sort((a,b)=>(a.order??0)-(b.order??0));
+ return`<section class="band"><h2>عروض <em>المدرّسين</em></h2><p class="muted" style="margin-top:-6px">العروض اللي منقدّمها للأساتذة. «افتح العرض» بيشغّله بالمتصفح، و«⤓» بينزّله باسمه الكامل.</p>
+ ${list.length?`<div class="decks">${list.map(deckCard).join('')}</div>`:'<p class="muted">لسا ما في عروض.</p>'}</section>`}
 /* ---------------- decisions */
 function dItem(d){return`<li><time>${esc(d.date||'')}</time><div>${d.area?`<span class="tag">${esc(d.area)}</span>`:''}${esc(d.text)}${d.q?`<p class="dq">السؤال كان: ${esc(d.q)}</p>`:''}</div></li>`}
 const nU=n=>n===1?'وحدة وحدة':n===2?'وحدتين':n<=10?num(n)+' وحدات':num(n)+' وحدة';
