@@ -1,6 +1,8 @@
 <div dir="rtl">
 
-# أرشيف المنهاج التفاعلي · بروفيسور
+# أرشيف قديم · المنهاج التفاعلي · بروفيسور
+
+**الموقع الجديد** (الدروس من أول وجديد): https://omarntafji.github.io/professor-archive/curriculum/ ، بمجلد [`curriculum/`](curriculum/).
 
 **الموقع:** https://omarntafji.github.io/professor-archive/
 
