@@ -36,6 +36,6 @@ for d, _, fs in os.walk(ROOT):                                                  
         if re.search(r'\.(pdf|zip|docx?|pptx?|xlsx?)$', f, re.I): bad.append(f'{r}: ملف مصدر، مكانو بالمستودع الخاص')
         if os.path.getsize(p) > 95e6: bad.append(f'{r}: أكبر من 95 MB')
         if f.endswith(('.json', '.md')) and CONTACT.search(open(p, encoding='utf-8').read()): bad.append(f'{r}: فيه رقم أو رابط تواصل')
-T = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(REPO) if '.git' not in d.split(os.sep) for f in fs) / 1e6
+T = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(REPO) if '.git' not in d.split(os.sep) for f in fs) / 1e6 + (0 if os.path.isdir(os.path.join(REPO, 'f')) else 292)                       # نسخة خفيفة بلا ملفات الأرشيف القديم
 if T > 950: bad.append(f'حجم الموقع مع الأرشيف {T:.0f} MB، والحد 1000')
 print('\n'.join('✗ ' + b for b in bad) if bad else f'OK ({len(S)} مادة، الحجم {T:.0f} MB)'); sys.exit(1 if bad else 0)
