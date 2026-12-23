@@ -31,7 +31,7 @@ svg text{direction:ltr}svg text.ar{direction:rtl}
 .tex{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
 .tex.d{display:block;text-align:center;margin:.1em 0}
 :is(.col p,.col li,.law,.warn,.qp) .tex:not(.d):has(.mfrac){padding-block:.13em}
-:is(.nst p,.qt,.why,.giv,.wx p,.col p,.law,.warn) .tex:not(.d):not(:has(.mfrac)),:is(.nst p,.qt,.why,.giv,.wx p,.col p,.law,.warn) .tex:not(.d):not(:has(.mfrac)) .katex{line-height:0}   /* رقم جوّا جملة: ما بيرفع السطر */   /* كسر داخل السطر: ما بيلزق بالسطر اللي تحتو */
+:is(.nst p,.qt,.why,.giv,.wx p,.col p,.law,.warn) .tex:not(.d):not(:has(.mfrac,.rlap)),:is(.nst p,.qt,.why,.giv,.wx p,.col p,.law,.warn) .tex:not(.d):not(:has(.mfrac,.rlap)) .katex{line-height:0}   /* رقم جوّا جملة: ما بيرفع السطر (إلا ≠: خطّو المايل بيطلع من مكانو بلا ارتفاع سطر) */   /* كسر داخل السطر: ما بيلزق بالسطر اللي تحتو */
 .katex{font-size:1.08em;line-height:1.2;direction:ltr;unicode-bidi:isolate}   /* حتى K.tex(...) اللي بتنحط بلا .tex ما بتنقلب بالعربي */
 .katex-display{margin:.3em 0 .15em !important}
 .solstep .tex.d{font-size:1.12em;color:var(--q-title)}
@@ -235,6 +235,8 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 .nst{display:flex;gap:16px;align-items:flex-start}.nst>i{flex:none;width:46px;height:46px;margin-top:3px;border-radius:50%;background:var(--c-acc);color:#fff;font:800 26px/48px Alx;text-align:center;font-style:normal}
 .nst>div{flex:1;min-width:0;display:flex;flex-direction:column}.nst p{margin:0;font:600 36px/1.45 Taj;color:var(--c-title)}.col .nst p{font-weight:500}
 .nst .fm{direction:ltr;font-size:42px;white-space:nowrap;line-height:1.2;color:var(--c-title);padding:6px 0 2px}.nst .row{display:flex;align-items:center;gap:20px}.nst .row>p{flex:none}.col .nst .fm{font-size:38px}.nst .row>.fm{margin-inline-start:auto}.col .nst .row>.fm{font-size:35px}.nst .row>.wl{flex:1}
+/* خطوة بلا نص: الرقم قبال الصيغة */
+.col .nst.nt>i{margin-top:24px}.wcard .nst.nt>i{align-self:flex-end;margin-bottom:30px}
 /* قاعدة بتنكتب على أسطر: السؤال، سطرين بيطلع عليهن الجواب، ومثال */
 .rmb{background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:16px 24px 14px}.rmb>p{margin:0;font:600 35px/1.42 Taj;color:var(--c-title)}.rmb>p b{color:var(--c-acc)}
 .rmf{min-height:104px;margin-top:2px;background:repeating-linear-gradient(transparent 0 49px,rgba(34,48,127,.26) 49px 52px);font:700 34px/52px Taj;color:var(--c-acc);touch-action:none;cursor:crosshair}
@@ -250,6 +252,7 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 .wh{display:flex;align-items:center;gap:28px;margin-bottom:14px;color:var(--c-title)}.wh>b{flex:none;background:var(--c-acc);color:#fff;border-radius:40px;padding:9px 28px 6px;font:800 34px/1.4 Taj}.wh .tex{font-size:50px}
 .wx{display:flex;gap:18px;align-items:flex-start;min-height:106px}.wx>i{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c-acc);color:#fff;font:800 33px/64px Alx;text-align:center;font-style:normal}.wx>p{margin:0;padding-top:4px;font:700 36px/1.42 Taj;color:var(--c-title)}
 .wf{display:flex;justify-content:center;font-size:62px;line-height:1.2;color:var(--c-title);padding:4px 0 0}
+.wf.sent{display:block;text-align:center;font:700 46px/1.5 Taj}.wf.sent .tex{font-size:1.12em}   /* تمرين بجملة: «7/12 من العدد 18» */
 /* نص عاليمين، وعاليسار مساحة مسطّرة كاملة للأستاذ */
 .brd{position:absolute;left:70px;right:70px;top:140px;bottom:62px;display:grid;grid-template-columns:minmax(0,var(--bw,760px)) minmax(0,1fr);gap:44px}
 .rcol{min-width:0;display:flex;flex-direction:column;gap:18px}.rcol>p{margin:0;font:500 36px/1.5 Taj;color:var(--c-title)}.brd>.wcard{padding:16px 40px 40px}
@@ -885,7 +888,7 @@ body{
   /* ---------- اختيار من متعدّد ---------- */
   document.querySelectorAll('.opts').forEach((box) => {
     const opts = [...box.querySelectorAll('.opt')], host = box.parentElement;
-    box._rv = (on) => { const y = opts.find((x) => x.dataset.ok === '1'); if (on) { if (y && !y.classList.contains('ok')) y.click(); } else if (y && y.classList.contains('ok')) { opts.forEach((x) => x.classList.remove('ok', 'no')); const w = host.querySelector('.why'); if (w) w.innerHTML = ''; } };
+    box._rv = (on) => { const y = opts.find((x) => x.dataset.ok === '1'); if (on) { if (y && !y.classList.contains('ok')) y.click(); } else if (y && y.classList.contains('ok')) { opts.forEach((x) => x.classList.remove('ok', 'no')); const w = host.querySelector('.why'), L = LABS[slides[cur].dataset.lab]; if (w) w.innerHTML = ''; if (L && L.unpick) L.unpick(); } };      // الرجعة: بينشال الجواب ورسمتو
     opts.forEach((o, i) => (o.onclick = () => {
       opts.forEach((x) => x.classList.remove('ok', 'no'));
       o.classList.add(o.dataset.ok === '1' ? 'ok' : 'no');
@@ -1048,6 +1051,7 @@ window.SC = (() => {
       enter() { cur = -1; },
       leave() { if (stop) stop(); stop = null; },
       pick(i, ok) { if (!o.pick) return; if (stop) stop(); all(Math.min(cur + i0, N.length)); pk.innerHTML = ''; const f = o.pick(pk, i, ok, sl); if (f) stop = tween(o.pms || 1100, f, () => f(1, 1)); },
+      unpick() { if (stop) stop(); stop = null; pk.innerHTML = ''; },                      // رجعنا لقبل الجواب
       step(k) {
         const n = k + i0, fwd = cur >= 0 && k === cur + 1 && n <= N.length;
         if (stop) { stop(); stop = null; }
