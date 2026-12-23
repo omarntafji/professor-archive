@@ -772,7 +772,7 @@ body{
     else if (k === 'p' || k === 'P' || k === 'ح') PEN.toggle();
     else if (k === 'c' || k === 'C' || k === 'ؤ') PEN.clear();
     else if (k === 'Escape') PEN.off();
-    else if (k === 'f' || k === 'F' || k === 'ب') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+    else if (k === 'f' || k === 'F' || k === 'ب') { if (window.__full) window.__full(); }                       // kit/fullbtn.js
   });
   // بالعربي «التالي» عاليسار، وباللغات عاليمين (متل الأسهم)
   const [bL, bR] = document.querySelectorAll('#nav button');
@@ -1483,5 +1483,21 @@ window.SC = (() => {
   btn.onclick = () => (open ? shut() : show());
   addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input,textarea'))) return; if (['i', 'I', 'ه'].includes(e.key)) { open ? shut() : show(); } else if (open && e.key === 'Escape') shut(); else if (!open || ['f', 'F', 'ب', 'Tab', 'Enter', ' '].includes(e.key)) return; e.stopImmediatePropagation(); e.preventDefault(); }, true);
   window.__toc = { show, shut, read, get open() { return open; } };
+})();
+</script><script>/* زر ملء الشاشة بشريط التنقّل: الشاشات التفاعلية والتابلت بلا لوحة مفاتيح، فحرف F ما بينفع معهن (المستخدم سأل عن شاشات أندرويد 23/12/2026).
+   ملف لحالو بلا أي اعتماد على المحرّك: الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة. وين المتصفّح ما بيدعم ملء الشاشة (آيفون)، الزر ما بيطلع. */
+(() => {
+  'use strict';
+  const D = document, E = D.documentElement, nav = D.getElementById('nav'), deck = D.getElementById('deck'); if (!nav || nav.querySelector('.fsb')) return;
+  const ask = E.requestFullscreen || E.webkitRequestFullscreen, quit = D.exitFullscreen || D.webkitExitFullscreen; if (!ask || !(D.fullscreenEnabled || D.webkitFullscreenEnabled)) return;
+  const AR = E.dir !== 'ltr', on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), b = D.createElement('button'); let hidden = false;
+  b.className = 'fsb'; b.type = 'button'; b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:62px;margin-inline-start:4px;background:rgba(255,255,255,.14)';
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path/></svg>';
+  const paint = () => { const f = on(); b.firstChild.firstChild.setAttribute('d', f ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); b.title = AR ? (f ? 'الخروج من ملء الشاشة (F)' : 'ملء الشاشة (F)') : (f ? 'Exit full screen (F)' : 'Full screen (F)'); b.setAttribute('aria-label', b.title); };
+  const flip = () => { try { const p = on() ? quit.call(D) : ask.call(E, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* المتصفّح رفض */ } };      // navigationUI: أزرار أندرويد التحتانية بتختفي كمان
+  b.addEventListener('pointerdown', () => { hidden = !!(deck && deck.classList.contains('idle')); });                    // الشريط كان مخفي: هاللمسة بتبيّنو بس
+  b.addEventListener('click', () => { if (hidden) { hidden = false; return; } flip(); b.blur(); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => D.addEventListener(e, paint)); paint(); nav.appendChild(b); window.__full = flip;
+  nav.style.transform = 'none'; nav.style[AR ? 'right' : 'left'] = '772px'; if (AR) nav.style.left = 'auto';                 // الشريط صار أعرض: طرفو بيضل عند حافة المسرح، وما بيطلع فوق العمود
 })();
 </script><script>K.start();</script></body></html>
