@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; worker-src 'self'">
+<title>قسّم PDF · المنهاج التفاعلي</title>
+<link rel="icon" type="image/png" href="../img/face.png">
+<link rel="stylesheet" href="../site.css">
+<style>
+main .wrap{max-width:820px}
+.drop{display:block;border:2.5px dashed var(--navyl);border-radius:14px;background:var(--card);padding:clamp(28px,5vw,48px) 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:var(--or);background:var(--ort)}
+.drop b{display:block;font:800 clamp(21px,3vw,26px)/1.4 var(--disp)}.drop span{color:var(--muted)}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2.5px solid var(--navy2);outline-offset:3px}
+.go{margin-top:22px}.go h2{overflow-wrap:anywhere}
+.prog{height:12px;border-radius:8px;background:var(--navyt);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.pcs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.pcs li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.pcs b{flex:1 1 200px;overflow-wrap:anywhere}.pcs small{color:var(--muted);white-space:nowrap}
+.where{margin-top:26px}.where .pick{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}.where select{flex:1 1 220px;min-height:46px;border:1.5px solid var(--navyl);border-radius:10px;background:var(--card);padding:0 12px;font-weight:700}
+.where ol{margin:0;padding-inline-start:22px;color:var(--ink2)}.where li{margin:4px 0}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><div><div class="kick"><i></i>بروفيسور · المنهاج التفاعلي</div><h1>قسّم <em>PDF</em></h1></div><a class="logo" href="../" aria-label="الموقع"><img src="../img/face.png" alt=""><img src="../img/word.png" alt="Professor"></a></div>
+<div class="wrap"><nav class="tabs" aria-label="أقسام الموقع"><a href="../#bac">البكالوريا</a><a href="../#trans">الانتقالي</a><a href="./" aria-current="page">قسّم PDF</a><a href="../../">الأرشيف القديم ↗</a></nav></div></header>
+<main><div class="wrap band">
+ <p class="lead">بيقسم الكتاب الكبير لقطع أقل من 25 MB لترفعها على مستودع المصادر. التقسيم عم يصير على جهازك: الملف ما بيطلع منو.</p>
+ <label class="drop" id="drop"><b>اختار ملف PDF، أو اسحبو لهون</b><span>كتاب، نوطة، أو ملف دورات</span><input type="file" id="f" accept="application/pdf,.pdf"></label>
+ <section class="go" id="go" hidden aria-live="polite"><h2 id="nm"></h2><div class="prog"><i id="bar"></i></div><p id="st" class="muted"></p><p><button class="btn or" id="all" hidden>نزّل كل القطع</button></p><ul class="pcs" id="ps"></ul></section>
+ <section class="where card" id="where"><h2>وين بترفعهن؟</h2><div class="pick"><select id="fo" aria-label="المادة"></select><select id="ty" aria-label="نوع الملف"></select></div>
+  <p><a class="btn" id="up" target="_blank" rel="noopener">افتح مجلد الرفع ↗</a></p>
+  <ol><li>اسحب القطع كلها لصفحة GitHub اللي بتفتح.</li><li>اكبس الزر الأخضر <b dir="ltr">Commit changes</b>.</li><li>خبّر Claude إنك رفعت الملف، وهو بيرتّب الفهرس.</li></ol></section>
+</div></main>
+<script>
+'use strict';
+const $ = (i) => document.getElementById(i), MAX = 24e6, mb = (n) => (n / 1e6).toFixed(1) + ' MB', pad = (n, w) => String(n).padStart(w, '0');
+let W = null, urls = [], names = [];
+function save(u, n) { const a = document.createElement('a'); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); }
+function begin(file) {
+  if (!file) return; if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { $('go').hidden = false; $('nm').textContent = file.name; $('st').textContent = 'هاد مو ملف PDF.'; return; }
+  if (W) W.terminate(); urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; names = []; $('ps').innerHTML = ''; $('all').hidden = true; $('go').hidden = false; $('bar').style.width = '3%';
+  const base = file.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|#%&]+/g, ' ').trim(); $('nm').textContent = `${file.name} (${mb(file.size)})`; $('st').textContent = 'عم نقرا الملف…'; let n = 0;
+  W = new Worker('worker.js');
+  W.onerror = () => { $('st').textContent = 'المتصفّح ما شغّل المقسّم. جرّب Chrome أو Edge محدّث.'; };
+  W.onmessage = ({ data: m }) => {
+    if (m.t === 'pages') { n = m.n; $('st').textContent = `${n} صفحة. عم نقسم…`; }
+    if (m.t === 'small') { $('bar').style.width = '100%'; $('st').textContent = 'الملف أصغر من 25 MB: ارفعو متل ما هو، بلا تقسيم.'; }
+    if (m.t === 'piece') {
+      const w = String(n).length < 3 ? 3 : String(n).length, name = `${base}_ص${pad(m.from, w)}-${pad(m.to, w)}.pdf`, b = new Blob([m.buf], { type: 'application/pdf' }), u = URL.createObjectURL(b); urls.push(u); names.push(name);
+      const li = document.createElement('li'), t = document.createElement('b'), s = document.createElement('small'), k = document.createElement('button'); t.textContent = `الصفحات ${m.from} لـ ${m.to}`; s.textContent = mb(b.size) + (m.big ? ' · صفحة وحدة أكبر من 25 MB' : ''); k.className = 'btn sm'; k.textContent = 'نزّل ⤓'; k.onclick = () => save(u, name); li.append(t, s, k); $('ps').append(li);
+      $('bar').style.width = (m.to / n * 100) + '%'; $('st').textContent = m.to < n ? `خلصت ${m.to} من ${n} صفحة…` : ''; }
+    if (m.t === 'done') { $('st').textContent = `خلص: ${names.length} قطع، ${n} صفحة.`; $('all').hidden = false; }
+    if (m.t === 'error') { $('bar').style.width = '0'; $('st').textContent = /password/i.test(m.m) ? 'الملف إلو كلمة سر. افتحو بكلمتو، واطبعو PDF من جديد، وبعدها قسّمو.' : 'ما قدرنا نقرا الملف. إذا بيفتح عندك عادي، اطبعو PDF من جديد وجرّب مرّة تانية.'; console.warn(m.m); }
+  };
+  W.postMessage({ file, max: MAX });
+}
+$('all').onclick = async () => { for (let i = 0; i < urls.length; i++) { save(urls[i], names[i]); await new Promise((r) => setTimeout(r, 700)); } };
+$('f').onchange = (e) => begin(e.target.files[0]);
+const D = $('drop'); ['dragover', 'dragenter'].forEach((t) => addEventListener(t, (e) => { e.preventDefault(); D.classList.add('on'); })); ['dragleave', 'drop'].forEach((t) => addEventListener(t, (e) => { e.preventDefault(); D.classList.remove('on'); })); addEventListener('drop', (e) => begin(e.dataTransfer.files[0]));
+fetch('../data/subjects.json', { cache: 'no-cache' }).then((r) => r.json()).then((S) => {
+  const F = [...new Set(S.map((s) => s.up).filter(Boolean))], q = new URLSearchParams(location.hash.slice(1)); F.forEach((f) => $('fo').add(new Option(f, f))); if (F.includes(q.get('m'))) $('fo').value = q.get('m');
+  const link = () => { const bac = $('fo').value.startsWith('12'), was = $('ty').value || q.get('n') || 'الكتاب'; $('ty').innerHTML = ''; ['الكتاب', 'النوط'].concat(bac ? ['الدورات'] : []).forEach((t) => $('ty').add(new Option(t, t))); if ([...$('ty').options].some((o) => o.value === was)) $('ty').value = was; url(); };
+  const url = () => { $('up').href = 'https://github.com/omarntafji/professor-sources/upload/main/' + encodeURIComponent($('fo').value) + '/' + encodeURIComponent($('ty').value); }; $('fo').onchange = link; $('ty').onchange = url; link();
+}).catch(() => { $('where').hidden = true; });
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+qpdf.js, qpdf.wasm: @neslinesli93/qpdf-wasm 0.3.1, ISC License, Copyright (c) 2026 Tommaso Pifferi. https://github.com/neslinesli93/qpdf-wasm
+QPDF: Apache License 2.0, Copyright (c) Jay Berkenbilt. https://github.com/qpdf/qpdf
