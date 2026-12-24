@@ -408,7 +408,62 @@ i.cf{font-style:normal;font-weight:800;margin-right:.1em}
 #idx a:hover{background:rgba(255,255,255,.12)}#idx a.on,#idx a.on:hover{background:#F86800;color:#fff}#idx a.on small{color:#fff}
 
 /* حتى ما يوصل آخر حرف بالعنوان بأول حرف من النص بعدو («نوعه تطافر»، «لاحظ النوى») */
-.solstep .lb,.note>b:first-child{display:inline-block}</style></head>
+.solstep .lb,.note>b:first-child{display:inline-block}</style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
+   انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
+   هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
+   اللابتوب ما بيتغيّر عليه شي. ملف لحالو، ومكانو بأول الصفحة (head) قبل المحرّك. للتجربة على أي جهاز: ?screen=1 بآخر الرابط، و?screen=0 بيرجّع المورف. */
+(() => {
+  'use strict';
+  const W = window, D = document, N = navigator, ask = /[?&]screen=([01])/.exec(location.search);
+  const android = /Android/i.test(N.userAgent) || (N.maxTouchPoints > 0 && /Linux/.test(N.userAgent) && !/CrOS/.test(N.userAgent));      // كروم عالشاشات الكبيرة بيقدّم حالو «Linux» بلا كلمة أندرويد (وضع سطح المكتب، بيشتغل لحالو من 10 بوصة و8 GB وفوق): لمس مع Linux يعني شاشة أندرويد
+  if (ask ? ask[1] === '0' : !android) return;
+  const LIFE = 600, OUT = 200, CAP = 1.25, now = () => performance.now(); let last = 0; W.__lite = { warmed: 0, dpr: W.devicePixelRatio };
+  D.documentElement.classList.add('lite');
+  D.head.appendChild(D.createElement('style')).textContent = '.lite .sl.on,.lite .sl.lt-old{will-change:opacity}.lite .sl.lt-old{display:block;z-index:4;pointer-events:none}.lite .sl.lt-warm{display:block;opacity:0;z-index:-2;pointer-events:none}.lite #pen:not(.on):not(.ink){visibility:hidden}';
+
+  /* دقة لوحات Canvas و3D: الكتابة والرسم العادي (SVG) بيضلّو بدقة الشاشة الكاملة */
+  const dp = Object.getOwnPropertyDescriptor(W, 'devicePixelRatio');
+  if (dp && dp.get && dp.configurable) Object.defineProperty(W, 'devicePixelRatio', { configurable: true, get: () => Math.min(dp.get.call(W), CAP / ((D.getElementById('deck') || {}).__k || 1)) });
+
+  /* الانتقال: المحرّك بينادي startViewTransition متل العادة، وهون بيصير تلاشي بلا تصوير طبقات */
+  const rest = (s) => { const P = W.__deck, o = W.K.LABS[s.dataset.lab], c = o && o.sc && o.sc.cv; if (c && c.width && o.sc.size && o.sc.paint && s !== P.slides[P.cur]) c.width = c.height = 0; };      // لوحة شريحة مو ظاهرة: ذاكرتها بتفضى (8 MB للوحدة)، وبترجع لحالها بـ size() وقت بتنفتح
+  const EDGE = ['seam', 'colhd', 'num', 'colft', 'flogo', 'plogo'].map((x) => '#' + x).join(), seen = () => new Map([...D.querySelectorAll(EDGE)].map((e) => [e, e.getClientRects()[0]]).filter((x) => x[1]).map(([e, r]) => [e, Math.round(r.left)]));
+  D.startViewTransition = (update) => {
+    const P = W.__deck, A = P.slides[P.cur], was = seen(), anims = []; let done, bad = null, over = false; const finished = new Promise((r) => { done = r; });
+    const end = () => { if (over) return; over = true; A.classList.remove('lt-old'); A.style.removeProperty('--split'); anims.forEach((a) => a.cancel()); P.slides.forEach(rest); last = now(); done(); };
+    const rise = (e, dl, du) => anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: du, delay: dl, fill: 'backwards', easing: 'ease' }));
+    A.style.setProperty('--split', getComputedStyle(D.body).getPropertyValue('--split')); A.classList.add('lt-old'); last = now();      // عرض العمود تبع القديمة بيضل متل ما هو لحد ما تختفي
+    try { update(); } catch (e) { bad = e; }
+    const B = P.slides[P.cur];
+    if (bad || A === B || !A.animate) end();
+    else {
+      B.querySelectorAll('[style*="view-transition-name"]').forEach((c) => { if (!c.matches('.stage,.col,.full,svg,canvas')) rise(c, 70, 260); });      // العنوان والنص اللي إلهن مثيل: الجديد بيطلع والقديم عم يروح
+      seen().forEach((x, e) => { if (was.get(e) !== x) rise(e, 60, 200); });                                                                           // رأس العمود وخط التقسيم: لما يرجعو بعد شريحة كاملة، أو يغيّرو مكانهن
+      const a = A.animate([{ opacity: 1, easing: 'ease-out' }, { opacity: 0, offset: OUT / LIFE }, { opacity: 0 }], { duration: LIFE, fill: 'forwards' }); anims.push(a); a.onfinish = end; setTimeout(end, LIFE * 4);
+    }
+    const ok = Promise.resolve(); return { ready: ok, updateCallbackDone: bad ? Promise.reject(bad) : ok, finished, skipTransition: end };
+  };
+
+  /* الرسمات بتنبنى قبل وقتها: الأقرب للشريحة الحالية أول. قبل أول لمسة ورا بعض، وبعدها بس لما ما يكون في انتقال ولا لمس */
+  const warm = () => {
+    const P = W.__deck, L = W.K && W.K.LABS; if (!P || !L) return; const S = P.slides, n = S.length, wait = () => !!D.querySelector('#fs-launch:not([hidden])');
+    const one = () => {
+      if (D.hidden || P.trans || now() - last < 700) { setTimeout(one, 200); return; }
+      let s = null; for (let d = 1; d < n && !s; d++) { const x = S[(P.cur + d) % n], o = L[x.dataset.lab]; if (o && !o.done) s = x; } if (!s) { W.__lite.ready = true; return; }
+      const o = L[s.dataset.lab]; o.done = 1; s.classList.add('lt-warm');
+      try { if (o.init) o.init(s); if (o.sc && o.sc.size && o.sc.paint) { o.sc.size(); o.sc.paint(); } } catch (e) { console.warn('warm', s.dataset.lab, e); }
+      s.classList.remove('lt-warm'); rest(s); W.__lite.warmed++; setTimeout(one, wait() ? 16 : 90);
+    };
+    one();
+  };
+  ['keydown', 'pointerdown', 'pointermove'].forEach((e) => addEventListener(e, (v) => { if (e !== 'pointermove' || v.buttons) last = now(); }, { capture: true, passive: true }));
+  addEventListener('load', () => {
+    const cv = D.getElementById('pen');
+    if (cv) { const c = cv.getContext('2d'), { stroke, clearRect } = CanvasRenderingContext2D.prototype; c.stroke = function (...a) { cv.classList.add('ink'); return stroke.apply(this, a); }; c.clearRect = function (...a) { cv.classList.remove('ink'); return clearRect.apply(this, a); }; }
+    Promise.all([...(D.fonts || [])].map((f) => f.load().catch(() => 0))).then(() => D.fonts && D.fonts.ready).then(() => setTimeout(warm, 300));      // كل الخطوط أول: كتابة Canvas بتنرسم فيها من أول مرة
+  });
+})();
+</script></head>
 <body data-full="0" data-lay="n"><svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="gP" cx=".36" cy=".32" r=".74"><stop offset="0" style="stop-color:var(--p-hi)"/><stop offset=".5" style="stop-color:var(--pc)"/><stop offset="1" style="stop-color:var(--p-lo)"/></radialGradient>
 <radialGradient id="gN" cx=".36" cy=".32" r=".74"><stop offset="0" style="stop-color:var(--n-hi)"/><stop offset=".5" style="stop-color:var(--nc)"/><stop offset="1" style="stop-color:var(--n-lo)"/></radialGradient>
@@ -888,7 +943,7 @@ i.cf{font-style:normal;font-weight:800;margin-right:.1em}
     }
     function redraw() { cx.clearRect(0, 0, 1920, 1080); strokes().forEach(line); }
     const pt = (e) => { const r = deck.getBoundingClientRect(), k = deck.__k; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
-    function begin(e) { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ما في مؤشّر فعّال */ } drawing = { c: col, w: 6, p: [pt(e)] }; strokes().push(drawing); redraw(); }
+    function begin(e) { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ما في مؤشّر فعّال */ } drawing = { c: col, w: window.__penW || 6, p: [pt(e)] }; strokes().push(drawing); redraw(); }
     cv.addEventListener('pointerdown', (e) => { if (on) begin(e); });
     cv.addEventListener('pointermove', (e) => { if (!drawing) return; drawing.p.push(pt(e)); redraw(); });
     const end = () => { drawing = null; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -2583,20 +2638,64 @@ i.cf{font-style:normal;font-weight:800;margin-right:.1em}
   /* أسهم المعادلات بترتسم بالـ CSS */
   document.querySelectorAll('.op').forEach((e) => { if (e.textContent.trim() === '→') e.classList.add('arw'); });
 })();
-</script><script>K.start();</script><script>/* زر ملء الشاشة بشريط التنقّل: الشاشات التفاعلية والتابلت بلا لوحة مفاتيح، فحرف F ما بينفع معهن (المستخدم سأل عن شاشات أندرويد 23/12/2026).
-   ملف لحالو بلا أي اعتماد على المحرّك: الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة. وين المتصفّح ما بيدعم ملء الشاشة (آيفون)، الزر ما بيطلع. */
+</script><script>K.start();</script><script>/* زر ملء الشاشة من قلب الملف: شاشات التصوير أندرويد، ومتصفّحها ما بيعمل ملء شاشة من عندو (طلب المستخدم 24/12/2026، على شكل الملف اللي بعتو).
+   أول ما ينفتح الدرس: «المس أي مكان لملء الشاشة»، وأول لمسة بتكبّر. وبشريط التنقّل زر بيكبّر وبيرجّع (وحرف F). البوينتر والأسهم بيشيلو الجملة وبيمشو بالدرس عادي.
+   ملف لحالو بلا أي اعتماد على المحرّك: الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة وبيبدّل النسخة القديمة منو. وين المتصفّح ما بيدعم ملء الشاشة (آيفون)، ما بيطلع شي. */
 (() => {
   'use strict';
-  const D = document, E = D.documentElement, nav = D.getElementById('nav'), deck = D.getElementById('deck'); if (!nav || nav.querySelector('.fsb')) return;
-  const ask = E.requestFullscreen || E.webkitRequestFullscreen, quit = D.exitFullscreen || D.webkitExitFullscreen; if (!ask || !(D.fullscreenEnabled || D.webkitFullscreenEnabled)) return;
-  const AR = E.dir !== 'ltr', on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), b = D.createElement('button'); let hidden = false;
-  b.className = 'fsb'; b.type = 'button'; b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:62px;margin-inline-start:4px;background:rgba(255,255,255,.14)';
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path/></svg>';
-  const paint = () => { const f = on(); b.firstChild.firstChild.setAttribute('d', f ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); b.title = AR ? (f ? 'الخروج من ملء الشاشة (F)' : 'ملء الشاشة (F)') : (f ? 'Exit full screen (F)' : 'Full screen (F)'); b.setAttribute('aria-label', b.title); };
-  const flip = () => { try { const p = on() ? quit.call(D) : ask.call(E, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* المتصفّح رفض */ } };      // navigationUI: أزرار أندرويد التحتانية بتختفي كمان
-  b.addEventListener('pointerdown', () => { hidden = !!(deck && deck.classList.contains('idle')); });                    // الشريط كان مخفي: هاللمسة بتبيّنو بس
-  b.addEventListener('click', () => { if (hidden) { hidden = false; return; } flip(); b.blur(); });
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => D.addEventListener(e, paint)); paint(); nav.appendChild(b); window.__full = flip;
+  const D = document, E = D.documentElement, nav = D.getElementById('nav'), deck = D.getElementById('deck'); if (!nav || D.getElementById('fs-toggle')) return;
+  const ask = E.requestFullscreen || E.webkitRequestFullscreen, quit = D.exitFullscreen || D.webkitExitFullscreen, can = [D.fullscreenEnabled, D.webkitFullscreenEnabled]; if (!ask || !quit || (can.includes(false) && !can.includes(true))) return;
+  const AR = E.dir !== 'ltr', T = AR ? ['المس أي مكان لملء الشاشة', 'ملء الشاشة', 'الخروج من ملء الشاشة', 'تعذّر تفعيل ملء الشاشة في هذا المتصفّح'] : ['Tap anywhere for full screen', 'Full screen', 'Exit full screen', 'Full screen is not available in this browser'];
+  const on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), make = (t, id) => { const e = D.createElement(t); e.id = id; if (t === 'button') e.type = 'button'; return e; };
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, BIG = 'M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5', SMALL = 'M4 9h5V4M15 4v5h5M4 15h5v5M20 15h-5v5';
+  const s = D.createElement('style'), b = make('button', 'fs-toggle'), go = make('button', 'fs-launch'), msg = make('div', 'fs-notice'); let hidden = false, timer = 0;
+  s.textContent = '#fs-launch,#fs-notice{position:fixed;z-index:100;margin:0;border:0;padding:0;background:transparent;color:#fff;font:700 clamp(15px,1.55vw,30px)/1.45 Taj,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}'
+    + '#fs-launch{inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}#fs-launch span,#fs-notice{position:fixed;bottom:max(2vh,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:999px;background:#101a48;box-shadow:0 3px 14px #05081c40;border:1px solid #ffffff50;padding:.52em 1.05em}'
+    + '#fs-launch span{display:flex;align-items:center;gap:.6em}#fs-launch svg{color:#ffd23f;width:1.26em;height:1.26em}#fs-notice{pointer-events:none;bottom:12vh}#fs-launch[hidden],#fs-notice[hidden]{display:none}body.fs-wait :is(#nav,#pent){visibility:hidden}'
+    + '#nav #fs-toggle{display:inline-flex;align-items:center;justify-content:center;width:62px;margin-inline-start:4px;background:rgba(255,255,255,.14);touch-action:manipulation}@media(hover:hover){#nav #fs-toggle:hover{background:#F86800}}#fs-toggle svg{width:27px;height:27px}';
+  go.innerHTML = `<span dir="${AR ? 'rtl' : 'ltr'}">${icon(BIG)}${T[0]}</span>`; msg.setAttribute('role', 'status'); msg.textContent = T[3]; msg.hidden = go.hidden = true;
+  const away = () => { go.hidden = true; D.body.classList.remove('fs-wait'); };
+  const paint = () => { const f = on(); if (f) { away(); msg.hidden = true; } b.innerHTML = icon(f ? SMALL : BIG); b.title = `${T[f ? 2 : 1]} (F)`; b.setAttribute('aria-label', T[f ? 2 : 1]); b.setAttribute('aria-pressed', String(f)); };
+  const fail = () => { if (on()) return; clearTimeout(timer); msg.hidden = false; timer = setTimeout(() => { msg.hidden = true; }, 2800); };
+  const flip = () => { const f = on(); away(); msg.hidden = true; try { const p = f ? quit.call(D) : ask.call(E, { navigationUI: 'hide' }); if (p && p.then) p.then(paint, fail); else if (!f) setTimeout(fail, 900); } catch (e) { fail(); } };      // navigationUI: أزرار أندرويد التحتانية بتختفي كمان
+  b.addEventListener('pointerdown', () => { hidden = !!(deck && deck.classList.contains('idle')); });                    // الشريط كان مخفي: هاللمسة بتبيّنو بس، فما بيطلع الأستاذ من ملء الشاشة بالغلط
+  b.addEventListener('click', () => { if (hidden) { hidden = false; return; } flip(); b.blur(); }); go.addEventListener('click', flip);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => D.addEventListener(e, paint)); D.head.appendChild(s); nav.appendChild(b); D.body.append(go, msg); paint(); window.__full = flip;
   nav.style.transform = 'none'; nav.style[AR ? 'right' : 'left'] = '772px'; if (AR) nav.style.left = 'auto';                 // الشريط صار أعرض: طرفو بيضل عند حافة المسرح، وما بيطلع فوق العمود
+  if (on()) return;
+  go.hidden = false; D.body.classList.add('fs-wait');
+  addEventListener('keydown', (e) => {                                                                                    // البوينتر ولوحة المفاتيح: Enter والمسافة بيكبّرو، والباقي بيمشي بالدرس عادي
+    if (go.hidden || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); flip(); } else away();
+  }, true);
+})();
+</script><script>/* نقاط الكبسات بزاوية الشريحة (طلب المستخدم 24/12/2026): نقطة لكل كبسة عالبوينتر. الفاضية: لسا في كبسة. كلهن مليانين: الكبسة الجاية بتغيّر الشريحة. ولا نقطة: ما في كبسات، الجاية بتغيّرها فوراً.
+   ملف لحالو بلا أي اعتماد على المحرّك (متل fullbtn.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة. */
+(() => {
+  'use strict';
+  const D = document, deck = D.getElementById('deck'), P = window.__deck; if (!deck || !P || !P.maxOf || D.getElementById('clk')) return;
+  const s = D.createElement('style'), b = D.createElement('div'); b.id = 'clk'; b.setAttribute('aria-hidden', 'true');
+  s.textContent = '#clk{position:absolute;right:0;bottom:0;z-index:7;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;height:26px;padding:0 16px 0 19px;border-radius:17px 0 0 0;background:var(--c-acc,#223088);pointer-events:none;direction:ltr;view-transition-name:k-clk}'
+    + 'html[dir="ltr"] #clk{flex-direction:row}#clk[hidden]{display:none}#clk i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2.6px #fff;transition:background-color .25s}#clk i.on{background:#fff}#clk.many{gap:5px}#clk.many i{width:10px;height:10px;box-shadow:inset 0 0 0 2px #fff}'
+    + '::view-transition-group(k-clk){z-index:9;animation:none}::view-transition-old(k-clk){display:none}::view-transition-new(k-clk){animation:none}';
+  D.head.appendChild(s); deck.appendChild(b);
+  let c = -1, k = -1, n = 0;
+  const paint = () => {
+    if (P.cur === c && P.step === k) return; if (P.cur !== c) { c = P.cur; n = P.maxOf(c); b.innerHTML = '<i></i>'.repeat(n); b.hidden = !n; b.classList.toggle('many', n > 14); }
+    k = P.step; [...b.children].forEach((d, i) => d.classList.toggle('on', i < k));
+  };
+  new MutationObserver(paint).observe(deck, { subtree: true, attributes: true, attributeFilter: ['class'] });              // مع الكبسة نفسها، بلا تأخير
+  paint(); setInterval(paint, 150); window.__clk = paint;                                                                 // احتياط: كبسة ما غيّرت ولا صنف (رسمة Canvas بس)
+})();
+</script><script>/* سماكة القلم: أربع سماكات جنب الألوان، من رفيع لعريض جداً (طلب المستخدم 24/12/2026). المحرّك بيقرا window.__penW مع كل خط جديد، والمكتوب من قبل بيضل بسماكتو. آخر سماكة بتنحفظ للدرس الجاي.
+   ملف لحالو (متل fullbtn.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة. */
+(() => {
+  'use strict';
+  const D = document, bar = D.getElementById('pent'), un = bar && bar.querySelector('.un'); if (!un || bar.querySelector('.pw')) return;
+  const W = [3.5, 6, 11, 18], R = [7, 12, 19, 27], N = D.documentElement.dir !== 'ltr' ? ['خط رفيع', 'خط عادي', 'خط عريض', 'خط عريض جداً'] : ['Thin line', 'Normal line', 'Thick line', 'Extra thick line'], KEY = 'professor-pen-width';
+  const s = D.createElement('style'); let k = 1; try { const v = localStorage.getItem(KEY); if (W[v]) k = +v; } catch (e) { /* المتصفّح مانع التخزين */ }
+  s.textContent = '#pent .pw{display:none}#pent.open .pw{display:inline-flex;align-items:center;justify-content:center;width:42px;touch-action:manipulation}#pent .pw i{display:block;flex:none;border-radius:50%;background:#fff}#pent .pw.on{background:rgba(255,255,255,.3);box-shadow:0 0 0 3px #fff}#pent .pw.a{margin-inline-start:10px}#pent .pw.z{margin-inline-end:6px}';
+  const B = W.map((w, i) => { const b = D.createElement('button'); b.type = 'button'; b.className = 'pw' + (i ? '' : ' a') + (i === W.length - 1 ? ' z' : ''); b.title = N[i]; b.setAttribute('aria-label', N[i]); b.innerHTML = `<i style="width:${R[i]}px;height:${R[i]}px"></i>`; b.onclick = () => pick(i, 1); bar.insertBefore(b, un); return b; });
+  function pick(i, keep) { window.__penW = W[i]; B.forEach((b, j) => b.classList.toggle('on', i === j)); if (keep) try { localStorage.setItem(KEY, i); } catch (e) { /* بلا حفظ */ } }
+  D.head.appendChild(s); pick(k);
 })();
 </script></body></html>
