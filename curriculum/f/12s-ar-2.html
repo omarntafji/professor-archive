@@ -1528,7 +1528,9 @@ window.AR = (() => {
   function scene(name, n, build, o = {}) { let E, Z; const st = (i) => () => (e) => { E[i] = e; Z.d(E); }, q = Object.assign({ base(g, sl) { E = Array(n + 1).fill(0); Z = build(g, sl); Z.d(E); }, steps: [...Array(n)].map((_, i) => st(i + 1)), ms: 1100, tick: (u) => { if (Z && Z.a) Z.a(u); } }, o); if (o.intro) q.intro = st(0);
     let B0; const b0 = q.base; q.base = (g, sl) => { B0 = g; b0(g, sl); };      // صورة الخيار نافذة كاملة: المشهد الأصلي بيختفي تحتها، وبيرجع لما تنشال
     if (o.pick) q.pick = (pk, i, yes, sl) => { if (!pk.__mo) (pk.__mo = new MutationObserver(() => { if (!pk.firstChild) B0.style.visibility = ''; })).observe(pk, { childList: true }); B0.style.visibility = 'hidden'; return o.pick(pk, i, yes, sl); };
-    ENS.scene(name, q); }
+    /* إذا انقلبت الشريحة قبل ما تخلص حركة الخيار، بتنحطّ بآخرها: الرجعة عليها بتلاقيها كاملة */
+    let fin = null; if (q.pick) { const p = q.pick; q.pick = (...z) => { const f = p(...z); fin = f ? () => f(1, 1) : null; return f && ((e, t) => { if (e >= 1) fin = null; f(e, t); }); }; }
+    ENS.scene(name, q); const Lb = K.LABS[name], lv = Lb.leave; Lb.leave = () => { lv.call(Lb); if (fin) { fin(); fin = null; } }; }
   /* الرسم المتحرّك بطبقة لحالو فوق السما: السما ونجومها ما بتنرسم من جديد مع كل حركة (شاشات 4K) */
   const lay = (w) => { w.g.style.willChange = 'opacity'; return w; };
   const big = (g, sky, o) => lay(win(g, Object.assign({ sky }, o))), fig = (g, sky, o) => lay(win(g, Object.assign({ x: 0, y: 0, w: 860, h: 555, r: 18, sky }, o))), mq = (g, sky, o) => lay(win(g, Object.assign({ x: 36, y: 36, w: 1080, h: 1008, sky }, o)));
