@@ -387,6 +387,8 @@ body{
 .ro .cnt{font-size:34px;margin-top:6px}.ro .cnt b{color:#C24E00}
 /* قانون المسافة: سطر واحد طويل جوّا بطاقتو */
 .sl[data-lab="dist"] .katex-display{font-size:.86em}
+/* خط الجذر بقدّ الرقم اللي تحتو بالرسمات الصغيرة */
+.figp .katex svg{position:absolute;height:inherit}
 </style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
    انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
    هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
@@ -999,6 +1001,7 @@ body{
      S.net(O, U, V, { a: [-1, 3], b }) شبكة على مستوٍ، S.tick(P, Q, عدد)، S.arc(O, A, B, r, { c, n })، S.right(O, A, B)، S.line(P, Q, { a, b })، S.eq(tex, { y, size, slot }) صيغة عالمسرح (نفس slot: الجديدة بتاخد محل القديمة)، S.cam({ yaw, pitch, z })، S.view(['A', …]) كاميرا بتبيّن هالنقط كلها، S.span(P, Q, { t, off }) خط قياس، S.dim([قطع], .3)، S.now(قطع) بلا حركة.
    إحداثيات: S.axes({ lim: [[-1, 3], …], n: ['i', 'j', 'k'] }) معلم بشبكتو، S.way(M, { t: ['2\\vec{\\imath}', …] }) طريق x ثم y ثم z، S.wire(P, Q) علبة بين رأسين، S.co('A', { foot: true }) نقطة وجنبها A(2, 0, 1) ومسقطها. V3.num(1.5)، V3.tri([2, 0, -1], 'w').
    كرة ودائرة ومربّعات: S.ball(O, 3, { c, r0, from }) كرة شفّافة وخط استواها، S.ring(O, 2, { of: O, U, V }) دائرة على كرة (المخفي منها مقطّع)، S.sq('A', 'B', 'C', 'or', { t: 32 }) المربّع على [AB] برّا المثلث ABC ومساحتو جوّاه.
+   أثقال ومراكز: S.mass('A', 3, { c, t: '\\alpha', n, off }) كرة ثقل والعدد جوّاها (السالب مفرّغ، وt صيغة بدل العدد)، S.gather([['A', 1, { c }], ['B', 2]], 'G', 3, { c, seg, t }) الأثقال بتمشي على القطع لعند G وبتصير كرة بمجموعها. وS.vec(…, { cut: [عند البداية، عند النهاية] }) السهم بيوقف قبل الكرة.
      لوحة: tap(n, s) مع taps: ['A', 'B'] ← لمس نقطة بالرسمة نفسها.
    الكتابة المختصرة: أي خطوة ممكن تكون جملة، وقطعها بتطلع ورا بعض (والقوسين: سوا). الألوان: o برتقالي، y أصفر، c سماوي، g أخضر، v بنفسجي، r أحمر، w أبيض، b أزرق.
      'o:AB' شعاع · 'y:BF<DH' شعاع بينسحب من DH لـ BF · 'o:AB/u' واسمو u · '.g:F/M' نقطة مضوّاية عند F اسمها M · 'p:ABFE/o' وجه ملوّن · 's:AB/w' قطعة · 'd:AB/w' قطعة مقطّعة · 'n:AB/y' مستقيم · 't:EI/2' علامة تساوي · '~AB' خفّت · '-AB' شيل · '--' شيل كل اللي انرسم بالخطوات اللي قبل · '*:F/g' حلقة مضوّاية بلا اسم · '@-50,30' كاميرا · '_' استنّى.
@@ -1099,7 +1102,7 @@ window.V3 = (() => {
       const h = H0({ els: [g], dur: x.dur || 1, a, b, c: C, from: x.from && x.from.map(P), segs: () => [[a, b]], vec: true,
         ends(e) { if (h.from) return [mid3(h.from[0], a, e), mid3(h.from[1], b, e)]; return [a, mid3(a, b, e)]; },
         paint(m) {
-          if (!vis(h)) return; const [s, t] = h.ends(h.from ? h.e : Math.max(h.e, .02)), d = sub(t, s), l = len(d); if (l < 1e-9) { g.style.visibility = 'hidden'; return; }
+          if (!vis(h)) return; let [s, t] = h.ends(h.from ? h.e : Math.max(h.e, .02)); if (x.cut) { const p2 = prj(m, s), r2 = prj(m, t), z = Math.hypot(r2[0] - p2[0], r2[1] - p2[1]) || 1, [i, j] = Array.isArray(x.cut) ? x.cut : [0, x.cut], s0 = s; if (z > i + j + 8) { s = mid3(s0, t, i / z); t = mid3(s0, t, 1 - j / z); } } const d = sub(t, s), l = len(d); if (l < 1e-9) { g.style.visibility = 'hidden'; return; }
           const u = unit(d), hd = Math.min(w * 3.1 / m.s, l * .62), ro2 = w * 1.22 * Math.min(1, l * .62 * m.s / (w * 3.1) + .25), B = add(t, u, -hd), T2 = prj(m, t), B2 = prj(m, B), A2 = prj(m, s), dn = dot(u, m.D), al = ro2 * Math.abs(dn);
           let ax = [T2[0] - B2[0], T2[1] - B2[1]]; const l2 = Math.hypot(...ax); if (l2 < .5) { const z = prj(m, add(B, u, 1)); ax = [z[0] - B2[0], z[1] - B2[1]]; } const n = Math.hypot(...ax) || 1; ax = [ax[0] / n, ax[1] / n]; const nx = [-ax[1], ax[0]];
           const li = nx[0] * -.5 + nx[1] * -.86, sg = li >= 0 ? 1 : -1, ang = Math.atan2(ax[1], ax[0]) * 180 / Math.PI, sh2 = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]);
@@ -1227,6 +1230,20 @@ window.V3 = (() => {
         if (l) l.setAttribute('d', [...Array(k - 1)].map((_, i) => { const s = add(a, u, L * (i + 1) / k); return `M${z(s)}L${z(add(s, n, e))}` + ((i + 1) / k < h.e ? `M${z(add(a, n, L * (i + 1) / k))}L${z(add(b, n, L * (i + 1) / k))}` : ''); }).join(''));
       } }); if (x.t == null) return h; return S.par(h, S.word(add(M, n, L / 2), String(x.t), { t: true, c: x.tc || c, size: x.size || (fig ? 40 : 52), lw: x.lw || texw(String(x.t)), dir: [0, 0] }));
     };
+    /* ---------- أثقال ومركز أبعاد متناسبة ---------- */
+    /* ثقل v عند النقطة p: كرة والعدد جوّاها، وحجمها من الثقل. السالب مفرّغ. t: صيغة بدل العدد (بطاقة مدوّرة، متل 1 - \\alpha)، n: اسم النقطة برّاها، from: بتمشي من نقطة تانية، gone: بتختفي بس توصل، off: إزاحة بالبكسل */
+    S.mass = (p, v, x = {}) => {
+      const a = P(p), fr = x.from && P(x.from), neg = v < 0, c = x.c || (neg ? 're' : 'ye'), C = col(c), k = fig ? .82 : 1, g = el('g', {}, G.pt), O = x.off || [0, 0], ink = neg ? tint(C, '#FFFFFF', .25) : '#0B1240', skin = neg ? { fill: '#131F63', stroke: C, 'stroke-width': 5 * k } : { fill: COL[c] ? `url(#v3p-${c})` : C, stroke: '#0B1240', 'stroke-width': 2.5 }; let r, w2;
+      if (x.t != null) { const fs = x.size || (fig ? 32 : 38), w = texw(x.t.replace(/\\[a-z]+/g, 'x')) * fs + 26; r = fs * .72; w2 = w / 2; el('rect', Object.assign({ x: f1(-w2), y: f1(-r), width: f1(w), height: f1(2 * r), rx: f1(r) }, skin, neg ? {} : { fill: C }), g); mx(g, 0, 0, x.t, { size: fs, w: w + 60, h: 2 * r + 30 }).querySelectorAll('.katex').forEach((z) => { z.style.color = ink; }); }
+      else { const s = String(v).replace('-', '−'), fs = (x.size || 33) * k * (s.length > 2 ? .84 : 1); r = w2 = x.r || k * (17 + 9 * Math.cbrt(Math.max(1, Math.abs(v)))); el('circle', Object.assign({ r: f1(r) }, skin), g); el('text', { x: 0, y: f1(fs * .35), 'text-anchor': 'middle', style: `font:700 ${f1(fs)}px Taj;fill:${ink}`, class: 'v3n' }, g).textContent = s; }
+      const h = H0({ els: [g], c: C, a, from: fr, dur: x.dur || (fr ? 1 : .5), ends: fr && ((e) => { const z = mid3(fr, a, e); return [z, z]; }), bx: x.gone ? null : [2 * w2, 2 * r, O], paint(m) {
+        if (!vis(h)) return; const q2 = prj(m, fr ? mid3(fr, a, x.gone ? clamp(h.e / .85) : h.e) : a), z = fr || x.t != null ? 1 : .5 + .5 * h.e; g.setAttribute('transform', `translate(${f1(q2[0] + O[0])} ${f1(q2[1] + O[1])})${z < 1 ? ` scale(${f1(z * 100) / 100})` : ''}`); g.style.opacity = (x.gone ? 1 - clamp((h.e - .85) / .15) : fr ? 1 : clamp(h.e * 1.6)) * h.k;
+      } });
+      if (typeof p === 'string' && !x.gone) S.reg['m:' + p] = h;
+      return x.n ? S.par(h, S.pt(p, x.n, { dot: false, c: x.nc || 'wh', gap: Math.max(r, x.t != null ? 0 : r) + 6, dir: x.dir, from: x.from, dur: h.dur })) : h;
+    };
+    /* تجميع: أثقال [[نقطة, ثقل, { c, t }], …] بتمشي على القطع لعند مركزها p، وبتصير ثقل واحد v. الأثقال الأصلية بتخفت (keep: خفّتها). seg: لون القطع الواصلة أو false */
+    S.gather = (L, p, v, x = {}) => S.seq(x.seg === false ? null : S.par(...L.map(([q2]) => S.seg(q2, p, { c: x.seg || 'wh', dash: true, w: x.w || 3.4, dur: .6 }))), S.par(...L.map(([q2, k, o2]) => S.mass(p, k, Object.assign({}, o2, { from: q2, gone: true, dur: 1.2 }))), S.dim(L.map(([q2]) => S.reg['m:' + q2]).filter(Boolean), x.keep == null ? .3 : x.keep)), S.mass(p, v, Object.assign({}, x, { from: null, w: null })));
     /* كاميرا بتقرّب أو بتبعد لحد ما تبيّن هالنقط كلها جوّا box */
     S.view = (pts, x = {}) => { const c = Object.assign({}, S.base, { yaw: x.yaw == null ? S.base.yaw : x.yaw, pitch: x.pitch == null ? S.base.pitch : x.pitch }), b = x.box || B0, m = mat(Object.assign({}, c, { s: 1, z: 1, x: 0, y: 0, o: [0, 0, 0] })), A = pts.map((p) => prj(m, P(p))), X = A.map((p) => p[0]), Y = A.map((p) => p[1]), [x0, x1, y0, y1] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], s = Math.min((b[2] - b[0]) / Math.max(1e-6, x1 - x0), (b[3] - b[1]) / Math.max(1e-6, y1 - y0)), o2 = prj(m, S.base.o); return S.cam({ yaw: c.yaw, pitch: c.pitch, z: 1, s, x: (b[0] + b[2]) / 2 + (o2[0] - (x0 + x1) / 2) * s, y: (b[1] + b[3]) / 2 + (o2[1] - (y0 + y1) / 2) * s }, x); };
     /* رسمة من عندك: draw(g, e, prj) بترسم على g بكل حركة. prj(P) ← مكان النقطة عالشاشة */
@@ -1261,7 +1278,7 @@ window.V3 = (() => {
       const sg = [], cs = []; S.hs.forEach((h) => { if (on(h) && h.segs) h.segs().forEach(([a, b]) => { const p = prj(m, a), r = prj(m, b), d = [r[0] - p[0], r[1] - p[1]], l = Math.hypot(...d); if (l > 1) sg.push([p, r, d[0] / l, d[1] / l, l, h.vec ? VW / 2 : 2]); }); if (on(h) && h.solid) cs.push(...h.pts); });
       const act = S.labs.filter((L) => on(L.h)), A3 = cs.length ? cs : act.map((L) => L.h.a), c3 = A3.length ? A3.reduce((a, p) => add(a, p, 1 / A3.length), [0, 0, 0]) : [0, 0, 0], C = prj(m, c3), out = new Map();
       const dist = (x, y, w, hh) => { let b = 60; for (const [p, , ux, uy, l, t] of sg) { const dx = x - p[0], dy = y - p[1], al = dx * ux + dy * uy, pe = Math.abs(dx * uy - dy * ux); let d; if (al >= 0 && al <= l) d = pe - (Math.abs(uy) * w + Math.abs(ux) * hh) / 2 - t; else { const ex = al < 0 ? dx : dx - ux * l, ey = al < 0 ? dy : dy - uy * l; d = Math.max(Math.abs(ex) - w / 2, Math.abs(ey) - hh / 2) - t; } if (d < b) b = d; } return b; };
-      const hit = (x, y, L) => { let s = 0; out.forEach((q2, Z) => { if (Z === L) return; const ox = (L.w + Z.w) / 2 + 4 - Math.abs(x - q2[0]), oy = (L.hh + Z.hh) / 2 + 2 - Math.abs(y - q2[1]); if (ox > 0 && oy > 0) s += 40 + Math.min(ox, oy); }); return s; };
+      const bx = S.hs.filter((h) => h.bx && on(h)).map((h) => { const q2 = prj(m, h.a); return [q2[0] + h.bx[2][0], q2[1] + h.bx[2][1], h.bx[0], h.bx[1]]; }), hit = (x, y, L) => { let s = 0; bx.forEach(([X, Y, bw, bh]) => { const ox = (L.w + bw) / 2 + 2 - Math.abs(x - X), oy = (L.hh + bh) / 2 - Math.abs(y - Y); if (ox > 0 && oy > 0) s += 30 + Math.min(ox, oy); }); out.forEach((q2, Z) => { if (Z === L) return; const ox = (L.w + Z.w) / 2 + 4 - Math.abs(x - q2[0]), oy = (L.hh + Z.hh) / 2 + 2 - Math.abs(y - q2[1]); if (ox > 0 && oy > 0) s += 40 + Math.min(ox, oy); }); return s; };
       for (let pass = 0; pass < 2; pass++) act.forEach((L) => {
         let best = null, bs = -1e9; const test = (x, y, bonus) => { const e = 4 - Math.min(x - L.w / 2, y - L.hh / 2, W - x - L.w / 2, H - y - L.hh / 2), s = Math.min(dist(x, y, L.w, L.hh), 16) * 2.2 - hit(x, y, L) * 1.6 + bonus - (e > 0 ? 60 + e : 0); if (s > bs) { bs = s; best = [x, y]; } };
         if (L.kind === 'p') {
@@ -1284,7 +1301,7 @@ window.V3 = (() => {
     function labels() { S.labs.forEach((L) => { if (L.h.e <= .0005) { L.g.style.visibility = 'hidden'; return; } const t = to.get(L) || [0, 0], f = from.get(L) || t; let a; if (L.h.from && L.h.e < 1) { const [p, r] = L.h.ends(L.h.e); a = prj(S.m, mid3(p, r)); } else a = anchor(S.m, L); const k = L.kind === 'v' && !L.h.from ? clamp((L.h.e - .55) / .45) : L.h.from ? 1 : clamp(L.h.e * 1.4), x = a[0] + lerp(f[0], t[0], mixT), y = a[1] + lerp(f[1], t[1], mixT) - L.dy; L.g.setAttribute('transform', `translate(${f1(x)} ${f1(y)})`); L.g.style.visibility = ''; L.g.style.opacity = k * L.h.fades.reduce((s, z) => Math.min(s, lerp(1, z.v, z.h.e)), 1); }); }
     S.api = { mat, prj, camAt, withUser, fit, paintAll, offs, B0, cam0,
       setLab(a, b, t) { from = a; to = b; mixT = t; }, get to() { return to; } };
-    S.drop = (tag) => { S.hs = S.hs.filter((h) => { if (h.tag !== tag) return true; h.els.forEach((x) => x.remove()); return false; }); S.cams = S.cams.filter((h) => h.tag !== tag); S.labs = S.labs.filter((L) => { if (L.h.tag !== tag) return true; L.g.remove(); return false; }); S.hs.forEach((h) => { h.fades = h.fades.filter((f) => f.h.tag !== tag); }); };
+    S.drop = (tag) => { S.hs = S.hs.filter((h) => { if (h.tag !== tag) return true; h.els.forEach((x) => x.remove()); return false; }); S.cams = S.cams.filter((h) => h.tag !== tag); S.labs = S.labs.filter((L) => { if (L.h.tag !== tag) return true; L.g.remove(); return false; }); S.hs.forEach((h) => { h.fades = h.fades.filter((f) => f.h.tag !== tag); }); if (S.reg0) S.reg = Object.assign({}, S.reg0); };
     return S;
   }
 
@@ -1325,7 +1342,7 @@ window.V3 = (() => {
     LABS[name] = {
       init(x) {
         sl = x; svg = find(x, name); S = mount(svg, o, x); A = S.api; if (o.intro) { S.tag = 0; In = S.norm(o.intro(S, x)); In.set(1); }
-        N.forEach((f, j) => { S.tag = j + 1; const c0 = S.cams.length, r = S.norm(typeof f === 'string' ? f : f(S, x)); F[j] = { play: r || { dur: 1, set() {} }, cams: S.cams.slice(c0) }; }); S.tag = 'pk';
+        N.forEach((f, j) => { S.tag = j + 1; const c0 = S.cams.length, r = S.norm(typeof f === 'string' ? f : f(S, x)); F[j] = { play: r || { dur: 1, set() {} }, cams: S.cams.slice(c0) }; }); S.tag = 'pk'; S.reg0 = Object.assign({}, S.reg);
         if (!o.flat && o.turn !== false) drag(svg, S, () => { const p = A.to, t = A.offs(A.mat(A.withUser(S.c)), onAt(Math.max(cur, 0) + 1), p), z = new Map(); t.forEach((v, L) => { const q = p.get(L) || v; z.set(L, [lerp(q[0], v[0], .4), lerp(q[1], v[1], .4)]); }); A.setLab(z, z, 1); A.paintAll(); });
         still(0);
       },
