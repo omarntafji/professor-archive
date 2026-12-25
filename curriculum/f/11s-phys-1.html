@@ -7017,4 +7017,25 @@ window.L11 = (() => {
   try { if (localStorage.getItem(KEY) === 'off') P.motion = false; } catch (e) { /* بلا حفظ */ }
   nav.insertBefore(b, D.getElementById('fs-toggle')); D.body.appendChild(msg); paint();
 })();
-</script><script>K.start();</script></body></html>
+</script><script>K.start();</script><script>/* تصليحات صغيرة لكل الدروس، بلا إعادة بناء (25/12/2026). ملف لحالو بلا أي اعتماد على المحرّك (متل dots.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة.
+   1) رسمة الجواب كاملة: إذا انقلبت الشريحة قبل ما تخلص حركة الجواب الصح، وقت الرجعة بينكشف الجواب من جديد. قبل كانت الرسمة بتضل ناقصة.
+   2) عنوان أسفل الورقة: سماح من فوق. همزة «أ» كانت مقصوصة. */
+(() => {
+  'use strict';
+  const D = document, P = window.__deck; if (!P || !P.setStep || window.__fixes) return; window.__fixes = 1;
+  D.head.appendChild(D.createElement('style')).textContent = '#colft{padding-top:8px}';
+  const LONG = 9000, now = () => performance.now(), has = (e, c) => e.classList.contains(c);      // أطول حركة جواب بالدروس حوالي 5 ثواني
+  P.slides.forEach((s) => {
+    const Y = [...s.querySelectorAll('.opts .opt[data-ok="1"]')]; if (!Y.length) return;
+    const shown = () => Y.filter((y) => has(y, 'ok')).length; let on = has(s, 'on'), n = shown(), t = -LONG, cut = false;
+    const m = new MutationObserver(() => {
+      const a = has(s, 'on'), k = shown(); if (k > n) t = now(); n = k;
+      if (a === on) return; on = a;
+      if (!a) { cut = k > 0 && now() - t < LONG; return; }                                       // انقلبت والجواب لسا عم ينرسم
+      const st = P.step; if (!cut || !k || !st) return;
+      t = now(); s.classList.add('jump'); P.setStep(0); P.setStep(st); void s.offsetWidth; s.classList.remove('jump');      // رجعنا وهو مكشوف: متل «تخبية» وبعدها «كشف»
+    });
+    [s, ...Y].forEach((e) => m.observe(e, { attributes: true, attributeFilter: ['class'] }));
+  });
+})();
+</script></body></html>
