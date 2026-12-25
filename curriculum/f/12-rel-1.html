@@ -401,6 +401,9 @@ body{
 .sumk{font:700 36px/1.3 Taj;color:#FFD66B;margin-inline-start:8px}.sumv{position:absolute;top:324px;left:auto;width:340px;text-align:center;font:700 34px/1.36 Taj;color:#E6ECFF}
 .sumg.few.fv{top:436px;gap:16px 20px}.sumg.few.fv .sumc{min-height:0;padding-top:16px;font-size:38px}.sumg.few.fv .sumc h3{font-size:38px;margin-bottom:4px}.sumg.few.fv .sumc i{top:18px}
 .bnd.one>span{white-space:nowrap}
+/* الخط اللي نقاطو بتمشي: بطبقة لحالو، حتى ما تنرسم الشريحة كلها من جديد مع كل حركة (شاشات 4K) */
+.rl-fl{will-change:opacity}
+#colft{padding-top:8px}
 </style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
    انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
    هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
@@ -584,7 +587,7 @@ body{
 .fly{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:20px;background:linear-gradient(#FFFDF4,#F6EACB);border:4px solid #D9B24C;color:#1B1F45;transform:translate(var(--dx),var(--dy));transition:transform .95s cubic-bezier(.35,.05,.2,1);z-index:2}.fly .qrn{color:#1B1F45;line-height:1.35;padding-top:8px}.fly .pl{font:800 38px/1.25 Taj;padding:6px 10px 0;text-align:center}.sl.jump .fly{transition:none}
 /* الحديث الشريف (مع draw/rel_hadith2d.js): بطاقتو: السند، والمتن كلمة كلمة (.hdw)، والتخريج. وخيارات الكتاب، وقرص بخط عادي */
 .hcd{position:absolute;box-sizing:border-box;border-radius:22px;background:linear-gradient(#FFFDF4,#F6EACB);border:4px solid #D9B24C;box-shadow:0 6px 0 rgba(5,10,44,.3);display:flex;flex-direction:column;overflow:hidden;color:#1B1F45;text-align:center}
-.hcd .isn{background:linear-gradient(#5E5A26,#403D16);color:#FFF3CF;font:700 34px/1.45 Taj;padding:10px 30px 4px;text-wrap:balance}.hcd .mtn{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 26px 0}.hcd .mtn>div{font:800 var(--z)/var(--lh) Taj;text-wrap:balance}.hcd .sg{font-weight:inherit}
+.hcd .isn{background:linear-gradient(#5E5A26,#403D16);color:#FFF3CF;font:700 34px/1.45 Taj;padding:10px 30px 4px;text-wrap:balance}.hcd .mtn{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 26px 0}.hcd .mtn>div{font:800 var(--z)/var(--lh) Taj;text-wrap:balance}.hcd .sg{font-weight:inherit}.hcd small{font-size:max(.6em,33px);font-weight:700}
 .hcd .tkh{font:500 32px/1.35 Taj;color:#6B480E;border-top:3px solid rgba(185,138,43,.45);margin:0 20px;padding:9px 6px 5px;text-wrap:balance}
 .hdw{font-weight:inherit;border-radius:12px;cursor:pointer;transition:color .3s,background-color .3s}.hdw.hid{color:transparent;background-color:#E3B44E;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 7px,transparent 7px 20px)}.hdw.hid *{color:transparent}.sl.jump .hdw{transition:none}
 .pkb{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;margin-top:14px;text-align:start;font:600 35px/1.35 Taj;padding:14px 20px;border-radius:16px;border:0;cursor:pointer;background:var(--chip-bg);color:var(--chip-text);box-shadow:var(--chip-bd)}.pkb>i{flex:none;width:44px;height:44px;border-radius:50%;font:800 26px/46px Alx;font-style:normal;text-align:center;background:var(--opt-i);color:var(--opt-i-text)}.pkb>span{flex:1;text-wrap:balance}
