@@ -395,6 +395,7 @@ body{
 .vs .solbox{z-index:2}.vs .solstep.fin{background:linear-gradient(rgba(248,104,0,.2),rgba(248,104,0,.2)),#1A2468}
 .col.wzc{gap:10px}.col.wzc .ttl{font-size:45px;line-height:1.22;margin:0}.col.wzc .tagx{font-size:33px;line-height:1.25}.col.wzc :is(.law,.warn){font-size:33px;line-height:1.34;padding:8px 24px 10px}.col.wzc .law.dfn>b,.col.wzc .warn b{font-size:36px;line-height:1.3;margin:0}.col.wzc .law .sub{font-size:32px}
 .cred{position:absolute;left:116px;bottom:12px;width:1130px;font-size:32px;line-height:1.3;text-align:left;color:#9FB2E8}.cred b{font-weight:600;color:#C9D6F5}
+#colft{padding-top:8px}
 </style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
    انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
    هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
@@ -1528,7 +1529,9 @@ window.AR = (() => {
     let B0; const b0 = q.base; q.base = (g, sl) => { B0 = g; b0(g, sl); };      // صورة الخيار نافذة كاملة: المشهد الأصلي بيختفي تحتها، وبيرجع لما تنشال
     if (o.pick) q.pick = (pk, i, yes, sl) => { if (!pk.__mo) (pk.__mo = new MutationObserver(() => { if (!pk.firstChild) B0.style.visibility = ''; })).observe(pk, { childList: true }); B0.style.visibility = 'hidden'; return o.pick(pk, i, yes, sl); };
     ENS.scene(name, q); }
-  const big = (g, sky, o) => win(g, Object.assign({ sky }, o)), fig = (g, sky, o) => win(g, Object.assign({ x: 0, y: 0, w: 860, h: 555, r: 18, sky }, o)), mq = (g, sky, o) => win(g, Object.assign({ x: 36, y: 36, w: 1080, h: 1008, sky }, o));
+  /* الرسم المتحرّك بطبقة لحالو فوق السما: السما ونجومها ما بتنرسم من جديد مع كل حركة (شاشات 4K) */
+  const lay = (w) => { w.g.style.willChange = 'opacity'; return w; };
+  const big = (g, sky, o) => lay(win(g, Object.assign({ sky }, o))), fig = (g, sky, o) => lay(win(g, Object.assign({ x: 0, y: 0, w: 860, h: 555, r: 18, sky }, o))), mq = (g, sky, o) => lay(win(g, Object.assign({ x: 36, y: 36, w: 1080, h: 1008, sky }, o)));
   /* بلاطة حرف أو كلمة. c: 'ok' 'no' 'hi' '' */
   const TC = { '': ['#FFFFFF', '#C9D1EC', '#172033'], ok: ['#D9FBE6', '#2FA866', '#0F5B35'], no: ['#FFE0E4', '#E0394E', '#9B1329'], hi: ['#FFF0C9', '#F0A22E', '#6B3F00'], nv: ['#25318E', '#8FA2E0', '#FFFFFF'] };
   function tile(g, x, y, s, q = {}) { const { c = '', size = 84, w: W, h = size * 1.42, pad = size * .44, f = 'Taj' } = q, z = grp(g), t = el('text', { x: 0, y: size * .34, 'text-anchor': 'middle', class: 'ar', style: `font:800 ${size}px ${f}` }, z); t.textContent = s; const w = W || Math.max(size * 1.16, t.getComputedTextLength() + pad * 2), r = R(null, -w / 2, -h / 2, w, h, Math.min(26, h * .22), '#fff', { 'stroke-width': 4 }); z.insertBefore(r, t);
@@ -1711,7 +1714,7 @@ window.ARMAP = {"lev":"M-887 779l16 3l48-18l7 0l6 3l14 24l30 22l-35-21l-5-8l4 0l
 
 /* رسمات «عرس المجد» · 3: المقطع الثاني (الأبيات 6–10): زهرة بتتفتّح وقوافل، دنيا بترقص، نجوم المروءة، أفق أرحب، ومهر لأبعد النجوم */
 { const { scene, big, fig, ground, tune, globe, row, crowd, medal } = AR, { C, stars, sun, glow, city, hills, folk, youth, rider, bloom, wisp, tag, op, at, grp, P, L, O, R, clamp, lerp, sm, seg, out, inn, pop, trace, glint } = AP, PI = Math.PI;
-  const rays = (g, x, y, r, n = 14, c = '#FFF1C4') => { const z = grp(g), v = grp(z); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; P(v, `M0 0L${r * Math.cos(a - .06)} ${r * Math.sin(a - .06)}L${r * Math.cos(a + .06)} ${r * Math.sin(a + .06)}Z`, c, { opacity: .2 }); } at(z, x, y); return { g: z, set(e, u = 0) { op(z, e); v.setAttribute('transform', `rotate(${(u * 4).toFixed(1)}) scale(${lerp(.3, 1, e).toFixed(3)})`); } }; };
+  const rays = (g, x, y, r, n = 14, c = '#FFF1C4') => { const z = grp(g, { style: 'will-change:opacity' }), v = grp(z); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; P(v, `M0 0L${r * Math.cos(a - .06)} ${r * Math.sin(a - .06)}L${r * Math.cos(a + .06)} ${r * Math.sin(a + .06)}Z`, c, { opacity: .2 }); } at(z, x, y); return { g: z, set(e, u = 0) { op(z, e); v.setAttribute('transform', `rotate(${(u * 4).toFixed(1)}) scale(${lerp(.3, 1, e).toFixed(3)})`); } }; };
   /* مجموعة ماشية: جمل وناس وفانوس. at(x) */
   const group = (g, y, s, n = 3) => { const z = grp(g), A = [...Array(n)].map((_, i) => ({ c: ENS.ic(z, 'night-camel', 0, 0, 150 * s), f: folk(z, { s: 1.12 * s, kind: i % 2 ? 'w' : 'm', lamp: i === 0, c: '#3A1836' }), i })); return { g: z, at(x, u = 0, k = 1) { op(z, k); A.forEach(({ c, f, i }) => { const h = Math.abs(Math.sin(u * 3 + i * 1.3)), X = x + i * 236 * s; c.set({ x: X + 118 * s, y: y - 60 * s - 6 * s * h, r: 2.5 * Math.sin(u * 3 + i) }); f.at(X, y - 4 * s * h, 3 * Math.sin(u * 3 + i), 1.12 * s); }); } }; };
 
