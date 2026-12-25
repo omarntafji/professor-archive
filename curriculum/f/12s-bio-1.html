@@ -1265,6 +1265,8 @@ window.SC = (() => {
 
 /* رسمات «الجهاز العصبي» · 1: بيانات الصور (حدود الأجزاء على صور Servier، شبكة الهيدرية، حبل الدودة والنحلة) وقطع بتتكرّر بكذا شريحة.
    المكتبة: NV (_system/draw/nerve2d.js) وSC. كل صورة بإحداثياتها الأصلية، والحدود مرسومة عليها. */
+/* إذا انقلبت الشريحة قبل ما تخلص حركة الخيار، بتنحطّ بآخرها: الرجعة عليها بتلاقيها كاملة */
+{ const s0 = SC.scene; SC.scene = (name, o) => { if (!o.pick) return s0(name, o); let fin = null; s0(name, Object.assign({}, o, { pick(...z) { const f = o.pick(...z); fin = f ? () => f(1, 1) : null; return f && ((e, t) => { if (e >= 1) fin = null; f(e, t); }); } })); const L = K.LABS[name], lv = L.leave; L.leave = () => { lv.call(L); if (fin) { fin(); fin = null; } }; }; }
 window.BIO = (() => {
   'use strict';
   const { el, txt } = K, V = NV, { P, grp, cap, pic, smooth, poly, seg, lerp, sm, clamp } = NV, PI = Math.PI;
