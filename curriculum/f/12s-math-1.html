@@ -996,17 +996,18 @@ body{
    النقاط: S.V.A = [x, y, z] (x لليمين، y لجوّا، z لفوق)، والاسم بيصلح بكل القطع. S.mid('E', 'F')، S.mix([['A', 1], ['B', 2]]) مركز أبعاد، S.add('A', 'B', 'C') = A + BC.
    مجسّمات: S.cube({ names: 'ABCDEFGH', a: 1, at }) ، S.box(names, O, U, V, W) متوازي سطوح، S.solid({ A: […] }, ['ABCD', …]) أي مجسّم محدّب.
    قطع: S.vec(P, Q, لون, { n: 'u', from: [P0, Q0] })، S.seg(P, Q, { c, dash })، S.poly([…], لون)، S.plane(O, U, V, { c, n })، S.pts('ABC')، S.pt(P, 'M')، S.word(P, 'رأس')،
-     S.tick(P, Q, عدد)، S.arc(O, A, B, r, { c, n })، S.right(O, A, B)، S.line(P, Q, { a, b })، S.eq(tex, { y, size, slot }) صيغة عالمسرح (نفس slot: الجديدة بتاخد محل القديمة)، S.cam({ yaw, pitch, z })، S.view(['A', …]) كاميرا بتبيّن هالنقط كلها، S.span(P, Q, { t, off }) خط قياس، S.dim([قطع], .3)، S.now(قطع) بلا حركة.
+     S.net(O, U, V, { a: [-1, 3], b }) شبكة على مستوٍ، S.tick(P, Q, عدد)، S.arc(O, A, B, r, { c, n })، S.right(O, A, B)، S.line(P, Q, { a, b })، S.eq(tex, { y, size, slot }) صيغة عالمسرح (نفس slot: الجديدة بتاخد محل القديمة)، S.cam({ yaw, pitch, z })، S.view(['A', …]) كاميرا بتبيّن هالنقط كلها، S.span(P, Q, { t, off }) خط قياس، S.dim([قطع], .3)، S.now(قطع) بلا حركة.
    الكتابة المختصرة: أي خطوة ممكن تكون جملة، وقطعها بتطلع ورا بعض (والقوسين: سوا). الألوان: o برتقالي، y أصفر، c سماوي، g أخضر، v بنفسجي، r أحمر، w أبيض، b أزرق.
      'o:AB' شعاع · 'y:BF<DH' شعاع بينسحب من DH لـ BF · 'o:AB/u' واسمو u · '.g:F/M' نقطة مضوّاية عند F اسمها M · 'p:ABFE/o' وجه ملوّن · 's:AB/w' قطعة · 'd:AB/w' قطعة مقطّعة · 'n:AB/y' مستقيم · 't:EI/2' علامة تساوي · '~AB' خفّت · '-AB' شيل · '--' شيل كل اللي انرسم بالخطوات اللي قبل · '*:F/g' حلقة مضوّاية بلا اسم · '@-50,30' كاميرا · '_' استنّى.
-     V3.f('o:AB + y:BF = g:AF') ← نفس الألوان بصيغة LaTeX (وo:u ← شعاع u). */
+     V3.f('o:AB + y:BF = g:AF') ← نفس الألوان بصيغة LaTeX (وo:u ← شعاع u). V3.w(…) نفسها بألوان أغمق للعمود الورقي (info). */
 window.V3 = (() => {
   'use strict';
   const { el, mx, LABS, tween, ease } = K;
   const COL = { cy: '#6FC9F7', ye: '#FFD23F', or: '#FF7A1F', gr: '#4FE39A', la: '#CDB4FF', wh: '#EAF0FF', re: '#FF6B7E', bl: '#8FB4FF' };
   const LET = { o: 'or', y: 'ye', c: 'cy', g: 'gr', v: 'la', r: 're', w: 'wh', b: 'bl' };
   /* 'o:AB + ½ y:BF = g:AF' ← LaTeX ملوّن. حرفين كبار: شعاع بسهم طويل. حرف صغير بعد لون: شعاع بسهم قصير */
-  const f = (s) => s.replace(/½/g, '\\tfrac12').replace(/(?:([oycgvrwb]):)?([A-Z]\d?'?)([A-Z]\d?'?)(?![A-Za-z}])|([oycgvrwb]):([a-z])(?![a-z])/g, (m, c, a, b, c2, u) => { const sub1 = (z) => z.replace(/(\d)/, '_$1'), t = u ? `\\vec{${u}}` : `\\overrightarrow{${sub1(a)}${sub1(b)}}`, k = c || c2; return k && k !== 'w' ? `\\textcolor{${COL[LET[k]]}}{${t}}` : t; });
+  const LT = { o: '#D9530B', y: '#A06F00', c: '#1577B5', g: '#0B8A4C', v: '#6A45B0', r: '#C9304B', b: '#2F5FD0' };                       // نفس الألوان أغمق، للكتابة عالورق (w)
+  const f = (s, pal) => s.replace(/½/g, '\\tfrac12').replace(/(?:([oycgvrwb]):)?([A-Z]\d?'?)([A-Z]\d?'?)(?![A-Za-z}])|([oycgvrwb]):([a-z])(?![a-z])/g, (m, c, a, b, c2, u) => { const sub1 = (z) => z.replace(/(\d)/, '_$1'), t = u ? `\\vec{${u}}` : `\\overrightarrow{${sub1(a)}${sub1(b)}}`, k = c || c2; return k && k !== 'w' ? `\\textcolor{${pal ? pal[k] : COL[LET[k]]}}{${t}}` : t; }), w = (s) => f(s, LT);
   const col = (c) => COL[c] || COL[LET[c]] || c || COL.wh, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], mid3 = (p, q, t = .5) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], len = (p) => Math.hypot(...p), unit = (p) => { const l = len(p) || 1; return [p[0] / l, p[1] / l, p[2] / l]; };
@@ -1055,7 +1056,7 @@ window.V3 = (() => {
     /* ---------- القطع: كل قطعة { e, set(e), paint(m) } ---------- */
     const paintAll = () => { S.m = mat(withUser(S.c, S.spin)); S.hs.forEach((h) => { if (h.paint) h.paint(S.m); }); labels(); };
     const H0 = (h) => { h.e = 0; h.tag = S.tag; h.op = 1; h.fades = []; h.els = h.els || []; h.dur = h.dur || 1; h.set = (t) => { h.e = h.lin ? t : ease(clamp(t)); if (h.leaf) h.leaf(); }; S.hs.push(h); return h; };
-    const vis = (h) => { let k = 1; h.fades.forEach((f) => { k = Math.min(k, lerp(1, f.v, f.h.e)); }); const on = h.e > .0005; h.els.forEach((x) => { x.style.visibility = on ? '' : 'hidden'; x.style.opacity = k; }); return on; };
+    const vis = (h) => { let k = 1; h.fades.forEach((f) => { k = Math.min(k, lerp(1, f.v, f.h.e)); }); h.k = k; const on = h.e > .0005; h.els.forEach((x) => { x.style.visibility = on ? '' : 'hidden'; x.style.opacity = k; }); return on; };
     const seg = (g, c, w, x) => el('line', Object.assign({ stroke: c, 'stroke-width': w, 'stroke-linecap': 'round' }, x), g);
     const L2 = (l, a, b) => at(l, { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]) });
 
@@ -1125,10 +1126,14 @@ window.V3 = (() => {
     S.line = (p, r, x = {}) => { const a0 = P(p), b0 = P(r), e0 = x.a == null ? .35 : x.a, e1 = x.b == null ? .35 : x.b; return S.seg(mid3(a0, b0, -e0), mid3(a0, b0, 1 + e1), Object.assign({ from: 'mid', w: 3.4, c: 'bl' }, x)); };
     S.poly = (list, c = 'or', x = {}) => {
       const A = (typeof list === 'string' ? list.match(/[A-Z]\d?'?/g) : list).map(P), g = el('g', {}, G.fill), C = col(c), f = el('path', { fill: C, 'fill-opacity': x.op == null ? .3 : x.op, stroke: C, 'stroke-width': x.w == null ? 3 : x.w, 'stroke-linejoin': 'round', 'stroke-opacity': .85 }, g); if (x.dash) f.setAttribute('stroke-dasharray', '12 10');
-      const cen = A.reduce((s, p) => add(s, p, 1 / A.length), [0, 0, 0]), h = H0({ els: [g], c: C, dur: x.dur || .9, paint(m) { if (!vis(h)) return; const k = x.pop ? .4 + .6 * h.e : 1; f.setAttribute('d', `M${A.map((p) => prj(m, mid3(cen, p, k)).map(f1).join(' ')).join('L')}Z`); g.style.opacity = h.e * (+g.style.opacity || 1); } });
+      const cen = A.reduce((s, p) => add(s, p, 1 / A.length), [0, 0, 0]), h = H0({ els: [g], c: C, dur: x.dur || .9, paint(m) { if (!vis(h)) return; const k = x.pop ? .4 + .6 * h.e : 1; f.setAttribute('d', `M${A.map((p) => prj(m, mid3(cen, p, k)).map(f1).join(' ')).join('L')}Z`); g.style.opacity = h.e * h.k; } });
       return h;
     };
     S.plane = (O, U, V2, x = {}) => { const o3 = P(O), u = Array.isArray(U) ? U : sub(P(U), o3), v = Array.isArray(V2) ? V2 : sub(P(V2), o3), [a0, a1] = x.a || [-.25, 1.25], [b0, b1] = x.b || [-.25, 1.25], c = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([i, j]) => add(add(o3, u, i), v, j)); const h = S.poly(c, x.c || 'la', Object.assign({ op: .2, pop: true, w: 2.5 }, x)); h.corner = c; return h; };
+
+    /* شبكة على مستوٍ: خطوط عند كل عدد صحيح من U وV (step: كل كم) */
+    S.net = (O, U, V2, x = {}) => { const o3 = P(O), u = Array.isArray(U) ? U : sub(P(U), o3), v = Array.isArray(V2) ? V2 : sub(P(V2), o3), [a0, a1] = x.a || [-1, 3], [b0, b1] = x.b || [-1, 3], st = x.step || 1, g = el('g', {}, G.fill), l = el('path', { fill: 'none', stroke: col(x.c || 'bl'), 'stroke-width': x.w || (fig ? 2 : 2.4), 'stroke-opacity': x.op == null ? .5 : x.op, 'stroke-linecap': 'round' }, g), at3 = (i, j) => add(add(o3, u, i), v, j), T = (p0, p1) => { const r = []; for (let i = Math.ceil(p0 / st - 1e-6); i * st <= p1 + 1e-6; i++) r.push(i * st); return r; };
+      const h = H0({ els: [g], dur: x.dur || .9, paint(m) { if (!vis(h)) return; const z = (p, q2) => { const A = prj(m, p), B = prj(m, mid3(p, q2, h.e)); return `M${f1(A[0])} ${f1(A[1])}L${f1(B[0])} ${f1(B[1])}`; }; l.setAttribute('d', T(a0, a1).map((i) => z(at3(i, b0), at3(i, b1))).join('') + T(b0, b1).map((j) => z(at3(a0, j), at3(a1, j))).join('')); } }); return h; };
 
     /* نقطة: كرة صغيرة لمّاعة، واسمها برّا الرسم */
     S.pt = (p, n, x = {}) => {
@@ -1187,7 +1192,7 @@ window.V3 = (() => {
     const PT = /[A-Z]\d?'?/g, two = (z) => { const m = z.match(PT); if (!m || m.length !== 2) throw new Error('V3: مو مفهومة: ' + z); return m; };
     function one(t) {
       let m; const R = (n, h) => { S.reg[n] = h; return h; };
-      if (t === '_') return S.wait(); if (t === '--') return S.dim(S.hs.filter((h) => h.tag !== 0 && h.tag !== S.tag && !h.cam && h.slot === undefined), 0);
+      if (t === '_') return S.wait(); if (t === '--') return S.dim(S.hs.filter((h) => h.tag !== 0 && h.tag !== S.tag && !h.cam && !h.slot), 0);
       if ((m = /^@(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?$/.exec(t))) return S.cam(Object.assign({ yaw: +m[1], pitch: +m[2] }, m[3] ? { z: +m[3] } : {}));
       if ((m = /^([-~])(.+)$/.exec(t))) { if (!S.reg[m[2]]) throw new Error('V3: ما انرسم قبل: ' + m[2]); return S.dim(S.reg[m[2]], m[1] === '-' ? 0 : .22); }
       if ((m = /^\.(?:([oycgvrwb]):)?([A-Z]\d?'?)(?:\/(.+))?$/.exec(t))) return R(m[3] || m[2], S.pt(m[2], m[3] || m[2], { c: LET[m[1]] || 'wh', glow: !!m[1] }));
@@ -1319,7 +1324,7 @@ window.V3 = (() => {
     };
   }
 
-  return { scene, panel, space, f, COL, tint };
+  return { scene, panel, space, f, w, COL, tint };
 })();
 
 /* رسمات «عموميّات» (الأشعّة في الفراغ). كلها من V3: المجسّم بيتدوّر باللمس، وكل نقرة بتحرّك أشعّتها بنفس ألوان النص. */
