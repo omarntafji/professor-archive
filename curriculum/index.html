@@ -64,17 +64,22 @@ function section(k) {
 function notes(md) {
   const [a, b] = md.replace(/<!--[\s\S]*?-->/g, '').split(/^## .*$/m), li = (t) => (t || '').split('\n').filter((x) => x.startsWith('- ')).map((x) => x.slice(2).trim()); return [li(a).map((x) => { const m = /^(\d{4}-\d\d-\d\d) · (.*)$/.exec(x); return m ? [m[2], m[1]] : [x, '']; }), li(b)];
 }
-async function subject(id) {
-  const s = by[id]; if (!s) { location.hash = '#bac'; return; } const D = done(s), used = new Set(); document.title = s.name + ' · المنهاج التفاعلي'; let N = [[], []];
+/* الملاحظات بتلحق الدروس: بس يوصل ملفها بتنحطّ مكان بطاقتها هي بس، بلا ما تنرسم الصفحة من جديد */
+async function rules(s, box) {
+  let N = [[], []];
   try { const r = await fetch(`notes/${s.notes || s.id}.md`, { cache: 'no-cache' }); if (r.ok) N = notes(await r.text()); } catch (e) { /* بلا ملاحظات */ }
-  if (location.hash !== '#s/' + id) return; let n = 0;
+  box.outerHTML = `<section class="card"><h2>ملاحظات المادة</h2>${N[0].length ? `<p class="muted" style="margin:4px 0 0">بتتطبّق على كل درس جديد بهالمادة.</p><ul class="rules">${N[0].map(([t, d]) => `<li>${esc(t)}${d ? `<small>${day(d)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="margin:6px 0 0">ما في ملاحظات بعد.</p>'}</section>
+${N[1].length ? `<section class="card wait"><h2>ناطر جواب</h2><ul class="rules">${N[1].map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}`;
+}
+function subject(id) {
+  const s = by[id]; if (!s) { location.hash = '#bac'; return; } const D = done(s), used = new Set(); document.title = s.name + ' · المنهاج التفاعلي'; let n = 0;
   const U = s.units.map((u) => { const R = u.ls.map((t) => { n++; const l = D.find((x) => x.n === n); if (l) used.add(l.id); return l ? row(l, n) : `<li><span class="n">${n}</span><div class="t">${esc(t)}</div></li>`; }), k = R.filter((x) => x.startsWith('<li class="on"')).length; return { u, R, k }; });
   const open = Math.max(0, U.findIndex((x) => x.k)), rest = D.filter((l) => !used.has(l.id)), bac = s.sec === 'bac', src = s.src || {}, up = (t) => `<a href="split/#m=${encodeURIComponent(s.up || '')}&n=${encodeURIComponent(t)}">ارفع</a>`;
   app.innerHTML = `<div class="wrap band" data-c="${s.c}"><a class="back" href="#${s.sec}">→ ${SEC[s.sec][0]}</a><div class="sub"><h1>${esc(s.name)}</h1><span class="muted">${GR[s.grade]}${s.track ? ' · ' + TR[s.track] : ''} · ${D.length ? `${D.length} جاهز` : 'ما في دروس جاهزة بعد'}${total(s) ? ` من ${total(s)} درس` : ''}</span></div>
 <div class="cols"><div>${rest.length ? `<div class="card unit"><ul class="ls">${rest.map((l) => row(l, l.n)).join('')}</ul></div>` : ''}${U.map((x, i) => `<details class="card unit"${i === open || x.k ? ' open' : ''}><summary>${/^\d/.test(x.u.n) ? 'الوحدة ' : ''}${esc(x.u.n)}: ${esc(x.u.t)}<span>${x.k} / ${x.R.length}</span></summary><ul class="ls">${x.R.join('')}</ul></details>`).join('') || (rest.length ? '' : '<div class="card"><p class="muted" style="margin:0">فهرس الدروس بيطلع هون أول ما ينرفع كتاب المادة.</p></div>')}</div>
-<aside class="side"><section class="card"><h2>ملاحظات المادة</h2>${N[0].length ? `<p class="muted" style="margin:4px 0 0">بتتطبّق على كل درس جديد بهالمادة.</p><ul class="rules">${N[0].map(([t, d]) => `<li>${esc(t)}${d ? `<small>${day(d)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="margin:6px 0 0">ما في ملاحظات بعد.</p>'}</section>
-${N[1].length ? `<section class="card wait"><h2>ناطر جواب</h2><ul class="rules">${N[1].map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+<aside class="side"><section class="card"><h2>ملاحظات المادة</h2><p class="muted" style="margin:6px 0 0">عم نجيب الملاحظات…</p></section>
 <section class="card"><h2>المصادر</h2><ul class="src">${[['الكتاب', src.book], ['النوط', src.notes]].concat(bac ? [['الدورات', src.exams]] : []).map(([t, v]) => `<li><b>${t}</b><span class="muted">${v ? v + ' صفحة' : 'ما في بعد'}</span>${up(t)}</li>`).join('')}</ul></section></aside></div></div>`;
+  rules(s, app.querySelector('.side > .card'));
 }
 function route() {
   const h = location.hash.slice(1) || 'bac', id = h.startsWith('s/') ? h.slice(2) : '', sec = id ? (by[id] || {}).sec : SEC[h] ? h : 'bac'; document.querySelectorAll('nav [data-v]').forEach((a) => (a.dataset.v === sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); id ? subject(id) : section(sec); scrollTo(0, 0);
