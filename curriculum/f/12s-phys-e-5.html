@@ -907,7 +907,7 @@ body{
     const SW = ['#F86800', '#FFD23F', '#FFFFFF', '#5FD3F0', '#182050'];   // برتقالي، أصفر، أبيض، سماوي للمسرح؛ والكحلي للورق
     function init() { [...bar.querySelectorAll('.sw')].forEach((b, i) => { b.style.background = SW[i]; b.dataset.c = SW[i]; }); pick(SW[0]); }
     function pick(c) { col = c; bar.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.c === c)); }
-    const strokes = () => (ink[cur] = ink[cur] || []);
+    const strokes = () => (ink[cur] = ink[cur] || []); window.__ink = strokes;
     function line(s) {
       const p = s.p; if (!p.length) return;
       cx.strokeStyle = s.c; cx.lineWidth = s.w; cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -6927,34 +6927,56 @@ window.AC = (() => {
 })();
 </script><script>/* سماكة القلم وألوانو ومكانو (طلبات المستخدم 24 و25/12/2026): بالزاوية زر قلم صغير بس. لما يشتغل بيطلع فوقو زرّين صغار: التراجع (بس إذا في كتابة)، ونقطة بلون القلم وسماكتو. لمسة عالنقطة بتفتح لوحة زغيرة: خمس ألوان، وأربع سماكات، والمسح. أول ما يبلّش الأستاذ يكتب بتتسكّر لحالها.
    المحرّك بيقرا window.__penW مع كل خط جديد، والمكتوب من قبل بيضل بسماكتو. آخر سماكة بتنحفظ للدرس الجاي.
+   المحّاية (طلب المستخدم 28/12/2026): زر فوق التراجع، بيطلع بس إذا في كتابة (ومفتاح R). بتمحي الجزء اللي بتمرق عليه وبس، من الكتابة مو من الشريحة، وحجمها على قد سماكة القلم. التراجع بيرجّع آخر مسحة. لمسة على القلم، أو على لون أو سماكة، بترجّع للكتابة، والشريحة الجاية بتبلّش بالقلم.
    ملف لحالو (متل fullbtn.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة وبيبدّل النسخة القديمة منو. */
 (() => {
   'use strict';
-  const D = document, bar = D.getElementById('pent'), cv = D.getElementById('pen'), un = bar && bar.querySelector('.un'), cl = bar && bar.querySelector('.cl'), tg = bar && bar.querySelector('.tg'); if (!un || !cl || !tg || !cv || bar.querySelector('.pw')) return;
-  const AR = D.documentElement.dir !== 'ltr', W = [3.5, 6, 11, 18], R = [5, 8, 13, 19], KEY = 'professor-pen-width', has = (e, c) => e.classList.contains(c);
-  const N = AR ? ['خط رفيع', 'خط عادي', 'خط عريض', 'خط عريض جداً'] : ['Thin line', 'Normal line', 'Thick line', 'Extra thick line'], T = AR ? ['القلم (P)', 'اللون والسماكة', 'تراجع', 'مسح كل الكتابة'] : ['Pen (P)', 'Colour and thickness', 'Undo', 'Clear all writing'];
+  const D = document, P = window.__deck, deck = D.getElementById('deck'), bar = D.getElementById('pent'), cv = D.getElementById('pen'), un = bar && bar.querySelector('.un'), cl = bar && bar.querySelector('.cl'), tg = bar && bar.querySelector('.tg'); if (!un || !cl || !tg || !cv || bar.querySelector('.pw')) return;
+  const AR = D.documentElement.dir !== 'ltr', W = [3.5, 6, 11, 18], E = [32, 48, 72, 104], R = [5, 8, 13, 19], KEY = 'professor-pen-width', has = (e, c) => e.classList.contains(c);
+  const N = AR ? ['خط رفيع', 'خط عادي', 'خط عريض', 'خط عريض جداً'] : ['Thin line', 'Normal line', 'Thick line', 'Extra thick line'], T = AR ? ['القلم (P)', 'اللون والسماكة', 'تراجع', 'مسح كل الكتابة', 'المحّاية (R)'] : ['Pen (P)', 'Colour and thickness', 'Undo', 'Clear all writing', 'Eraser (R)'];
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, name = (b, t) => { b.title = t; b.setAttribute('aria-label', t); };
   const make = (c, t, h) => { const b = D.createElement('button'); b.type = 'button'; b.className = c; name(b, t); b.innerHTML = h; return b; };
   let k = 1; try { const v = localStorage.getItem(KEY); if (W[v]) k = +v; } catch (e) { /* المتصفّح مانع التخزين */ }
   D.head.appendChild(D.createElement('style')).textContent = '#pent.mini{left:14px;bottom:14px;flex-direction:column;gap:3px;padding:3px;border-radius:20px;background:rgba(10,14,40,.5)}#pent.mini button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#pent.mini svg{width:18px;height:18px}'
-    + '#pent.mini i{display:block;flex:none;border-radius:50%;background:#fff}#pent.mini .dot i{box-shadow:0 0 0 1.6px rgba(255,255,255,.85)}#pent.mini:not(.open) .dot,#pent.mini:not(.open) .un,#pent.mini:not(.ink) .un{display:none}#deck.idle #pent.mini.open{opacity:.5}'
+    + '#pent.mini i{display:block;flex:none;border-radius:50%;background:#fff}#pent.mini .dot i{box-shadow:0 0 0 1.6px rgba(255,255,255,.85)}#pent.mini:not(.open) .dot,#pent.mini:not(.open) .un,#pent.mini:not(.ink) .un,#pent.mini:not(.open) .eraser,#pent.mini:not(.ink) .eraser{display:none}#deck.idle #pent.mini.open{opacity:.5}'
     + '#pent.mini .tray{position:absolute;left:calc(100% + 6px);bottom:0;display:none;grid-template-columns:repeat(5,30px);gap:4px;padding:6px;border-radius:17px;background:rgba(10,14,40,.8)}#pent.mini.open.more .tray{display:grid}#pent.mini .tray button{width:30px;height:30px}'
-    + '#pent.mini .sw{padding:5px;background-clip:content-box!important;box-shadow:none}#pent.mini .sw::after{content:"";position:absolute;inset:4px;border-radius:50%;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.6)}#pent.mini .sw.on,#pent.mini .pw.on{box-shadow:inset 0 0 0 2px #fff}@media(hover:hover){#pent.mini button:not(.tg):not(.sw):hover{background:rgba(255,255,255,.16)}}';
+    + '#pent.mini .sw{padding:5px;background-clip:content-box!important;box-shadow:none}#pent.mini .sw::after{content:"";position:absolute;inset:4px;border-radius:50%;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.6)}#pent.mini .sw.on,#pent.mini .pw.on{box-shadow:inset 0 0 0 2px #fff}@media(hover:hover){#pent.mini button:not(.tg):not(.sw):hover{background:rgba(255,255,255,.16)}}'
+    + '#pent.mini.rub .tg.on{background:transparent}#pent.mini.rub .eraser{background:#F86800!important}#rub{position:absolute;inset:0;z-index:51;display:none;touch-action:none;cursor:none}#rub.rub{display:block}#rub i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px #fff,0 0 0 2px rgba(10,14,40,.6)}#deck.idle #rub i{opacity:0}';
   const dot = make('dot', T[1], '<i></i>'), tray = D.createElement('div'); tray.className = 'tray'; tray.append(...bar.querySelectorAll('.sw'));
+  const er = make('eraser', T[4], icon('M8 20l-4.1-4.1a2 2 0 0 1 0-2.8l9.2-9.2a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L11.2 20zM7.9 9.1l7 7M8 20h12.5'));
   const B = W.map((w, i) => { const b = make('pw', N[i], `<i style="width:${R[i]}px;height:${R[i]}px"></i>`); b.onclick = () => pick(i, 1); tray.appendChild(b); return b; });
   tg.innerHTML = icon('M4 20l1.1-4.6L16.4 4.1a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.6 18.9 4 20zM14.3 6.2l3.5 3.5'); un.innerHTML = icon('M8.5 14.5L4 10l4.5-4.5M4 10h10.5a5 5 0 0 1 0 10H11'); cl.innerHTML = icon('M4.5 7h15M10 11v5.5M14 11v5.5M6.5 7l.9 12.5h9.2L17.5 7M9.5 7V4.5h5V7'); name(tg, T[0]); name(un, T[2]); name(cl, T[3]); cl.classList.remove('tl'); un.classList.remove('tl');
-  tray.appendChild(cl); bar.classList.add('mini'); bar.append(un, dot, tg, tray); D.documentElement.classList.add('inkw');
+  tray.appendChild(cl); bar.classList.add('mini'); bar.append(er, un, dot, tg, tray); D.documentElement.classList.add('inkw');
 
   /* اللوحة الزغيرة: بتفتح بلمسة، وبتتسكّر أول ما يبلّش يكتب، أو يقلب الشريحة، أو بعد 6 ثواني بلا لمس */
   let timer = 0; const shut = () => { clearTimeout(timer); if (has(bar, 'more')) bar.classList.remove('more'); }, stay = () => { clearTimeout(timer); if (has(bar, 'more')) timer = setTimeout(shut, 6000); };
   dot.onclick = () => { if (has(bar, 'more')) shut(); else { bar.classList.add('more'); stay(); } }; tray.addEventListener('click', stay); D.addEventListener('pointerdown', (e) => { if (!bar.contains(e.target)) shut(); }, true); addEventListener('keydown', shut, true);
-  const sync = () => { const c = bar.querySelector('.sw.on'), i = dot.firstChild; if (c && i.dataset.c !== c.dataset.c) i.dataset.c = i.style.background = c.dataset.c; if (!has(bar, 'open')) shut(); };
+  const sync = () => { const c = bar.querySelector('.sw.on'), i = dot.firstChild; if (c && i.dataset.c !== c.dataset.c) i.dataset.c = i.style.background = c.dataset.c; if (!has(bar, 'open')) { shut(); erase(false); } };
   function pick(i, keep) { window.__penW = W[i]; k = i; B.forEach((b, j) => b.classList.toggle('on', i === j)); const d = dot.firstChild.style; d.width = d.height = R[i] + 3 + 'px'; if (keep) try { localStorage.setItem(KEY, i); } catch (e) { /* بلا حفظ */ } }
 
   /* في كتابة على هالشريحة؟ (زر التراجع بيطلع بس وقتها، وscreen.js بيخفي لوحة القلم الفاضية) */
-  const c = cv.getContext('2d'), { stroke, clearRect } = CanvasRenderingContext2D.prototype; let ink = false, q = false;
-  const mark = (v) => { ink = v; if (q) return; q = true; Promise.resolve().then(() => { q = false; if (has(cv, 'ink') !== ink) { cv.classList.toggle('ink', ink); bar.classList.toggle('ink', ink); } }); };
-  c.stroke = function (...a) { mark(true); return stroke.apply(this, a); }; c.clearRect = function (...a) { mark(false); return clearRect.apply(this, a); };
+  const c = cv.getContext('2d'), { stroke, clearRect } = CanvasRenderingContext2D.prototype; let ink = false, q = false, on = P && P.cur;
+  const mark = (v) => { ink = v; if (q) return; q = true; Promise.resolve().then(() => { q = false; if (!ink || (P && P.cur !== on)) erase(false); on = P && P.cur; if (has(cv, 'ink') !== ink) { cv.classList.toggle('ink', ink); bar.classList.toggle('ink', ink); } }); };
+  c.stroke = function (...a) { mark(true); this.globalCompositeOperation = this.lineWidth < E[0] ? 'source-over' : 'destination-out'; return stroke.apply(this, a); }; c.clearRect = function (...a) { mark(false); return clearRect.apply(this, a); };
+
+  /* المحّاية: لوحة شفافة فوق لوحة القلم، بتاخد اللمس بدالها. المسحة خط بنفس قايمة الخطوط (window.__ink من المحرّك)، أعرض من كل سماكات القلم: من عرضو بيعرف stroke فوق إنو تفريغ مو لون. فالتراجع ومسح الكل وتبديل الشريحة بيشتغلو معو متل الكتابة.
+     كل إصبع بيمحي لحالو، ومع كل حركة بينرسم الجزء الجديد بس. النقطة بتنكتب مرتين ليضل الخط مستقيم بينهن: المحرّك بينعّم الزوايا، وبلاها بيرجع يبيّن شي انمحى. */
+  const pad = D.createElement('div'), ring = pad.appendChild(D.createElement('i')), act = new Map(), flip = tg.onclick; let rub = false, lead = 0; pad.id = 'rub'; deck.appendChild(pad); er.setAttribute('aria-pressed', false);
+  function erase(v) {
+    v = v && ink && has(bar, 'open'); if (v === rub) return; rub = v; act.clear(); [bar, pad].forEach((e) => e.classList.toggle('rub', v)); er.setAttribute('aria-pressed', v);
+    ring.hidden = true; ring.style.cssText = `width:${E[k]}px;height:${E[k]}px;margin:${-E[k] / 2}px`;
+  }
+  const at = (e) => { const r = deck.getBoundingClientRect(), z = deck.__k || 1; return [(e.clientX - r.left) / z, (e.clientY - r.top) / z]; };
+  const wipe = (s, p) => { const [x, y] = s.p[s.p.length - 1]; c.strokeStyle = s.c; c.lineWidth = s.w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(p[0] + .1, p[1]); c.stroke(); };
+  const aim = (p) => { ring.style.transform = `translate(${p[0]}px,${p[1]}px)`; ring.hidden = false; };
+  pad.addEventListener('pointerdown', (e) => { const p = at(e), s = { c: '#000', w: E[k], p: [p] }; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* ما في مؤشّر فعّال */ } act.set(lead = e.pointerId, s); window.__ink().push(s); wipe(s, p); aim(p); });
+  pad.addEventListener('pointermove', (e) => { const p = at(e), s = act.get(e.pointerId), l = s && s.p[s.p.length - 1]; if (s && Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) { wipe(s, p); s.p.push(p, p); } if (!act.size || e.pointerId === lead) aim(p); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => pad.addEventListener(t, (e) => { act.delete(e.pointerId); if (t !== 'pointerup' && (!act.size || e.pointerId === lead)) ring.hidden = true; }));
+  er.onclick = () => erase(!rub); tg.onclick = () => (rub ? erase(false) : flip()); tray.addEventListener('click', (e) => { if (e.target.closest('.sw,.pw')) erase(false); });
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input[type=text],textarea'))) return;
+    if (['r', 'R', 'ق'].includes(e.key) && ink) { if (!has(bar, 'open')) flip(); erase(!rub); } else if (rub && ['p', 'P', 'ح'].includes(e.key)) { erase(false); e.stopImmediatePropagation(); }
+  }, true);
   new MutationObserver(sync).observe(bar, { subtree: true, attributes: true, attributeFilter: ['class'] }); pick(k); sync();
 })();
 </script><script>/* زر حركة الانتقال بين الشرائح (طلب المستخدم 25/12/2026: «إذا لقينا الملف عم يعلّق منوقّف الحركة»): بشريط التنقّل، قبل زر ملء الشاشة. مطفيّة: الشريحة بتتبدّل فوراً، وحركة الرسمات جوّا الشريحة بتضل. نفس مفتاح M.
