@@ -38,13 +38,15 @@ class App extends Component {
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.go) { this.fresh(0); this.jump(e.data.go); } else if (e.data === 'push') this.fresh(0); });
     this.archive(); if (api.has()) this.fresh(0);
   }
+  /* بعد ما تطلع الشاشة بحالة جديدة: منتأكد من إشعارات هالجهاز */
+  componentDidUpdate() { const { S } = this.state, W = this.X.W; if (S && W && W.S === S && this.synced !== S) { this.synced = S; sync(this.X).catch(() => {}); } }
   /* المواد والدروس من الأرشيف نفسو، حيّة */
   async archive() {
     try { const [a, b] = await Promise.all(['subjects', 'lessons'].map((f) => fetch(ARCHIVE + 'data/' + f + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw r; return r.json(); }))); this.libAt = Date.now(); this.setState({ lib: library(a, b), bad: '' }); }
     catch (e) { if (!this.state.lib) this.setState({ bad: 'net' }); }
   }
   /* السيرفر بيرد برقم النسخة بس إذا ما تغيّر شي */
-  put(S) { const x = Object.assign({}, S.me ? S : this.state.S); delete x.id; if (!DEMO) LS.set(x); this.at = Date.now(); this.setState({ S: x, off: false, bad: '' }, () => this.X.W && sync(this.X).catch(() => {})); }
+  put(S) { const x = Object.assign({}, S.me ? S : this.state.S); delete x.id; if (!DEMO) LS.set(x); this.at = Date.now(); this.setState({ S: x, off: false, bad: '' }); }
   async fresh(sec) {
     if (!api.has() || this.state.busy || this.loading || Date.now() - this.at < sec * 1000) return; this.loading = true;
     if (this.libAt && Date.now() - this.libAt > 3e5) this.archive();

@@ -16,22 +16,29 @@ const HIDE = 'pt-hide-', hidden = (k) => +(LS(HIDE + k) || 0) > Date.now(), hide
 const bytes = (s) => Uint8Array.from(atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const same = (buf, key) => { if (!buf) return false; const a = new Uint8Array(buf), b = bytes(key); return a.length === b.length && a.every((x, i) => x === b[i]); };
 const OFF = 'pt-push-off', SENT = 'pt-push';
+const ready = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 10000))]);
 
-/* كل فتحة: إذا الإذن موجود، منتأكد إن اشتراك هالجهاز واصل للسيرفر (المتصفّح بيغيّرو لحالو أحياناً) */
-export async function sync(X, fresh) {
+/* كل فتحة: إذا الإذن موجود، منتأكد إن اشتراك هالجهاز واصل للسيرفر (المتصفّح بيغيّرو لحالو أحياناً).
+   أول مرة على هالجهاز بيوصلو إشعار تجربة. بيرجّع false إذا ما في إشعارات، وfail إذا إشعار التجربة ما انبعت */
+async function link(X, fresh) {
   if (X.demo || !canPush() || Notification.permission !== 'granted' || LS(OFF) || !X.W.S.push) return false;
-  const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+  const reg = await ready(); let sub = await reg.pushManager.getSubscription();
   if (sub && !same(sub.options && sub.options.applicationServerKey, X.W.S.push)) { await sub.unsubscribe(); sub = null; }
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(X.W.S.push) });
   const j = sub.toJSON(), mark = X.W.S.me.id + '|' + j.endpoint;
-  if (fresh || LS(SENT) !== mark) { await X.call('device_on', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }); LS(SENT, mark); }
-  return true;
+  if (!fresh && LS(SENT) === mark) return true;
+  const hello = fresh || !LS(SENT), r = await X.call(hello ? 'device_hello' : 'device_on', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }), dead = r.push === 'dead';
+  LS(SENT, dead ? null : mark); if (dead) await sub.unsubscribe();     // اشتراك ميّت: المرة الجاية منعمل واحد جديد
+  return hello && r.push !== 'ok' ? 'fail' : true;
 }
+let line = Promise.resolve();
+export const sync = (X, fresh) => (line = line.catch(() => {}).then(() => link(X, fresh)));     // وحدة ورا التانية، ليوصل إشعار تجربة واحد
 async function enable(X) {
   LS(OFF, null); const p = await Notification.requestPermission(); tell();
   if (p !== 'granted') { X.say('ما انعطى إذن الإشعارات. فيك تشغّلها من إعدادات المتصفّح.'); return; }
-  if (X.demo) { (await navigator.serviceWorker.ready).showNotification('بروفيسور', { body: 'هيك بيوصل الإشعار: «ملف جديد ناطر اعتمادك».', icon: 'icons/192.png', badge: 'icons/badge.png', dir: 'rtl', lang: 'ar' }); return; }
-  try { await sync(X, true); X.say('اشتغلت الإشعارات على هالجهاز.'); } catch (e) { X.say('ما قدرنا نشغّل الإشعارات. جرّب بعد شوي.'); } tell();
+  if (X.demo) { (await ready()).showNotification('بروفيسور', { body: 'هيك بيوصل الإشعار: «ملف جديد ناطر اعتمادك».', icon: 'icons/192.png', badge: 'icons/badge.png', dir: 'rtl', lang: 'ar' }); return; }
+  const r = await sync(X, true).catch(() => false); if (!r) LS(OFF, '1'); tell();
+  X.say(r === true ? 'اشتغلت الإشعارات. هلأ بيوصلك إشعار تجربة.' : r ? 'الإشعارات مفعّلة، بس إشعار التجربة ما راح. وقّفها وشغّلها من جديد.' : 'ما قدرنا نشغّل الإشعارات. جرّب بعد شوي.');
 }
 export async function disable(X, quiet) {
   LS(SENT, null); if (!quiet) LS(OFF, '1');

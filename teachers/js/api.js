@@ -32,7 +32,7 @@ async function withToken(f) {
 /* أخطاء السيرفر: التابع بيرمي كلمة وحدة (off, open-notes, taken…) والموقع بيترجمها */
 const word = (e) => { const m = e.body && (e.body.message || e.body.error || e.body.msg); return e.code === 'refused' && /^[a-z-]{2,20}$/.test(m || '') ? err(m) : e; };
 
-const VIA = { person_new: 1, person_password: 1, setup: 1 };
+const VIA = { person_new: 1, person_password: 1, setup: 1, device_hello: 1 };
 export const live = {
   kind: 'live', has: () => !!read(),
   async login(u, p) {
