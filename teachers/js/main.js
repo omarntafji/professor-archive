@@ -11,8 +11,8 @@ import { Home, MyDates, View, waiting } from './teacher.js';
 import { People, Person, Lessons, Dates, Accounts, Card, Pull, mineN } from './admin.js';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo') || !API, api = DEMO ? demo : live, SETUP = /^#setup=([\w-]{16,})$/.exec(location.hash), KEEP = 'pt-last';
-const ERR = { net: 'ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة تانية.', server: 'السيرفر ما ردّ. جرّب بعد شوي.', auth: 'خلصت جلستك. ادخل من جديد.', off: 'هالحساب موقوف. خبّر الإدارة.', wrong: 'اسم المستخدم أو كلمة السر غلط.', slow: 'محاولات كتير. جرّب بعد كم دقيقة.', taken: 'اسم المستخدم مأخوذ، غيّرو.', 'open-notes': 'في ملاحظات لسا ما تعدّلت.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'هالرابط انستعمل من قبل. ادخل بحسابك.', gone: 'هالشي تغيّر. حدّثنا الصفحة.', weak: 'كلمة السر ضعيفة. زيد حروفها.', bad: 'في شي مو مظبوط باللي انكتب. راجعو وجرّب.', full: 'في ملاحظات كتير ناطرة التعديل. كمّل بعد ما تتعدّل.', denied: 'هالشي للأدمن بس.' };
-const say = (e) => ERR[e && e.code] || 'صار خطأ، وما انحفظ شي. جرّب مرة تانية.';
+const ERR = { net: 'تعذّر الاتصال بالخادم. تأكد من الإنترنت، ثم أعد المحاولة.', server: 'لم يستجب الخادم. أعد المحاولة بعد قليل.', auth: 'انتهت جلستك. سجّل الدخول من جديد.', off: 'هذا الحساب موقوف. تواصل مع الإدارة.', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.', slow: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.', taken: 'اسم المستخدم مستعمل. اختر اسماً آخر.', 'open-notes': 'توجد ملاحظات لم تُعدَّل بعد.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'استُعمل هذا الرابط من قبل. سجّل الدخول بحسابك.', gone: 'تغيّرت هذه البيانات، وقد حُدّثت الصفحة.', weak: 'كلمة المرور ضعيفة. اختر كلمة أطول.', bad: 'البيانات المدخلة غير صحيحة. راجعها، ثم أعد المحاولة.', full: 'ملاحظات كثيرة بانتظار التعديل. تابع بعد تعديلها.', denied: 'هذا الإجراء متاح للإدارة فقط.' };
+const say = (e) => ERR[e && e.code] || 'حدث خطأ، ولم يُحفظ أي شيء. أعد المحاولة.';
 const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); } catch (e) { return null; } }, set: (x) => { try { if (x) localStorage.setItem(KEEP, JSON.stringify(x)); else localStorage.removeItem(KEEP); } catch (e) { /* التخزين ممنوع أو مليان */ } } };
 
 /* مكان الصفحة بالعنوان، ليفتح الإشعار الدرس المطلوب مباشرة: #view/<درس> و#card/<أستاذ>|<درس> و#dates … */
@@ -81,7 +81,7 @@ class App extends Component {
   render(_, s) {
     const { S, lib, w } = s;
     if (!S && !s.first) return SETUP && !this.did && !DEMO ? html`<${First} app=${this} code=${SETUP[1]} />` : html`<${Login} app=${this} msg=${s.msg} busy=${s.busy} />`;
-    if (!S || !lib) return html`<div class="app"><div class="boot">${s.bad ? html`<b>${ERR[s.bad] || ERR.server}</b><button type="button" class="btn" onClick=${() => { this.setState({ bad: '' }); this.at = 0; this.archive(); this.fresh(0); }}>جرّب من جديد</button>${!DEMO && html`<button type="button" class="lnk" onClick=${() => this.out()}>خروج</button>`}` : html`<img src="icons/logo.png" alt="بروفيسور" width="150" /><span class="spin"></span>`}</div></div>`;
+    if (!S || !lib) return html`<div class="app"><div class="boot">${s.bad ? html`<b>${ERR[s.bad] || ERR.server}</b><button type="button" class="btn" onClick=${() => { this.setState({ bad: '' }); this.at = 0; this.archive(); this.fresh(0); }}>إعادة المحاولة</button>${!DEMO && html`<button type="button" class="lnk" onClick=${() => this.out()}>خروج</button>`}` : html`<img src="icons/logo.png" alt="بروفيسور" width="150" /><span class="spin"></span>`}</div></div>`;
     if (!s.nav) { queueMicrotask(() => { const st = history.state; if (st && st.nav) this.setState({ nav: st.nav }); else this.enter(); }); return null; }
     const day = today(); if (this.memo !== S || this.memoL !== lib || this.memoD !== day) { this.W = world(lib, S, day); this.memo = S; this.memoL = lib; this.memoD = day; }
     const W = this.W, nav = s.nav, admin = S.me.role === 'admin', phone = w < 900, narrow = w < 1080;
@@ -91,11 +91,11 @@ class App extends Component {
     const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', 'المواعيد'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
     const screen = admin ? { people: nav.person ? Person : People, lessons: Lessons, dates: Dates, accounts: Accounts }[tab] || People : tab === 'dates' ? MyDates : Home, view = !admin && nav.view, over = (admin && (nav.card || nav.pull || (narrow && nav.side))) || (view && nav.zoom);
     document.documentElement.classList.toggle('lock', !!over);
-    const bdg = (b) => b > 0 && html`<span class="bdg" title=${admin ? 'ناطرينك' : 'ناطرين اعتمادك'}>${b}</span>`;
+    const bdg = (b) => b > 0 && html`<span class="bdg" title=${admin ? 'بانتظارك' : 'بانتظار اعتمادك'}>${b}</span>`;
     return html`<div class=${'app' + (phone ? ' is-ph' : '') + (view ? ' in-view' : '') + (s.busy ? ' is-busy' : '')}>
-      ${s.busy && html`<div class="load" role="progressbar" aria-label="عم نحفظ"></div>`}
-      ${DEMO && html`<p class="strip">نسخة تجربة ببيانات أمثلة. جرّب شو ما بدك، ولا شي بينحفظ.</p>`}
-      ${s.off && html`<p class="strip bad" role="status">ما في اتصال هلأ. عم تشوف آخر نسخة وصلت. <button type="button" class="lnk" onClick=${() => { this.at = 0; this.fresh(0); }}>جرّب</button></p>`}
+      ${s.busy && html`<div class="load" role="progressbar" aria-label="جارٍ الحفظ"></div>`}
+      ${DEMO && html`<p class="strip">نسخة تجريبية، ولا يُحفظ فيها أي تغيير.</p>`}
+      ${s.off && html`<p class="strip bad" role="status">لا يوجد اتصال الآن. المعروض آخر نسخة محفوظة. <button type="button" class="lnk" onClick=${() => { this.at = 0; this.fresh(0); }}>إعادة المحاولة</button></p>`}
       <header class="top"><div><img src="icons/logo.png" alt="بروفيسور" />
         ${!phone && html`<nav class="nav" aria-label="القائمة">${menu.map((v) => html`<button type="button" aria-current=${v.cur} onClick=${v.go}>${v.t}${bdg(v.b)}</button>`)}</nav>`}
         <div class="usr"><span>${S.me.name}</span><button type="button" class="lnk" onClick=${() => this.out()}>خروج</button></div></div></header>
@@ -112,16 +112,16 @@ const Shelf = () => html`<div class="shelf" aria-hidden="true">${['blue', 'teal'
 class Login extends Component {
   constructor() { super(); this.state = { u: '', p: '', eye: false }; }
   render({ app, msg, busy }, { u, p, eye }) {
-    const go = (e) => { e.preventDefault(); if (!DEMO && (!u.trim() || !p.trim())) { app.setState({ msg: 'عبّي اسم المستخدم وكلمة السر.' }); return; } app.login(u || 'math.a', p); };
+    const go = (e) => { e.preventDefault(); if (!DEMO && (!u.trim() || !p.trim())) { app.setState({ msg: 'أدخل اسم المستخدم وكلمة المرور.' }); return; } app.login(u || 'math.a', p); };
     const as = (x) => async () => { demo.enter(x); app.put(await demo.call('my_state')); app.setState({}, () => app.enter()); };
     return html`<div class="app"><main class="login">${Shelf()}<form class="card lc" onSubmit=${go}>
       <img src="icons/face.png" alt="بروفيسور" height="104" />
       <h1>متابعة تصوير المنهاج التفاعلي</h1>
       <div class="f"><label for="u">اسم المستخدم</label><input id="u" name="username" class="in ltr" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value=${u} onInput=${(e) => this.setState({ u: e.target.value })} /></div>
-      <div class="f"><label for="p">كلمة السر</label><div class="pw"><input id="p" name="password" class="in ltr" type=${eye ? 'text' : 'password'} autocomplete="current-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${(e) => this.setState({ p: e.target.value })} /><button type="button" class="ic flat" aria-label=${eye ? 'خبّي كلمة السر' : 'بيّن كلمة السر'} aria-pressed=${eye ? 'true' : 'false'} onClick=${() => this.setState({ eye: !eye })}>${I('eye')}</button></div></div>
-      <button type="submit" class="btn wide" disabled=${!!busy}>${busy ? 'عم ندخل…' : 'دخول'}</button>
+      <div class="f"><label for="p">كلمة المرور</label><div class="pw"><input id="p" name="password" class="in ltr" type=${eye ? 'text' : 'password'} autocomplete="current-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${(e) => this.setState({ p: e.target.value })} /><button type="button" class="ic flat" aria-label=${eye ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed=${eye ? 'true' : 'false'} onClick=${() => this.setState({ eye: !eye })}>${I('eye')}</button></div></div>
+      <button type="submit" class="btn wide" disabled=${!!busy}>${busy ? 'جارٍ الدخول…' : 'دخول'}</button>
       <p role="alert" class="late">${msg}</p>
-      ${DEMO && html`<div class="try"><span class="mut">للتجربة:</span><button type="button" class="lnk" onClick=${as('L')}>ادخل كأستاذ</button><button type="button" class="lnk" onClick=${as('admin')}>ادخل كأدمن</button></div>`}
+      ${DEMO && html`<div class="try"><span class="mut">للتجربة:</span><button type="button" class="lnk" onClick=${as('L')}>الدخول بحساب أستاذ</button><button type="button" class="lnk" onClick=${as('admin')}>الدخول بحساب الإدارة</button></div>`}
     </form></main></div>`;
   }
 }
@@ -131,14 +131,14 @@ class First extends Component {
   render({ app, code }, { n, u, p, msg, busy }) {
     const go = async (e) => {
       e.preventDefault(); const uu = u.trim().toLowerCase(), pp = p.trim();
-      if (!n.trim() || !/^[a-z0-9][a-z0-9._-]{2,30}$/.test(uu)) { this.setState({ msg: 'اكتب اسمك، واسم مستخدم بالإنكليزي بلا فراغات.' }); return; } if (pp.length < 10) { this.setState({ msg: 'كلمة السر 10 حروف عالأقل: إنت بتشوف كل شي.' }); return; }
+      if (!n.trim() || !/^[a-z0-9][a-z0-9._-]{2,30}$/.test(uu)) { this.setState({ msg: 'اكتب اسمك، واسم مستخدم بالإنكليزية من دون فراغات.' }); return; } if (pp.length < 10) { this.setState({ msg: 'يجب ألا تقل كلمة المرور عن 10 أحرف، فهذا الحساب يصل إلى كل شيء.' }); return; }
       this.setState({ busy: true, msg: '' }); try { await live.setup({ code, name: n.trim(), username: uu, password: pp }); app.did = true; history.replaceState(null, '', location.pathname); await app.login(uu, pp); } catch (x) { this.setState({ busy: false, msg: say(x) }); }
     };
-    return html`<div class="app"><main class="login">${Shelf()}<form class="card lc" onSubmit=${go}><img src="icons/face.png" alt="بروفيسور" height="104" /><h1>حساب الأدمن</h1><p class="mut">هالرابط بيشتغل مرة وحدة. اختار اسم وكلمة سر واحفظهن.</p>
+    return html`<div class="app"><main class="login">${Shelf()}<form class="card lc" onSubmit=${go}><img src="icons/face.png" alt="بروفيسور" height="104" /><h1>حساب الإدارة</h1><p class="mut">يعمل هذا الرابط مرة واحدة. اختر اسم مستخدم وكلمة مرور، واحفظهما.</p>
       <div class="f"><label for="n">اسمك</label><input id="n" class="in" type="text" autocomplete="name" value=${n} onInput=${(e) => this.setState({ n: e.target.value })} /></div>
-      <div class="f"><label for="u">اسم المستخدم (بالإنكليزي)</label><input id="u" name="username" class="in ltr" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} onInput=${(e) => this.setState({ u: e.target.value })} /></div>
-      <div class="f"><label for="p">كلمة السر</label><input id="p" name="password" class="in ltr" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${(e) => this.setState({ p: e.target.value })} /></div>
-      <button type="submit" class="btn wide" disabled=${busy}>${busy ? 'عم نعمل الحساب…' : 'اعمل الحساب وادخل'}</button><p role="alert" class="late">${msg}</p></form></main></div>`;
+      <div class="f"><label for="u">اسم المستخدم (بالإنكليزية)</label><input id="u" name="username" class="in ltr" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} onInput=${(e) => this.setState({ u: e.target.value })} /></div>
+      <div class="f"><label for="p">كلمة المرور</label><input id="p" name="password" class="in ltr" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${(e) => this.setState({ p: e.target.value })} /></div>
+      <button type="submit" class="btn wide" disabled=${busy}>${busy ? 'جارٍ إنشاء الحساب…' : 'إنشاء الحساب والدخول'}</button><p role="alert" class="late">${msg}</p></form></main></div>`;
   }
 }
 

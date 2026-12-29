@@ -11,34 +11,34 @@ const look = (X, k) => () => X.go({ view: k, zoom: false });
 export function waiting(W) { const p = W.people[0]; return p ? W.idsOf(p).flatMap((id) => W.SUB[id].l.map((l) => p.id + '|' + l.id)).filter((k) => W.seen(k)[0] === 'ready') : []; }
 const seven = (X, x) => x.ls.filter((l) => X.W.LES[l.l]).map((l) => {
   const { W } = X, k = me(X) + '|' + l.l, L = W.LES[l.l], z = W.seen(k)[0], f = W.filmOf(k);
-  return { t: L.t, sub: L.s.n + (z === 'fix' ? ' · عم نعدّل ملاحظاتك' : ''), nb: nb(L.s), go: L.ready ? look(X, k) : undefined, tag: f === 1 ? 'تكملة' : f === 2 ? 'إعادة تصوير' : '', warn: z === 'ready', p: l.p };
+  return { t: L.t, sub: L.s.n + (z === 'fix' ? ' · ملاحظاتك قيد التعديل' : ''), nb: nb(L.s), go: L.ready ? look(X, k) : undefined, tag: f === 1 ? 'تكملة' : f === 2 ? 'إعادة تصوير' : '', warn: z === 'ready', p: l.p };
 });
 
 export function Home(X) {
   const { W, nav } = X, p = W.people[0], ids = p ? W.idsOf(p) : [];
-  if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، بس لسا ما انربط بولا مادة. خبّر الإدارة لتربطو.</p></main>`;
+  if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكنه لم يُربط بأي مادة بعد. تواصل مع الإدارة لربطه.</p></main>`;
   const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), c = { filmed: 0, part: 0, ok: 0, ready: 0, none: 0 }, wait = waiting(W);
   const units = s.units.map((u) => html`<section class="blk"><h3>${T(u.t)}</h3><div class="card ul">${u.ls.map((l) => {
     const k = p.id + '|' + l.id, z = W.seen(k); c[z[0] === 'fix' ? 'ready' : z[0]]++;
     return html`<button type="button" class=${'lr' + (l.ready ? '' : ' dim')} disabled=${!l.ready} onClick=${look(X, k)}><span class="no">${l.q}</span><span class="ti">${T(l.t)}</span><span class="nm end">${St(z[1], z[2])}${z[3] && html`<small>${z[3]}</small>`}</span></button>`;
   })}</div></section>`);
-  const segs = [['filmed', 'grn', 'مصوّر'], ['part', 'prt', 'جزء منو'], ['ok', 'full', 'الملف معتمد'], ['ready', 'fix', 'الملف جاهز'], ['none', '', 'ما تجهّز']].filter((x) => c[x[0]]);
+  const segs = [['filmed', 'grn', 'مصوّر'], ['part', 'prt', 'صُوّر جزء منه'], ['ok', 'full', 'الملف معتمد'], ['ready', 'fix', 'الملف جاهز'], ['none', '', 'لم يُجهّز بعد']].filter((x) => c[x[0]]);
   const g = nx && W.day(nx.d);
   return html`<main class="wrap"><div class=${X.narrow ? 'stack' : 'mine'}>
     <div class="col">
       <${Setup} X=${X} />
-      ${nx && html`<section class="hero" aria-label="موعدك الجاي"><div class="dt"><span>${g.w}</span><b>${g.d}</b><span>${g.m}</span></div>
-        <div class="col tight"><h2>موعدك الجاي ${W.inDays(g.left)}</h2><p>${time(nx)}</p><ul>${seven(X, nx).map((q) => html`<li>${T(q.t)}</li>`)}</ul></div></section>`}
-      ${wait.length > 0 && html`<section class="blk"><div class="bh"><span class="dot"></span><h2>ناطرين اعتمادك</h2><span class="mut">${count(wait.length, 'f')}</span></div>
-        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${l.s.n} · ${W.fileOf(k).slides} شريحة</small>${W.seen(k)[3] && html`<small class="late">${W.seen(k)[3]}</small>`}</span>${I('go')}</button>`; })}</div></section>`}
+      ${nx && html`<section class="hero" aria-label="موعدك القادم"><div class="dt"><span>${g.w}</span><b>${g.d}</b><span>${g.m}</span></div>
+        <div class="col tight"><h2>موعدك القادم ${W.inDays(g.left)}</h2><p>${time(nx)}</p><ul>${seven(X, nx).map((q) => html`<li>${T(q.t)}</li>`)}</ul></div></section>`}
+      ${wait.length > 0 && html`<section class="blk"><div class="bh"><span class="dot"></span><h2>بانتظار اعتمادك</h2><span class="mut">${count(wait.length, 'f')}</span></div>
+        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${l.s.n} · ${count(W.fileOf(k).slides, 'p')}</small>${W.seen(k)[3] && html`<small class="late">${W.seen(k)[3]}</small>`}</span>${I('go')}</button>`; })}</div></section>`}
     </div>
     <div class="col">
       <h1>دروسي</h1>
       ${ids.length > 1 && html`<div class="chips" role="group" aria-label="المادة">${ids.map((id) => html`<button type="button" class="chip" aria-pressed=${W.SUB[id] === s ? 'true' : 'false'} onClick=${() => X.go({ sub: id }, 'same')}>${Book(nb(W.SUB[id]), 'sm')}${W.SUB[id].n}</button>`)}</div>`}
-      <section class="card sum"><div class="row">${Book(nb(s), 'big')}<div class="nm"><h2>${s.n}</h2><small>${s.g} · صوّرت ${c.filmed} من ${s.l.length}</small></div></div>
+      <section class="card sum"><div class="row">${Book(nb(s), 'big')}<div class="nm"><h2>${s.n}</h2><small>${s.g} · صُوّر ${c.filmed} من ${s.l.length}</small></div></div>
         <div class="bar" role="img" aria-label=${segs.map((x) => x[2] + ' ' + c[x[0]]).join('، ')}>${segs.map((x) => html`<span class=${x[1]} style=${'flex:' + c[x[0]] + ' 1 0px'}></span>`)}</div>
         <div class="lgs">${segs.map((x) => html`<span class="lg"><span class="bar"><span class=${x[1]}></span></span>${x[2]} <b>${c[x[0]]}</b></span>`)}</div></section>
-      ${units.length ? units : html`<p class="card pc mut">دروس هالمادة بتطلع هون أول ما يجهز فهرس الكتاب أو أول ملف.</p>`}
+      ${units.length ? units : html`<p class="card pc mut">ستظهر دروس هذه المادة هنا عند تجهيز فهرس الكتاب أو أول ملف.</p>`}
     </div>
   </div></main>`;
 }
@@ -47,13 +47,13 @@ export function MyDates(X) {
   const { W } = X, p = W.people[0], list = p ? W.sesOf(p).filter((x) => !W.sorry(x)) : [], next = list.filter((x) => !W.past(x)), old = list.filter(W.past).reverse();
   return html`<main class="wrap thin">
     <h1>مواعيد التصوير</h1>
-    ${!next.length && html`<p class="src mut">ما في مواعيد جاية هلأ.</p>`}
+    ${!next.length && html`<p class="src mut">لا توجد مواعيد قادمة حالياً.</p>`}
     ${next.map((x, i) => { const g = W.day(x.d); return html`<section class="day" aria-label=${W.dname(x.d)}><div class=${'dt' + (i ? '' : ' hot')}><span>${g.w}</span><b>${g.d}</b><span>${g.m}</span></div>
       <article class="card se"><div class="row sp"><h2>${time(x)}</h2><span class="tag">${W.inDays(g.left)}</span></div>
         ${x.note && html`<p>${x.note}</p>`}
-        <ul>${seven(X, x).map((q) => html`<li>${Book(q.nb)}<span class="nm grow">${q.go ? html`<button type="button" class="tt" onClick=${q.go}>${T(q.t)}</button>` : html`<b>${T(q.t)}</b>`}<small>${q.sub}</small></span>${q.tag && html`<span class="tag">${q.tag}</span>`}${q.warn && html`<button type="button" class="btn or" onClick=${q.go}>راجعو واعتمدو</button>`}</li>`)}</ul>
+        <ul>${seven(X, x).map((q) => html`<li>${Book(q.nb)}<span class="nm grow">${q.go ? html`<button type="button" class="tt" onClick=${q.go}>${T(q.t)}</button>` : html`<b>${T(q.t)}</b>`}<small>${q.sub}</small></span>${q.tag && html`<span class="tag">${q.tag}</span>`}${q.warn && html`<button type="button" class="btn or" onClick=${q.go}>المراجعة والاعتماد</button>`}</li>`)}</ul>
       </article></section>`; })}
-    ${old.length > 0 && html`<section class="blk"><h2>مواعيد خلصت</h2><div class="card ul">${old.map((x) => html`<div class="lr wrapy"><b class="when">${W.dname(x.d)}</b><span class="grow">${seven(X, x).map((q, i) => html`${i ? '، ' : ''}${T(q.t)}${q.p === 1 ? ' (جزء منو)' : ''}`)}</span></div>`)}</div></section>`}
+    ${old.length > 0 && html`<section class="blk"><h2>المواعيد السابقة</h2><div class="card ul">${old.map((x) => html`<div class="lr wrapy"><b class="when">${W.dname(x.d)}</b><span class="grow">${seven(X, x).map((q, i) => html`${i ? '، ' : ''}${T(q.t)}${q.p === 1 ? ' (جزء منه)' : ''}`)}</span></div>`)}</div></section>`}
   </main>`;
 }
 

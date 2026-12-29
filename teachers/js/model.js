@@ -1,9 +1,9 @@
 /* منطق الموقع: من بيانات الأرشيف وقاعدة البيانات لـ «وين واقف كل درس». بلا أي رسم، فبينفحص لحالو (test/model.test.mjs) */
-import { words, cnt, C } from './words.js';
+import { words, cnt, obl, C } from './words.js';
 import { PUBLIC } from './config.js';
 
 export const COL = { teal: ['#1398AA', '#0E6E7C', '#E3F5F8'], green: ['#2E9E53', '#1F7340', '#E7F5EB'], berry: ['#C2407B', '#93295C', '#FBECF2'], blue: ['#3B72D6', '#2A53A3', '#E8EFFC'], violet: ['#8A5CCB', '#643C9E', '#F2ECFB'], brick: ['#C84C3E', '#9E352A', '#FCEDEA'], olive: ['#7F7624', '#625A1A', '#F5F3DF'], bronze: ['#975C20', '#74450F', '#F8EEE2'] };
-export const STN = ['التجهيز', 'الأستاذ', 'التصوير', 'التدقيق', 'خلص'];
+export const STN = ['التجهيز', 'الأستاذ', 'التصوير', 'التدقيق', 'مكتمل'];
 export const SECS = [['bac', 'البكالوريا'], ['trans', 'الانتقالي']];
 export const uniq = (a) => Array.from(new Set(a));
 export const nb = (s) => '--m:' + s.c[0] + ';--d:' + s.c[1];
@@ -65,22 +65,22 @@ export function world(lib, S, TODAY) {
   const where = (k) => {
     const q = parts(k), nx = nextOf(k), nt = openOf(k), f = filmOf(k), r = revOf(k), last = pastOf(k).slice(-1)[0];
     const on = nx ? day(nx.d) : null, at = on ? on.w + ' ' + on.d + (on.left > 13 ? ' ' + on.m : '') : '';
-    if (!q.l.ready) return { s: 0, c: 'none', t: 'ما تجهّز' };
-    if (!q.p) return { s: 1, c: 'me', k: 'free', t: 'ما إلو أستاذ' };
-    const first = nt.map((n) => n.at).sort()[0], after = nt.length ? 'فيه ' + cnt(nt.length, C.n) + ' بعد التصوير' : '';
-    if (nt.length && f < 2) return { s: 0, c: 'me', k: 'edit', t: 'بدو تعديل', x: cnt(nt.length, C.n), since: first };
-    if (!okOf(k)) return { s: 1, c: 'wait', t: 'ناطر اعتمادو', since: waitFrom(k) };
+    if (!q.l.ready) return { s: 0, c: 'none', t: 'لم يُجهّز بعد' };
+    if (!q.p) return { s: 1, c: 'me', k: 'free', t: 'بلا أستاذ' };
+    const first = nt.map((n) => n.at).sort()[0], after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
+    if (nt.length && f < 2) return { s: 0, c: 'me', k: 'edit', t: 'يحتاج إلى تعديل', x: cnt(nt.length, C.n), since: first };
+    if (!okOf(k)) return { s: 1, c: 'wait', t: 'بانتظار اعتماده', since: waitFrom(k) };
     // تصوّر كامل: الملاحظة الجديدة ما بترجّعو لورا، بس بتنطر الأدمن
-    if (f === 2 && !r) return { s: 3, c: 'me', k: 'review', t: 'ناطر تدقيقك', x: after, since: (work[k] && work[k].filmed) || (last ? last.d : TODAY) };
-    if (f === 2 && r === 2) { const re = nx ? 'الإعادة ' + at : 'ما إلها موعد لسا'; return { s: 2, c: 'redo', k: after ? 'edit' : undefined, t: 'بدو إعادة تصوير', x: after || re, bad: !nx, since: first }; }
-    if (f === 2) return { s: 4, c: 'done', k: after ? 'edit' : undefined, t: 'خلص', x: after, since: first };
-    if (f === 1) return { s: 2, c: 'part', t: 'تصوّر جزء منو', x: nx ? 'التكملة ' + at : 'ما إلها موعد لسا', bad: !nx };
-    return nx ? { s: 2, c: 'book', t: 'إلو موعد', x: at } : { s: 2, c: 'book', t: 'معتمد', x: 'ما إلو موعد لسا', bad: true };
+    if (f === 2 && !r) return { s: 3, c: 'me', k: 'review', t: 'بانتظار تدقيقك', x: after, since: (work[k] && work[k].filmed) || (last ? last.d : TODAY) };
+    if (f === 2 && r === 2) { const re = nx ? 'الإعادة: ' + at : 'لا موعد للإعادة بعد'; return { s: 2, c: 'redo', k: after ? 'edit' : undefined, t: 'إعادة تصوير', x: after || re, bad: !nx, since: first }; }
+    if (f === 2) return { s: 4, c: 'done', k: after ? 'edit' : undefined, t: 'مكتمل', x: after, since: first };
+    if (f === 1) return { s: 2, c: 'part', t: 'صُوّر جزء منه', x: nx ? 'التكملة: ' + at : 'لا موعد للتكملة بعد', bad: !nx };
+    return nx ? { s: 2, c: 'book', t: 'له موعد', x: at } : { s: 2, c: 'book', t: 'معتمد', x: 'لا موعد له بعد', bad: true };
   };
   /* يلي بيشوفو الأستاذ: ملفو وتصويرو بس. نتيجة التدقيق ما بتوصلو */
   const seen = (k) => {
     const q = parts(k), f = filmOf(k), n = openOf(k).length, d = (drafts[k] || []).length, more = d ? 'ملاحظات لم تُرسل: ' + d : '';
-    return !q.l.ready ? ['none', 'none', 'ما تجهّز'] : f === 2 ? ['filmed', 'done', 'مصوّر', more] : f === 1 ? ['part', 'part', 'مصوّر جزء منو', more] : n ? ['fix', 'wait', 'الملف جاهز', more || 'عم نعدّل ملاحظاتك'] : okOf(k) ? ['ok', 'book', 'الملف معتمد', more] : ['ready', 'me', 'الملف جاهز', more];
+    return !q.l.ready ? ['none', 'none', 'لم يُجهّز بعد'] : f === 2 ? ['filmed', 'done', 'مصوّر', more] : f === 1 ? ['part', 'part', 'صُوّر جزء منه', more] : n ? ['fix', 'wait', 'الملف جاهز', more || 'ملاحظاتك قيد التعديل'] : okOf(k) ? ['ok', 'book', 'الملف معتمد', more] : ['ready', 'me', 'الملف جاهز', more];
   };
   const late = (g) => !!g.since && -day(g.since).left >= 7;
   const track = (g) => { const cl = (i) => (i < g.s ? 'p' : i === g.s ? 'c ' + g.c : ''), ln = (i) => (i < g.s ? 'p' : ''); return { a: cl(0), ab: ln(0), b: cl(1), bc: ln(1), c: cl(2), cd: ln(2), d: cl(3), de: ln(3), e: cl(4) }; };
@@ -96,7 +96,7 @@ export function world(lib, S, TODAY) {
   const statsOf = (p, ids) => {
     const ks = []; ids.forEach((id) => SUB[id] && SUB[id].l.forEach((l) => ks.push(p.id + '|' + l.id)));
     const f = ks.filter((k) => filmOf(k) === 2).length, h = ks.filter((k) => filmOf(k) === 1).length, n = ks.length, wait = ks.filter((k) => where(k).c === 'wait');
-    return { n, f, p: h, left: n - f, wait, wf: 'width:' + (100 * f / (n || 1)).toFixed(1) + '%', wp: 'width:' + (100 * h / (n || 1)).toFixed(1) + '%', bar: 'صوّر ' + f + ' وبقيان ' + (n - f) + (h ? ' (' + (h === 1 ? 'واحد تصوّر جزء منو' : h + ' تصوّر جزء منهن') + ')' : '') };
+    return { n, f, p: h, left: n - f, wait, wf: 'width:' + (100 * f / (n || 1)).toFixed(1) + '%', wp: 'width:' + (100 * h / (n || 1)).toFixed(1) + '%', bar: n ? 'صُوّر ' + f + ' من ' + obl(cnt(n, C.l)) + (h ? '، وجزء من ' + obl(cnt(h, C.l)) : '') : 'لا توجد دروس بعد' };
   };
   const idsOf = (p) => p.subjects.map((s) => s.s).filter((id) => SUB[id]);
   const sesOf = (p) => ses.filter((x) => x.t === p.id);

@@ -34,15 +34,15 @@ export function xlsx(sheets) {
 }
 export function sheetsOf(W) {
   const S = W.S, name = (t) => (W.P[t] ? W.P[t].name : ''), L = (id) => W.LES[id] || { t: id, s: { n: '', g: '' } }, D = (d) => (d ? d.slice(0, 10) : ''), raw = JSON.stringify({ at: W.TODAY, state: S }), cut = []; for (let i = 0; i < raw.length; i += 30000) cut.push([raw.slice(i, i + 30000)]);
-  const rows = []; S.people.forEach((p) => W.idsOf(p).forEach((id) => W.SUB[id].l.forEach((l) => { const k = p.id + '|' + l.id, w = S.work.find((x) => x.t === p.id && x.l === l.id); if (w || W.notesOf(k).length) { const g = W.where(k); rows.push([p.name, l.s.n, l.s.g, l.t, l.id, g.s === 4 ? STN[4] : STN[g.s] + ': ' + g.t, D(W.okOf(k)), ['ما تصوّر', 'جزء منو', 'كامل'][W.filmOf(k)], ['', 'مدقّق', 'بدو إعادة تصوير'][W.revOf(k)], W.whyOf(k)]); } })));
+  const rows = []; S.people.forEach((p) => W.idsOf(p).forEach((id) => W.SUB[id].l.forEach((l) => { const k = p.id + '|' + l.id, w = S.work.find((x) => x.t === p.id && x.l === l.id); if (w || W.notesOf(k).length) { const g = W.where(k); rows.push([p.name, l.s.n, l.s.g, l.t, l.id, g.s === 4 ? STN[4] : STN[g.s] + ': ' + g.t, D(W.okOf(k)), ['لم يُصوَّر', 'جزء منه', 'كاملاً'][W.filmOf(k)], ['', 'مدقّق', 'إعادة تصوير'][W.revOf(k)], W.whyOf(k)]); } })));
   return [
-    ['الحسابات', [26, 22, 12, 26, 20, 18, 16], [['الأستاذ', 'اسم المستخدم', 'الحساب', 'المادة', 'الصف', 'لازم يخلص بتاريخ', 'معرّف المادة'], ...S.people.flatMap((p) => (p.subjects.length ? p.subjects : [{}]).map((s) => [p.name, p.username, p.on === false ? 'موقوف' : 'شغّال', (W.SUB[s.s] || {}).n || '', (W.SUB[s.s] || {}).g || '', D(s.due), s.s || '']))]],
-    ['الدروس', [26, 24, 18, 46, 18, 34, 16, 14, 18, 40], [['الأستاذ', 'المادة', 'الصف', 'الدرس', 'معرّف الدرس', 'وين واقف', 'تاريخ الاعتماد', 'التصوير', 'التدقيق', 'سبب الإعادة'], ...rows]],
-    ['الملاحظات', [26, 24, 46, 18, 12, 70, 14, 14], [['الأستاذ', 'المادة', 'الدرس', 'معرّف الدرس', 'الشريحة', 'الملاحظة', 'تاريخها', 'تعدّلت يوم'], ...S.notes.map((n) => [name(n.t), L(n.l).s.n, L(n.l).t, n.l, n.n || 'كل العرض', n.x, D(n.at), D(n.fixed)])]],
-    ['المواعيد', [14, 9, 9, 26, 24, 46, 18, 14, 12, 14], [['اليوم', 'من', 'لـ', 'الأستاذ', 'المادة', 'الدرس', 'معرّف الدرس', 'الحضور', 'كم فيديو', 'شو تصوّر'], ...W.ses.flatMap((x) => (x.ls.length ? x.ls : [{}]).map((l) => [x.d, x.a || '', x.b || '', name(x.t), l.l ? L(l.l).s.n : '', l.l ? L(l.l).t : '', l.l || '', x.came === false ? 'اعتذر' : x.came ? 'حضر' : '', l.v || '', ['', 'جزء منو', 'كامل'][l.p || 0]]))]],
-    ['للاسترجاع', [60], [['هالصفحة لكلود: منها بيرجع كل شي متل ما كان. لا تعدّلها.'], ...cut]]
+    ['الحسابات', [26, 22, 12, 26, 20, 18, 16], [['الأستاذ', 'اسم المستخدم', 'الحساب', 'المادة', 'الصف', 'الموعد النهائي', 'معرّف المادة'], ...S.people.flatMap((p) => (p.subjects.length ? p.subjects : [{}]).map((s) => [p.name, p.username, p.on === false ? 'موقوف' : 'مفعّل', (W.SUB[s.s] || {}).n || '', (W.SUB[s.s] || {}).g || '', D(s.due), s.s || '']))]],
+    ['الدروس', [26, 24, 18, 46, 18, 34, 16, 14, 18, 40], [['الأستاذ', 'المادة', 'الصف', 'الدرس', 'معرّف الدرس', 'المرحلة', 'تاريخ الاعتماد', 'التصوير', 'التدقيق', 'سبب الإعادة'], ...rows]],
+    ['الملاحظات', [26, 24, 46, 18, 12, 70, 14, 14], [['الأستاذ', 'المادة', 'الدرس', 'معرّف الدرس', 'الشريحة', 'الملاحظة', 'تاريخها', 'تاريخ التعديل'], ...S.notes.map((n) => [name(n.t), L(n.l).s.n, L(n.l).t, n.l, n.n || 'العرض كاملاً', n.x, D(n.at), D(n.fixed)])]],
+    ['المواعيد', [14, 9, 9, 26, 24, 46, 18, 14, 12, 14], [['اليوم', 'من', 'إلى', 'الأستاذ', 'المادة', 'الدرس', 'معرّف الدرس', 'الحضور', 'عدد الفيديوهات', 'ما صُوّر'], ...W.ses.flatMap((x) => (x.ls.length ? x.ls : [{}]).map((l) => [x.d, x.a || '', x.b || '', name(x.t), l.l ? L(l.l).s.n : '', l.l ? L(l.l).t : '', l.l || '', x.came === false ? 'اعتذر' : x.came ? 'حضر' : '', l.v || '', ['', 'جزء منه', 'كاملاً'][l.p || 0]]))]],
+    ['للاسترجاع', [60], [['هذه الصفحة لكلود، ومنها تُستعاد البيانات كما كانت. لا تعدّلها.'], ...cut]]
   ];
 }
 export function backup(W) {
-  const a = document.createElement('a'), u = URL.createObjectURL(xlsx(sheetsOf(W))); a.href = u; a.download = 'نسخة موقع التصوير ' + W.TODAY + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const a = document.createElement('a'), u = URL.createObjectURL(xlsx(sheetsOf(W))); a.href = u; a.download = 'نسخة احتياطية لموقع التصوير ' + W.TODAY + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }

@@ -305,7 +305,7 @@ bdi{unicode-bidi:isolate}
 .app h3 .soft{font:500 16px Tajawal,sans-serif}
 .wrap.thin{max-width:980px}
 .lr.dim{cursor:default}.app .lr.dim{color:var(--mut)}
-.lr.up{flex-direction:column;align-items:flex-start;gap:6px}.lr.two2{flex-direction:column;align-items:stretch;gap:8px}.lr.two2>.row:first-child{align-items:flex-start}.lr.two2 small{font-size:16px}.lr .last{margin-inline-start:auto}
+.lr.up{flex-direction:column;align-items:flex-start;gap:6px}.lr.two2{flex-direction:column;align-items:stretch;gap:8px}.lr.two2>.row:first-child{align-items:flex-start}.lr.two2 small{font-size:16px}
 .lr.wrapy{flex-wrap:wrap}.lr .when{flex:0 0 210px}.lr .when+.grow{flex:1 1 260px}
 .ul.hot,.src.hot{border-color:var(--orl)}.src.hot{border-color:var(--or)}
 .sum{padding:18px 20px;display:flex;flex-direction:column;gap:14px}.sum .row{gap:14px}
