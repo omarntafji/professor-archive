@@ -1,6 +1,7 @@
 /* قطع مشتركة: الأيقونات، الحالة، الشرايط، النوافذ، وعرض الدرس */
-import { html, useEffect, useRef, useState } from './lib.js';
+import { html, useEffect, useLayoutEffect, useRef, useState } from './lib.js';
 import { cnt, C } from './words.js';
+import { seal, veil, unveil } from './guard.js';
 
 const P = {
   back: 'M9 5l7 7-7 7', go: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18', ok: 'M5 12.5l4.5 4.5L19 7.5', down: 'M6 9l6 6 6-6', list: 'M4 6h16M4 12h16M4 18h16',
@@ -39,9 +40,9 @@ export async function copy(text, el) {
 }
 
 /* ---------- عرض الدرس ----------
-   ملف الدرس نفسو من الأرشيف، بإطار من نفس العنوان. منتحكّم فيه من محرّكو (window.__deck): كل شريحة بتطلع كاملة بكل قطعها، وأزرارو بتختفي لأن أزرارنا برّا.
-   نفس الإطار بيضل وقت التكبير، فما بينفتح الملف مرتين. */
-const HIDE = '#nav,#pent,#pen,#fs-launch,#fs-toggle,#fs-notice,#mo-notice,#clk{display:none!important}';
+   ملف الدرس نفسو من الأرشيف، مكتوب بإطار فاضي (viewer.html) من نفس العنوان، فما إلو رابط ينفتح أو ينحفظ (js/guard.js).
+   منتحكّم فيه من محرّكو (window.__deck): كل شريحة بتطلع كاملة بكل قطعها، وأزرارو بتختفي لأن أزرارنا برّا.
+   نفس الإطار بيضل وقت التكبير، فما بينفتح الملف مرتين. own: الدرس متل وقت التصوير، بأزرارو هو وقطعة قطعة. */
 /* وقفة لرسوم الدرس وقت سحب الشريط: بترجع تكمّل من مكانها. بلاها الرسوم التقيلة (3D) بتعلّق السحب عالأجهزة الضعيفة */
 function pausable(w) {
   const raf = w.requestAnimationFrame.bind(w), caf = w.cancelAnimationFrame.bind(w), wait = new Map(), real = new Map(); let on = false, k = 0;
@@ -55,28 +56,43 @@ const about = (s) => {
   c.querySelectorAll('br').forEach((e) => e.replaceWith(' ')); c.querySelectorAll('.katex').forEach((e) => { const a = e.querySelector('annotation'); if (a) e.replaceWith(a.textContent); });
   return { h: c.textContent.replace(/\s+/g, ' ').trim().slice(0, 160), lab: (s.dataset.lab || '').slice(0, 60) };
 };
-export function Deck({ src, n, live, hold, title, onSlide, onReady, onTap, onSwipe, onEsc }) {
-  const fr = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
-  const deck = () => { try { return fr.current.contentWindow.__deck || null; } catch (e) { return null; } };
+export function Deck({ src, n, live, own, hold, title, say, onSlide, onReady, onTap, onSwipe, onEsc }) {
+  const fr = useRef(null), put = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), mine = useRef(false), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
+  const win = () => { try { return fr.current.contentWindow; } catch (e) { return null; } }, deck = () => { try { return win().__deck || null; } catch (e) { return null; } };
   seen.current = n; esc.current = onEsc;
-  useEffect(() => { setSt('wait'); setSlow(false); const t = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(t); }, [src, turn]);
+  // Layout: قبل ما يفتح الإطار أكيد. لو تأخّرت (متل ما بيصير بسفاري)، بترجّع «عم يفتح» فوق درس فتح وخلص
+  useLayoutEffect(() => { setSt('wait'); setSlow(false); const t = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(t); }, [src, turn]);
+  /* الإطار الفاضي فتح: منجيب الدرس ومنكتبو جوّاتو. التحميل التاني لنفس الإطار هو الدرس، وبيوصلنا من loaded */
+  const shell = async () => {
+    const me = fr.current; if (!me || put.current === me) return; put.current = me;
+    try { const w = win(), r = await fetch(src); if (!r.ok) throw r; const h = await r.text(); if (fr.current === me) w.put(veil(h), () => { seal(w, say); w.addEventListener('load', loaded); }); } catch (e) { if (fr.current === me) setSt('bad'); }
+  };
   const loaded = () => {
     const d = deck(); if (!d) { setSt('bad'); return; }
-    const doc = fr.current.contentDocument; doc.head.appendChild(doc.createElement('style')).textContent = HIDE;
-    pause.current = pausable(fr.current.contentWindow); open(d, seen.current - 1); onReady(Array.from(d.slides, about)); setSt('ok');
+    const w = win(), doc = w.document; doc.documentElement.classList.add('pt-calm');
+    pause.current = pausable(w); open(d, seen.current - 1); onReady(Array.from(d.slides, about), doc.documentElement.dir); unveil(doc); setSt('ok');
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') esc.current(); });
     // إذا الشريحة تغيّرت من جوّا (الأسهم مثلاً)، رقمنا بيلحقها. at: آخر شريحة منعرف إنها مفتوحة، فما منخلط بين تغيير من جوّا وتغيير منّا لسا ما وصل
-    new fr.current.contentWindow.MutationObserver(() => { if (d.cur !== at.current) { at.current = d.cur; onSlide(d.cur + 1); } }).observe(doc.getElementById('deck'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    new w.MutationObserver(() => { if (d.cur !== at.current) { at.current = d.cur; onSlide(d.cur + 1); } }).observe(doc.getElementById('deck'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   };
   /* فتح الشريحة أتقل شي بالصفحة (رسوم وحركات): إذا الكبسات ورا بعض، منفتح الأخيرة بس */
   const open = (d, i) => { at.current = i; d.show(i, 99); last.current = Date.now(); };
-  useEffect(() => { if (st !== 'ok') return; const t = setTimeout(() => { const d = deck(); if (d && d.cur !== n - 1) open(d, n - 1); }, Date.now() - last.current < 350 ? 120 : 0); return () => clearTimeout(t); }, [n, st]);
+  useEffect(() => { if (st !== 'ok') return; const t = setTimeout(() => { const d = deck(); if (d && !mine.current && d.cur !== n - 1) open(d, n - 1); }, Date.now() - last.current < 350 ? 120 : 0); return () => clearTimeout(t); }, [n, st]);
   useEffect(() => { if (pause.current) pause.current(!!hold); }, [hold]);
-  return html`<div class="deck">
-    <iframe key=${turn} ref=${fr} src=${src} title=${title} onLoad=${loaded} class=${st === 'ok' ? '' : 'off'} tabindex=${live ? 0 : -1}></iframe>
-    ${st === 'wait' && html`<div class="ph"><span class="spin"></span><b>${T(title)}</b><span>${slow ? 'الملف كبير شوي، لحظة…' : 'عم نفتح الدرس…'}</span></div>`}
-    ${st === 'bad' && html`<div class="ph"><b>ما قدرنا نفتح الملف</b><span>تأكد من النت وجرّب.</span><button type="button" class="btn" onClick=${() => setTurn(turn + 1)}>جرّب من جديد</button></div>`}
-    ${st === 'ok' && !live && html`<button type="button" class="tap" aria-label="كبّر الشريحة" onClick=${() => { if (x0.current !== 'swiped') onTap(); x0.current = null; }} onTouchStart=${(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd=${(e) => { const dx = typeof x0.current === 'number' ? e.changedTouches[0].clientX - x0.current : 0; if (Math.abs(dx) > 45) { x0.current = 'swiped'; e.preventDefault(); onSwipe(dx > 0 ? 1 : -1); } }}></button>`}
+  /* متل وقت التصوير: أزرار الدرس بترجع، والشريحة من أول قطعة، والقيادة من جوّا. وبعدها كل شي بيرجع متل ما كان */
+  useEffect(() => {
+    if (st !== 'ok' || !own) return; const w = win(), d = deck(), c = w.document.documentElement.classList; mine.current = true;
+    c.remove('pt-calm'); d.show(d.cur, 0); fr.current.focus({ preventScroll: true }); w.focus();
+    return () => {
+      mine.current = false; if (!fr.current || deck() !== d) return; for (let i = 0; i < 2; i++) w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));      // الفهرس المفتوح، وبعدو القلم
+      c.add('pt-calm'); fr.current.blur(); open(d, d.cur); onSlide(d.cur + 1);
+    };
+  }, [own, st]);
+  return html`<div class="deck" onContextMenu=${(e) => e.preventDefault()}>
+    <iframe key=${src + turn} ref=${fr} src="viewer.html" title=${title} onLoad=${shell} class=${st === 'ok' ? '' : 'off'} tabindex=${live ? 0 : -1}></iframe>
+    ${st === 'wait' && html`<div class="ph"><span class="spin"></span><b>${T(title)}</b><span>${slow ? 'الملف كبير، لحظات من فضلك…' : 'جارٍ فتح الدرس…'}</span></div>`}
+    ${st === 'bad' && html`<div class="ph"><b>تعذّر فتح الملف</b><span>تأكد من اتصالك بالإنترنت، ثم أعد المحاولة.</span><button type="button" class="btn" onClick=${() => setTurn(turn + 1)}>إعادة المحاولة</button></div>`}
+    ${st === 'ok' && !live && html`<button type="button" class="tap" aria-label="تكبير الشريحة" onClick=${() => { if (x0.current !== 'swiped') onTap(); x0.current = null; }} onTouchStart=${(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd=${(e) => { const dx = typeof x0.current === 'number' ? e.changedTouches[0].clientX - x0.current : 0; if (Math.abs(dx) > 45) { x0.current = 'swiped'; e.preventDefault(); onSwipe(dx > 0 ? 1 : -1); } }}></button>`}
   </div>`;
 }
 export const count = (n, k) => cnt(n, C[k]);

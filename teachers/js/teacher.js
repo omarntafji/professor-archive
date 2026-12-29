@@ -3,6 +3,7 @@ import { html, useEffect, useRef, useState } from './lib.js';
 import { I, T, St, Book, Seg, Deck, count } from './ui.js';
 import { time } from './words.js';
 import { nb, uniq } from './model.js';
+import { guard } from './guard.js';
 import { Setup } from './device.js';
 
 const me = (X) => X.W.S.me.id;
@@ -91,7 +92,7 @@ export function View({ X, k }) {
   return l && l.ready ? html`<${Lesson} X=${X} k=${k} l=${l} />` : html`<main class="wrap"><button type="button" class="lnk" onClick=${() => X.back({ view: '' })}>${I('back')}رجوع</button><p class="card pc">لا يوجد ملف لهذا الدرس الآن.</p></main>`;
 }
 function Lesson({ X, k, l }) {
-  const { W, nav } = X, file = W.fileOf(k), info = useRef([]), [n, setN] = useState(1), [total, setTotal] = useState(file.slides || 1), [gen, setGen] = useState(false), [sure, setSure] = useState('');
+  const { W, nav } = X, file = W.fileOf(k), info = useRef([]), [n, setN] = useState(1), [total, setTotal] = useState(file.slides || 1), [gen, setGen] = useState(false), [sure, setSure] = useState(''), [ltr, setLtr] = useState(false);
   const box = gen ? 0 : n, D = useDrafts(X, k, (i) => Object.assign({ v: file.v || '' }, info.current[i - 1])), others = D.list.filter((x) => x.n !== box);
   const z = W.seen(k), notes = W.notesOf(k), open = W.openOf(k), next = waiting(W).filter((x) => x !== k), src = X.fileUrl(file);
   /* الشريط: وقت السحب بيتغيّر الرقم بس، والشريحة بتنفتح لما توقف أو تترك. فتح كل شريحة عالطريق بيعلّق الصفحة */
@@ -101,19 +102,28 @@ function Lesson({ X, k, l }) {
   const jump = (i) => { setGen(!i); if (i) to(i); const e = document.getElementById(i ? 'slide' : 'note'); if (X.phone && e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   const hint = D.list.length ? 'لديك ملاحظات لم تُرسل بعد.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : z[0] === 'ok' ? 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.' : z[0] === 'part' ? 'صُوّر جزء من الدرس، وبقيت التكملة.' : 'صُوّر هذا الدرس.';
   const del = async (id, f) => { if (sure !== id) { setSure(id); return; } setSure(''); await f(); };
-  const zoom = !!nav.zoom, small = () => X.back({ zoom: false }), view = useRef(null);
-  useEffect(() => { if (zoom && view.current) view.current.focus({ preventScroll: true }); }, [zoom]);
-  const key = (e) => { if (!zoom) return; const f = { Escape: small, ArrowLeft: () => to(n + 1), ArrowRight: () => to(n - 1) }[e.key]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
+  /* own: الدرس متل وقت التصوير، بكل الشاشة وبأزرارو هو */
+  const zoom = !!nav.zoom, own = nav.zoom === 'own', small = () => X.back({ zoom: false }), view = useRef(null);
+  useEffect(() => { if (zoom && !own && view.current) view.current.focus({ preventScroll: true }); }, [zoom]);
+  const key = (e) => { if (!zoom) return; const f = { Escape: small, ArrowLeft: own ? null : () => to(n + 1), ArrowRight: own ? null : () => to(n - 1) }[e.key]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
+  const say = () => X.say('لا يمكن حفظ الملف، فهو للعرض فقط.');
+  useEffect(() => guard(window, say), []);
+  useEffect(() => {
+    const D = document, R = D.documentElement; if (!own || !R.requestFullscreen) return; let gone = false; const out = () => { if (!D.fullscreenElement) small(); }, quit = () => { if (D.fullscreenElement) D.exitFullscreen().catch(() => {}); };
+    R.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (gone) quit(); else D.addEventListener('fullscreenchange', out); }, () => { /* بلاها: الدرس بيضل بكل الصفحة */ });
+    return () => { gone = true; D.removeEventListener('fullscreenchange', out); quit(); };
+  }, [own]);
   const Note = (x, id, cls, tag, f) => html`<div key=${id} class=${'nt white ' + cls}><div class="row sp"><span class="row gap8"><button type="button" class="lnk start" onClick=${() => jump(x.n)}>${W.slot(x)}</button>${tag}</span>${f && (sure === id ? html`<button type="button" class="lnk late" onClick=${() => del(id, f)}>تأكيد الحذف</button>` : html`<button type="button" class="ic flat" aria-label=${'حذف ملاحظة ' + W.slot(x)} onClick=${() => del(id, f)}>${I('trash')}</button>`)}</div><span class="body" dir="auto">${x.x}</span></div>`;
   return html`<main class="wrap vwrap">
     <div class="bh vh"><button type="button" class="lnk" onClick=${() => X.back({ view: '', zoom: false })}>${I('back')}رجوع</button><h1>${T(l.t)}</h1>${St(z[1], z[2])}</div>
     <div class="vw">
       <section aria-label="عرض الدرس" class="col near">
         ${/* نفس العناصر بالوضعين، والفرق بالشكل بس: إذا انتقل الإطار من مكانو، بيرجع ينفتح الملف من الأول */ ''}
-        <div class=${zoom ? 'zoom' : 'inl'} role=${zoom ? 'dialog' : undefined} aria-modal=${zoom ? 'true' : undefined} aria-label=${zoom ? 'الشريحة مكبّرة' : undefined} tabindex=${zoom ? -1 : undefined} ref=${view} onKeyDown=${key}><div class="rot">
-          <div class="side1" hidden=${!zoom}><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button></div>
-          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} hold=${drag > 0} title=${l.t} onReady=${(a) => { info.current = a; setTotal(a.length); }} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} />${drag > 0 && drag !== n && html`<div class="hop" aria-hidden="true"><b>${drag}</b></div>`}</div>
-          <div class="side1" hidden=${!zoom}><button type="button" class="ic" aria-label="تصغير" onClick=${small}>${I('x')}</button><span>${n}<br />من ${total}</span><button type="button" class="ic" aria-label="الشريحة التالية" disabled=${n >= total} onClick=${() => to(n + 1)}>${I('go')}</button></div>
+        <div class=${own ? 'zoom own' + (ltr ? ' end-r' : '') : zoom ? 'zoom' : 'inl'} role=${zoom ? 'dialog' : undefined} aria-modal=${zoom ? 'true' : undefined} aria-label=${own ? 'تجربة الدرس كما في التصوير' : zoom ? 'الشريحة مكبّرة' : undefined} tabindex=${zoom ? -1 : undefined} ref=${view} onKeyDown=${key}><div class="rot">
+          <div class="side1" hidden=${!zoom || own}><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button></div>
+          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} own=${own} hold=${drag > 0} title=${l.t} say=${say} onReady=${(a, dir) => { info.current = a; setTotal(a.length); setLtr(dir === 'ltr'); }} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} />${drag > 0 && drag !== n && html`<div class="hop" aria-hidden="true"><b>${drag}</b></div>`}</div>
+          <div class="side1" hidden=${!zoom || own}><button type="button" class="ic" aria-label="تصغير" onClick=${small}>${I('x')}</button><span>${n}<br />من ${total}</span><button type="button" class="ic" aria-label="الشريحة التالية" disabled=${n >= total} onClick=${() => to(n + 1)}>${I('go')}</button></div>
+          ${own && html`<button type="button" class="ic end" aria-label="إنهاء التجربة" title="إنهاء التجربة" onClick=${small}>${I('x')}</button>`}
         </div></div>
         <div class="ctl"><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button>
           <div class="rg">${uniq(open.concat(D.list).filter((x) => x.n).map((x) => x.n)).map((x) => html`<em style=${'inset-inline-start:calc(13px + (100% - 26px)*' + ((x - 1) / Math.max(1, total - 1)).toFixed(4) + ')'}></em>`)}<input type="range" min="1" max=${total} value=${at} onInput=${(e) => slide(+e.target.value, 300)} onChange=${(e) => slide(+e.target.value, 40)} aria-label="رقم الشريحة" /></div>
@@ -130,7 +140,7 @@ function Lesson({ X, k, l }) {
         ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.write(x.n, '')))}
         ${notes.length > 0 && html`<h2 class="nh">ملاحظات أرسلتها</h2>`}
         ${notes.slice().sort((a, b) => !!a.fixed - !!b.fixed || W.byslide(a, b)).map((x) => Note(x, x.id, x.fixed ? 'ok' : '', x.fixed ? html`<span class="tag gr">عُدّلت</span>` : html`<span class="tag">قيد التعديل</span>`, x.fixed ? null : () => X.act('note_delete', { note: x.id }, 'حُذفت الملاحظة.')))}
-        <a class="lnk" href=${src} target="_blank" rel="noopener">${I('out')}جرّب الدرس متل وقت التصوير</a>
+        <button type="button" class="lnk start" onClick=${() => X.go({ zoom: 'own' })}>${I('expand')}تجربة الدرس كما في التصوير</button>
       </aside>
     </div>
   </main>`;
