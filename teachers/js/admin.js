@@ -216,7 +216,7 @@ export function Card({ X, k }) {
   const who = { teacher: q.p.id, lesson: q.l.id }, film = (n) => () => n !== f && X.act('film_set', Object.assign({ value: n }, who)), rev = (n) => () => X.act('review_set', Object.assign({ result: r === n ? 0 : n, why: n === 2 ? why : '' }, who));
   const saveWhy = () => { if (r === 2 && why.trim() !== W.whyOf(k)) X.act('review_set', Object.assign({ result: 2, why: why.trim() }, who), 'انحفظ السبب.'); };
   const ses = W.pastOf(k).map((x) => { const l = x.ls.find((y) => y.l === q.l.id); return { d: W.dname(x.d), t: (l.p === 1 ? 'تصوّر جزء منو' : l.p === 2 ? 'تصوّر كامل' : 'ما انسجّل شو تصوّر') + (l.v ? '، ' + cnt(l.v, C.v) : ''), c: 'mut' }; }).concat(nx ? [{ d: W.dname(nx.d), t: r === 2 ? 'موعد الإعادة' : f === 1 ? 'موعد التكملة' : 'الموعد الجاي', c: 'tag' }] : []);
-  const Note = (n) => html`<div class=${'nt' + (n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.fixed ? ' · تعدّلت' : ''}</b><span class="body" dir="auto">${n.x}</span></div>`;
+  const Note = (n) => html`<div class=${'nt' + (n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.fixed ? ' · تعدّلت' : ''}</b>${n.h && html`<small class="mut">${T(n.h)}</small>`}<span class="body" dir="auto">${n.x}</span></div>`;
   return html`<${Dialog} cls="drawer" label=${'بطاقة درس ' + q.l.t} onClose=${close}>
     <div class="dh"><div><h2>${T(q.l.t)}</h2><span class="row mut gap8">${Book(nb(q.l.s), 'sm')}${q.l.s.n} · ${q.p.name}</span></div><button type="button" class="ic" aria-label="إغلاق" onClick=${close}>${I('x')}</button></div>
     <div class=${'now ' + g.c}>${g.s !== 4 && html`<span>واقف عند: ${STN[g.s]}</span>`}<b>${g.s === 4 ? 'هالدرس خلص' : g.t}</b>${W.extra(g) && html`<span>${W.extra(g)}</span>`}</div>
@@ -224,6 +224,7 @@ export function Card({ X, k }) {
       <li class=${v(0)}><i>${I('ok')}</i><h3>التجهيز</h3><p>الملف جاهز بالأرشيف، ${W.fileOf(k).slides} شريحة. <a class="lnk in1" href=${url} target="_blank" rel="noopener">افتحو</a></p>
         ${W.copyId(k) && html`<p class="mut">إلو نسخة لحالو، وملاحظاتو ما بتغيّر ملف الأستاذ التاني.</p>`}
         ${nt.concat(done.sort(W.byslide)).map(Note)}
+        ${nt.some((n) => n.v && n.v !== W.fileOf(k).v) && html`<p class="late">نُشرت نسخة جديدة من الملف بعد هذه الملاحظات. إذا تم تعديلها، فاضغط «علّمهن تعدّلت» ليصل الخبر إلى الأستاذ.</p>`}
         ${nt.length > 0 && html`<div class="act"><button type="button" class="btn or" onClick=${() => X.go({ pull: [k] })}>${I('copy')}سحب الملاحظات</button><button type="button" class="btn gh" onClick=${() => X.act('notes_fixed', { ids }, 'صار الملف ناطر اعتماد الأستاذ.')}>علّمهن «تعدّلت»</button></div>`}</li>
       <li class=${v(1)}><i>${I('ok')}</i><h3>الأستاذ</h3><p>${ok && !(nt.length && f < 2) ? 'اعتمد الملف يوم ' + W.dname(ok) + '.' : nt.length ? 'كتب ' + count(nt.length, 'n') + '، وبيعتمد الملف بعد ما تتعدّل.' : 'لسا ما اعتمد الملف.'}</p></li>
       <li class=${v(2)}><i>${I('ok')}</i><h3>التصوير</h3>

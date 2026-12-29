@@ -35,10 +35,11 @@ export function library(subjects, lessons) {
 export function world(lib, S, TODAY) {
   const W = words(TODAY), { SUB, LES, all } = lib, { day, ago } = W;
   const people = S.people.filter((p) => p.on !== false), P = {}; S.people.forEach((p) => { P[p.id] = p; });
-  const work = {}, rev = {}, notes = {}, bySes = {};
+  const work = {}, rev = {}, notes = {}, drafts = {}, bySes = {};
   S.work.forEach((x) => { work[x.t + '|' + x.l] = x; });
   (S.reviews || []).forEach((x) => { rev[x.t + '|' + x.l] = x; });
-  S.notes.forEach((x) => { const k = x.t + '|' + x.l; (notes[k] = notes[k] || []).push(x); });
+  // المسودات (sent: false) بتوصل للأستاذ صاحبها بس
+  S.notes.forEach((x) => { const k = x.t + '|' + x.l, to = x.sent === false ? drafts : notes; (to[k] = to[k] || []).push(x); });
   const ses = S.sessions.slice().sort((a, b) => (a.d + (a.a || '') < b.d + (b.a || '') ? -1 : 1));
   const past = (x) => x.came !== null || x.d < TODAY, sorry = (x) => x.came === false;
   ses.forEach((x) => { if (!sorry(x)) x.ls.forEach((l) => { const k = x.t + '|' + l.l; (bySes[k] = bySes[k] || []).push(x); }); });
@@ -77,8 +78,8 @@ export function world(lib, S, TODAY) {
   };
   /* يلي بيشوفو الأستاذ: ملفو وتصويرو بس. نتيجة التدقيق ما بتوصلو */
   const seen = (k) => {
-    const q = parts(k), f = filmOf(k), n = openOf(k).length;
-    return !q.l.ready ? ['none', 'none', 'ما تجهّز'] : f === 2 ? ['filmed', 'done', 'مصوّر'] : f === 1 ? ['part', 'part', 'مصوّر جزء منو'] : n ? ['fix', 'wait', 'الملف جاهز', 'عم نعدّل ملاحظاتك'] : okOf(k) ? ['ok', 'book', 'الملف معتمد'] : ['ready', 'me', 'الملف جاهز'];
+    const q = parts(k), f = filmOf(k), n = openOf(k).length, d = (drafts[k] || []).length, more = d ? 'ملاحظات لم تُرسل: ' + d : '';
+    return !q.l.ready ? ['none', 'none', 'ما تجهّز'] : f === 2 ? ['filmed', 'done', 'مصوّر', more] : f === 1 ? ['part', 'part', 'مصوّر جزء منو', more] : n ? ['fix', 'wait', 'الملف جاهز', more || 'عم نعدّل ملاحظاتك'] : okOf(k) ? ['ok', 'book', 'الملف معتمد', more] : ['ready', 'me', 'الملف جاهز', more];
   };
   const late = (g) => !!g.since && -day(g.since).left >= 7;
   const track = (g) => { const cl = (i) => (i < g.s ? 'p' : i === g.s ? 'c ' + g.c : ''), ln = (i) => (i < g.s ? 'p' : ''); return { a: cl(0), ab: ln(0), b: cl(1), bc: ln(1), c: cl(2), cd: ln(2), d: cl(3), de: ln(3), e: cl(4) }; };
@@ -101,13 +102,25 @@ export function world(lib, S, TODAY) {
   const nextSes = (p) => sesOf(p).filter((x) => !past(x))[0];
   const sorryN = (p) => sesOf(p).filter(sorry).length;
 
-  /* نص الملاحظات لكلود: اسم الدرس ومعرّفو بالأرشيف، بلا اسم الأستاذ */
-  const slot = (n) => (n.n ? 'الشريحة ' + n.n : 'كل العرض');
+  const slot = (n) => (n.n ? 'الشريحة ' + n.n : 'العرض كاملاً');
   const byslide = (a, b) => a.n - b.n || a.id - b.id;
-  const pullText = (ks) => 'عدّل الدروس التالية حسب ملاحظات الأستاذ. عدّل بس المكتوب هون، والباقي بيضل متل ما هو.\n\n' + ks.map((k) => {
-    const q = parts(k), c = copyId(k);
-    return '«' + q.l.dl + '»\nالمعرّف: ' + q.l.id + (c ? '\nالنسخة: ' + c + ' (إذا مو موجودة، اعملها من الأصل. الأصل ما بينلمس، والنسخة ما بتبيّن بقائمة الأرشيف.)' : '') + '\n' + openOf(k).slice().sort(byslide).map((n) => (n.n ? '- الشريحة ' + n.n : '- ملاحظة عامة على كل العرض') + ': ' + n.x.replace(/\s*\n\s*/g, ' ')).join('\n');
-  }).join('\n\n');
+  /* نص التعديل لكلود، وفيه كل شي لازمو ليعدّل لحالو: وين الدروس، وشو القواعد، وكل ملاحظة متل ما انكتبت مع رقم الشريحة واسمها بكود الدرس. بلا اسم الأستاذ */
+  const pullText = (ks) => {
+    const many = ks.length > 1;
+    return [(many ? 'عدّل الدروس التالية' : 'عدّل الدرس التالي') + ' من «المنهاج التفاعلي» (بروفيسور) حسب ملاحظات الأستاذ، ثم ارفع النسخة الجديدة' + (many ? ' من كل درس.' : '.'),
+      'طريقة العمل:\n' + ['الدروس في المستودع omarntafji/professor-sources. اقرأ ملف CLAUDE.md فيه أولاً والتزم به.',
+        'نفّذ كل ملاحظة كما كُتبت، ولا تغيّر أي شيء لم يُذكر هنا.',
+        'الاسم بين القوسين بعد رقم الشريحة هو اسمها في كود الدرس (data-lab). إن اختلف عن الرقم فاعتمد الاسم.',
+        'إن كانت ملاحظة غير واضحة أو تخالف الكتاب فلا تخمّن: نفّذ الباقي، واسألني عنها.',
+        'بعد الرفع اكتب لي سطراً لكل ملاحظة: ماذا عدّلت فيها.'].map((x) => '- ' + x).join('\n')]
+      .concat(ks.map((k, i) => {
+        const q = parts(k), c = copyId(k), v = fileOf(k).v, list = openOf(k).slice().sort(byslide);
+        return [(many ? 'الدرس ' + (i + 1) + ' من ' + ks.length : 'الدرس') + ': «' + q.l.dl + '»', 'المعرّف: ' + q.l.id + (v ? '، النسخة الحالية: ' + v : ''),
+          c && 'نسخة هذا الأستاذ: ' + c + '. إن لم تكن موجودة فأنشئها من الأصل. لا تلمس الأصل، ولا تُظهر النسخة في قائمة الأرشيف.',
+          'الملاحظات (' + list.length + '):'].filter(Boolean).join('\n') + '\n\n'
+          + list.map((n, j) => (j + 1) + ') ' + slot(n) + (n.lab ? ' (' + n.lab + ')' : '') + (n.h ? '، عنوانها «' + n.h + '»' : '') + (n.v && v && n.v !== v ? '، كُتبت على نسخة أقدم من الملف (' + n.v + ')' : '') + ':\n' + n.x).join('\n\n');
+      })).join('\n\n');
+  };
 
-  return Object.assign(W, { S, SUB, LES, all, people, P, ses, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, pastOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText });
+  return Object.assign(W, { S, SUB, LES, all, people, P, ses, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, pastOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText });
 }

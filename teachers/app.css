@@ -325,6 +325,10 @@ bdi{unicode-bidi:isolate}
 .nt.white{background:#fff}.nt .gen{min-height:44px;display:flex;align-items:center}.ic.flat{box-shadow:none;background:none}
 .nt .body{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
 .nbox{padding:18px;display:flex;flex-direction:column;gap:12px}.nbox label{font:800 19px/1.5 var(--disp)}
+.nbox small{font-size:16px;line-height:1.6}.nh{margin-top:6px}.app .nh,.app.is-ph .nh{font-size:18px}
+.nt.dr{border:1.5px dashed var(--nl)}.nt .lnk.start{font-weight:700}
+/* زر الإرسال أو الاعتماد بيضل قدّام العين مهما طالت الملاحظات */
+.app:not(.is-ph) .okbar{position:sticky;top:12px;z-index:5}
 .vwrap{gap:16px}.vh{gap:6px 16px}.app .vh h1{font-size:25px}.app.is-ph .vh h1{font-size:22px}
 .no{display:inline-block}
 

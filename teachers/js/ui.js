@@ -49,7 +49,13 @@ function pausable(w) {
   w.cancelAnimationFrame = (id) => { if (!wait.delete(id)) caf(real.has(id) ? real.get(id) : id); };
   return (x) => { on = x; if (!x) { wait.forEach((f, id) => real.set(id, raf(f))); wait.clear(); } };
 }
-export function Deck({ src, n, live, hold, title, onSlide, onTotal, onTap, onSwipe, onEsc }) {
+/* الشريحة: عنوانها كنص (والمعادلة متل ما انكتبت بالكود)، واسمها بكود الدرس. بينحفظو مع الملاحظة */
+const about = (s) => {
+  const t = s.querySelector('h1,h2'), c = t && t.cloneNode(true); if (!c) return { h: '', lab: s.dataset.lab || '' };
+  c.querySelectorAll('br').forEach((e) => e.replaceWith(' ')); c.querySelectorAll('.katex').forEach((e) => { const a = e.querySelector('annotation'); if (a) e.replaceWith(a.textContent); });
+  return { h: c.textContent.replace(/\s+/g, ' ').trim().slice(0, 160), lab: (s.dataset.lab || '').slice(0, 60) };
+};
+export function Deck({ src, n, live, hold, title, onSlide, onReady, onTap, onSwipe, onEsc }) {
   const fr = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
   const deck = () => { try { return fr.current.contentWindow.__deck || null; } catch (e) { return null; } };
   seen.current = n; esc.current = onEsc;
@@ -57,7 +63,7 @@ export function Deck({ src, n, live, hold, title, onSlide, onTotal, onTap, onSwi
   const loaded = () => {
     const d = deck(); if (!d) { setSt('bad'); return; }
     const doc = fr.current.contentDocument; doc.head.appendChild(doc.createElement('style')).textContent = HIDE;
-    pause.current = pausable(fr.current.contentWindow); open(d, seen.current - 1); onTotal(d.slides.length); setSt('ok');
+    pause.current = pausable(fr.current.contentWindow); open(d, seen.current - 1); onReady(Array.from(d.slides, about)); setSt('ok');
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') esc.current(); });
     // إذا الشريحة تغيّرت من جوّا (الأسهم مثلاً)، رقمنا بيلحقها. at: آخر شريحة منعرف إنها مفتوحة، فما منخلط بين تغيير من جوّا وتغيير منّا لسا ما وصل
     new fr.current.contentWindow.MutationObserver(() => { if (d.cur !== at.current) { at.current = d.cur; onSlide(d.cur + 1); } }).observe(doc.getElementById('deck'), { subtree: true, attributes: true, attributeFilter: ['class'] });

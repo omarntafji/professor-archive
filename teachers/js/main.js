@@ -11,7 +11,7 @@ import { Home, MyDates, View, waiting } from './teacher.js';
 import { People, Person, Lessons, Dates, Accounts, Card, Pull, mineN } from './admin.js';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo') || !API, api = DEMO ? demo : live, SETUP = /^#setup=([\w-]{16,})$/.exec(location.hash), KEEP = 'pt-last';
-const ERR = { net: 'ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة تانية.', server: 'السيرفر ما ردّ. جرّب بعد شوي.', auth: 'خلصت جلستك. ادخل من جديد.', off: 'هالحساب موقوف. خبّر الإدارة.', wrong: 'اسم المستخدم أو كلمة السر غلط.', slow: 'محاولات كتير. جرّب بعد كم دقيقة.', taken: 'اسم المستخدم مأخوذ، غيّرو.', 'open-notes': 'في ملاحظات لسا ما تعدّلت.', used: 'هالرابط انستعمل من قبل. ادخل بحسابك.', gone: 'هالشي تغيّر. حدّثنا الصفحة.', weak: 'كلمة السر ضعيفة. زيد حروفها.', bad: 'في شي مو مظبوط باللي انكتب. راجعو وجرّب.', full: 'في ملاحظات كتير ناطرة التعديل. كمّل بعد ما تتعدّل.', denied: 'هالشي للأدمن بس.' };
+const ERR = { net: 'ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة تانية.', server: 'السيرفر ما ردّ. جرّب بعد شوي.', auth: 'خلصت جلستك. ادخل من جديد.', off: 'هالحساب موقوف. خبّر الإدارة.', wrong: 'اسم المستخدم أو كلمة السر غلط.', slow: 'محاولات كتير. جرّب بعد كم دقيقة.', taken: 'اسم المستخدم مأخوذ، غيّرو.', 'open-notes': 'في ملاحظات لسا ما تعدّلت.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'هالرابط انستعمل من قبل. ادخل بحسابك.', gone: 'هالشي تغيّر. حدّثنا الصفحة.', weak: 'كلمة السر ضعيفة. زيد حروفها.', bad: 'في شي مو مظبوط باللي انكتب. راجعو وجرّب.', full: 'في ملاحظات كتير ناطرة التعديل. كمّل بعد ما تتعدّل.', denied: 'هالشي للأدمن بس.' };
 const say = (e) => ERR[e && e.code] || 'صار خطأ، وما انحفظ شي. جرّب مرة تانية.';
 const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); } catch (e) { return null; } }, set: (x) => { try { if (x) localStorage.setItem(KEEP, JSON.stringify(x)); else localStorage.removeItem(KEEP); } catch (e) { /* التخزين ممنوع أو مليان */ } } };
 
@@ -27,7 +27,7 @@ class App extends Component {
   constructor() {
     super(); const last = !DEMO && api.has() ? LS.get() : null;
     this.state = { S: last, lib: null, nav: null, w: innerWidth, busy: '', toast: '', off: false, bad: '', msg: '', first: api.has() };
-    this.X = {}; this.tm = 0; this.at = 0; this.acts = 0;
+    this.X = {}; this.tm = 0; this.at = 0; this.acts = 0; this.line = Promise.resolve();
   }
   componentDidMount() {
     history.scrollRestoration = 'manual';
@@ -59,10 +59,12 @@ class App extends Component {
   toast(t) { clearTimeout(this.tm); this.setState({ toast: t }); this.tm = setTimeout(() => this.setState({ toast: '' }), 4200); }
   /* كل كبسة بتغيّر شي: بتروح للسيرفر، وما منقول «انحفظ» قبل ما يرد */
   async act(name, args, msg) {
-    if (this.state.busy) return null; this.acts++; this.setState({ busy: name });
+    if (this.state.busy) return null; this.acts++; this.setState({ busy: name }); await this.line;
     try { const S = await api.call(name, args); this.put(S); if (msg) this.toast(msg); return S; }
     catch (e) { this.fail(e); if (e.code === 'gone') { this.at = 0; } return null; } finally { this.setState({ busy: '' }, () => { if (!this.at) this.fresh(0); }); }
   }
+  /* حفظ بالخلفية (الملاحظة وهي عم تنكتب): بلا انتظار وبلا رسالة، وواحد ورا واحد فما بيسبق القديم الجديد. بيرجّع كلمة الخطأ، أو ولا شي إذا انحفظ */
+  save(name, args) { return (this.line = this.line.then(async () => { this.acts++; try { const S = await api.call(name, args); this.acts++; this.put(S); return ''; } catch (e) { if (e.code === 'auth' || e.code === 'off') this.fail(e); return e.code || 'server'; } })); }
   start(hash) { const S = this.state.S; if (!S) return null; const n = toNav(hash || '', S.me.role === 'admin'); if (n.view) n.view = S.me.id + '|' + n.view; return n; }
   jump(hash) { const n = this.start(hash); if (n) this.go(Object.assign({ person: '', view: '', card: '', pull: null, side: false, zoom: false, stage: null }, n)); }
   /* same: تغيير بنفس الصفحة (فلتر أو مادة)، ما بينحسب خطوة لزر الرجوع */
@@ -83,7 +85,7 @@ class App extends Component {
     if (!s.nav) { queueMicrotask(() => { const st = history.state; if (st && st.nav) this.setState({ nav: st.nav }); else this.enter(); }); return null; }
     const day = today(); if (this.memo !== S || this.memoL !== lib || this.memoD !== day) { this.W = world(lib, S, day); this.memo = S; this.memoL = lib; this.memoD = day; }
     const W = this.W, nav = s.nav, admin = S.me.role === 'admin', phone = w < 900, narrow = w < 1080;
-    const X = this.X = Object.assign({ W, nav, phone, narrow, admin, busy: !!s.busy, demo: DEMO, go: (p, o) => this.go(p, o), back: (p) => this.back(p), act: (a, b, c) => this.act(a, b, c), call: (a, b) => api.call(a, b), say: (t) => this.toast(t), fileUrl: (f) => ARCHIVE + f.f + (f.v ? '?v=' + encodeURIComponent(f.v) : ''), home: location.origin + location.pathname });
+    const X = this.X = Object.assign({ W, nav, phone, narrow, admin, busy: !!s.busy, demo: DEMO, go: (p, o) => this.go(p, o), back: (p) => this.back(p), act: (a, b, c) => this.act(a, b, c), save: (a, b) => this.save(a, b), err: (code) => say({ code }), call: (a, b) => api.call(a, b), say: (t) => this.toast(t), fileUrl: (f) => ARCHIVE + f.f + (f.v ? '?v=' + encodeURIComponent(f.v) : ''), home: location.origin + location.pathname });
     const n = admin ? mineN(W.cells()) : waiting(W).length; badge(n);
     const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false };
     const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', 'المواعيد'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
