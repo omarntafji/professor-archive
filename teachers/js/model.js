@@ -67,13 +67,14 @@ export function world(lib, S, TODAY) {
     const on = nx ? day(nx.d) : null, at = on ? on.w + ' ' + on.d + (on.left > 13 ? ' ' + on.m : '') : '';
     if (!q.l.ready) return { s: 0, c: 'none', t: 'لم يُجهّز بعد' };
     if (!q.p) return { s: 1, c: 'me', k: 'free', t: 'بلا أستاذ' };
-    const first = nt.map((n) => n.at).sort()[0], after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
-    if (nt.length && f < 2) return { s: 0, c: 'me', k: 'edit', t: 'يحتاج إلى تعديل', x: cnt(nt.length, C.n), since: first };
+    const first = nt.map((n) => n.at).sort()[0], out = nt.length > 0 && nt.every((n) => n.pulled), todo = out ? 'out' : 'edit', after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
+    // out: الملاحظات انسحبت لكلود، ومنضل ناطرين نسختو الجديدة. لما تنزل بتتسكّر لحالها
+    if (nt.length && f < 2) return out ? { s: 0, c: 'out', k: todo, t: 'قيد التعديل', x: 'بانتظار النسخة الجديدة', since: first } : { s: 0, c: 'me', k: todo, t: 'يحتاج إلى تعديل', x: cnt(nt.length, C.n), since: first };
     if (!okOf(k)) return { s: 1, c: 'wait', t: 'بانتظار اعتماده', since: waitFrom(k) };
     // تصوّر كامل: الملاحظة الجديدة ما بترجّعو لورا، بس بتنطر الأدمن
     if (f === 2 && !r) return { s: 3, c: 'me', k: 'review', t: 'بانتظار تدقيقك', x: after, since: (work[k] && work[k].filmed) || (last ? last.d : TODAY) };
-    if (f === 2 && r === 2) { const re = nx ? 'الإعادة: ' + at : 'لا موعد للإعادة بعد'; return { s: 2, c: 'redo', k: after ? 'edit' : undefined, t: 'إعادة تصوير', x: after || re, bad: !nx, since: first }; }
-    if (f === 2) return { s: 4, c: 'done', k: after ? 'edit' : undefined, t: 'مكتمل', x: after, since: first };
+    if (f === 2 && r === 2) { const re = nx ? 'الإعادة: ' + at : 'لا موعد للإعادة بعد'; return { s: 2, c: 'redo', k: after ? todo : undefined, t: 'إعادة تصوير', x: after || re, bad: !nx, since: first }; }
+    if (f === 2) return { s: 4, c: 'done', k: after ? todo : undefined, t: 'مكتمل', x: after, since: first };
     if (f === 1) return { s: 2, c: 'part', t: 'صُوّر جزء منه', x: nx ? 'التكملة: ' + at : 'لا موعد للتكملة بعد', bad: !nx };
     return nx ? { s: 2, c: 'book', t: 'له موعد', x: at } : { s: 2, c: 'book', t: 'معتمد', x: 'لا موعد له بعد', bad: true };
   };
@@ -103,6 +104,8 @@ export function world(lib, S, TODAY) {
   const nextSes = (p) => sesOf(p).filter((x) => !past(x))[0];
   const sorryN = (p) => sesOf(p).filter(sorry).length;
 
+  /* شو انسحب من الدرس، وعلى أي نسخة من الملف. فاضي: نسخة الأستاذ لسا ما انعملت */
+  const pulled = (k) => ({ ids: openOf(k).map((n) => n.id), v: copyId(k) && fileOf(k) === parts(k).l ? '' : fileOf(k).v });
   const slot = (n) => (n.n ? 'الشريحة ' + n.n : 'العرض كاملاً');
   const byslide = (a, b) => a.n - b.n || a.id - b.id;
   /* نص التعديل لكلود، وفيه كل شي لازمو ليعدّل لحالو: وين الدروس، وشو القواعد، وكل ملاحظة متل ما انكتبت مع رقم الشريحة واسمها بكود الدرس. بلا اسم الأستاذ */
@@ -113,7 +116,8 @@ export function world(lib, S, TODAY) {
         'نفّذ كل ملاحظة كما كُتبت، ولا تغيّر أي شيء لم يُذكر هنا.',
         'الاسم بين القوسين بعد رقم الشريحة هو اسمها في كود الدرس (data-lab). إن اختلف عن الرقم فاعتمد الاسم.',
         'لترى الشريحة كما يراها الأستاذ، افتح رابط الدرس وفي آخره رقمها، مثل #7.',
-        'إن كانت ملاحظة غير واضحة أو تخالف الكتاب فلا تخمّن: نفّذ الباقي، واسألني عنها.',
+        'إن كانت ملاحظة غير واضحة أو تخالف الكتاب فلا تخمّن: اسألني عنها قبل الرفع.',
+        'ارفع النسخة الجديدة مرة واحدة بعد تنفيذ كل الملاحظات، لأن إشعاراً يصل إلى الأستاذ فور رفعها.',
         'بعد الرفع اكتب لي سطراً لكل ملاحظة: ماذا عدّلت فيها.'].map((x) => '- ' + x).join('\n')]
       .concat(ks.map((k, i) => {
         // نسخة الأستاذ إذا موجودة إلها رابطها، وإلا الرابط للأصل ومنو بتنعمل
@@ -126,5 +130,5 @@ export function world(lib, S, TODAY) {
       })).join('\n\n');
   };
 
-  return Object.assign(W, { S, SUB, LES, all, people, P, ses, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, pastOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText });
+  return Object.assign(W, { S, SUB, LES, all, people, P, ses, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, pastOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
 }

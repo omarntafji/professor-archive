@@ -12,6 +12,7 @@ import { People, Person, Lessons, Dates, Accounts, Card, Pull, mineN } from './a
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo') || !API, api = DEMO ? demo : live, SETUP = /^#setup=([\w-]{16,})$/.exec(location.hash), KEEP = 'pt-last';
 const ERR = { net: 'تعذّر الاتصال بالخادم. تأكد من الإنترنت، ثم أعد المحاولة.', server: 'لم يستجب الخادم. أعد المحاولة بعد قليل.', auth: 'انتهت جلستك. سجّل الدخول من جديد.', off: 'هذا الحساب موقوف. تواصل مع الإدارة.', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.', slow: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.', taken: 'اسم المستخدم مستعمل. اختر اسماً آخر.', 'open-notes': 'توجد ملاحظات لم تُعدَّل بعد.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'استُعمل هذا الرابط من قبل. سجّل الدخول بحسابك.', gone: 'تغيّرت هذه البيانات، وقد حُدّثت الصفحة.', weak: 'كلمة المرور ضعيفة. اختر كلمة أطول.', bad: 'البيانات المدخلة غير صحيحة. راجعها، ثم أعد المحاولة.', full: 'ملاحظات كثيرة بانتظار التعديل. تابع بعد تعديلها.', denied: 'هذا الإجراء متاح للإدارة فقط.' };
+const tagOf = (x) => (x || '').replace(/^W\//, '');      // بصمة ملف الدروس (ETag)
 const say = (e) => ERR[e && e.code] || 'حدث خطأ، ولم يُحفظ أي شيء. أعد المحاولة.';
 const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); } catch (e) { return null; } }, set: (x) => { try { if (x) localStorage.setItem(KEEP, JSON.stringify(x)); else localStorage.removeItem(KEEP); } catch (e) { /* التخزين ممنوع أو مليان */ } } };
 
@@ -42,11 +43,13 @@ class App extends Component {
   componentDidUpdate() { const { S } = this.state, W = this.X.W; if (S && W && W.S === S && this.synced !== S) { this.synced = S; sync(this.X).catch(() => {}); } }
   /* المواد والدروس من الأرشيف نفسو، حيّة */
   async archive() {
-    try { const [a, b] = await Promise.all(['subjects', 'lessons'].map((f) => fetch(ARCHIVE + 'data/' + f + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw r; return r.json(); }))); this.libAt = Date.now(); this.setState({ lib: library(a, b), bad: '' }); }
+    try { const [a, b] = await Promise.all(['subjects', 'lessons'].map((f) => fetch(ARCHIVE + 'data/' + f + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw r; if (f === 'lessons') this.arch = tagOf(r.headers.get('etag')); return r.json(); }))); this.libAt = Date.now(); this.setState({ lib: library(a, b), bad: '' }); }
     catch (e) { if (!this.state.lib) this.setState({ bad: 'net' }); }
   }
   /* السيرفر بيرد برقم النسخة بس إذا ما تغيّر شي */
-  put(S) { const x = Object.assign({}, S.me ? S : this.state.S); delete x.id; if (!DEMO) LS.set(x); this.at = Date.now(); this.setState({ S: x, off: false, bad: '' }); }
+  put(S) { const x = Object.assign({}, S.me ? S : this.state.S); delete x.id; if (!DEMO) LS.set(x); this.at = Date.now(); this.setState({ S: x, off: false, bad: '' });
+    // السيرفر شاف نسخة جديدة بالأرشيف غير يلي عنا (درس تعدّل): منجيبها هلأ. مرة وحدة لكل نسخة
+    const t = tagOf(x.arch); if (!DEMO && t && this.arch !== undefined && t !== this.arch && t !== this.want) { this.want = t; this.archive(); } }
   async fresh(sec) {
     if (!api.has() || this.state.busy || this.loading || Date.now() - this.at < sec * 1000) return; this.loading = true;
     if (this.libAt && Date.now() - this.libAt > 3e5) this.archive();
