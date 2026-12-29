@@ -19,7 +19,7 @@ const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); }
 /* مكان الصفحة بالعنوان، ليفتح الإشعار الدرس المطلوب مباشرة: #view/<درس> و#card/<أستاذ>|<درس> و#dates … */
 const toNav = (hash, admin) => {
   const [a, b] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
-  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? { tab: 'lessons', sub: b === 'edit' ? '' : b || '' } : a === 'dates' || a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
+  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? (b === 'review' ? { tab: 'lessons', sub: '', stage: 3 } : { tab: 'lessons', sub: b === 'edit' ? '' : b || '' }) : a === 'dates' || a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
   return a === 'view' && b ? { tab: 'home', view: b } : a === 'dates' ? { tab: 'dates' } : { tab: 'home' };
 };
 const toHash = (n) => '#' + (n.card ? 'card/' + n.card : n.view ? 'view/' + n.view.split('|').pop() : n.person ? 'people/' + n.person : n.sub && n.tab === 'lessons' ? 'lessons/' + n.sub : n.tab || '');

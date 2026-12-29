@@ -36,23 +36,28 @@ export function library(subjects, lessons) {
 export function world(lib, S, TODAY) {
   const W = words(TODAY), { SUB, LES, all } = lib, { day, ago } = W;
   const people = S.people.filter((p) => p.on !== false), P = {}; S.people.forEach((p) => { P[p.id] = p; });
-  const work = {}, rev = {}, notes = {}, drafts = {}, bySes = {};
+  const work = {}, rev = {}, notes = {}, drafts = {}, shot = {}, onDay = {}, films = S.films || [], sub = (l) => l.replace(/-\d+$/, '');
   S.work.forEach((x) => { work[x.t + '|' + x.l] = x; });
   (S.reviews || []).forEach((x) => { rev[x.t + '|' + x.l] = x; });
   // المسودات (sent: false) بتوصل للأستاذ صاحبها بس
   S.notes.forEach((x) => { const k = x.t + '|' + x.l, to = x.sent === false ? drafts : notes; (to[k] = to[k] || []).push(x); });
   const ses = S.sessions.slice().sort((a, b) => (a.d + (a.a || '') < b.d + (b.a || '') ? -1 : 1));
-  const past = (x) => x.came !== null || x.d < TODAY, sorry = (x) => x.came === false;
-  ses.forEach((x) => { if (!sorry(x)) x.ls.forEach((l) => { const k = x.t + '|' + l.l; (bySes[k] = bySes[k] || []).push(x); }); });
+  /* جدول المصوّرين بيقول مين جاي وإيمتا، وسجلّهم بيقول شو تصوّر (films، مرتّبة بالوقت). الاتنين بيتقابلوا باليوم */
+  films.forEach((x) => { const d = x.t + '|' + x.d; (onDay[d] = onDay[d] || []).push(x); if (x.l) { const k = x.t + '|' + x.l; (shot[k] = shot[k] || []).push(x); } });
+  const sum = (a) => a.reduce((n, x) => n + x.v, 0), sorry = (x) => x.came === false, gone = (x) => x.d < TODAY || !!onDay[x.t + '|' + x.d], past = (x) => sorry(x) || gone(x);
   const T = {}; people.forEach((p) => p.subjects.forEach((s) => { if (SUB[s.s]) (T[s.s] = T[s.s] || []).push(p); }));
   const link = (p, sid) => (p ? p.subjects.find((s) => s.s === sid) : null) || null;
   Object.keys(T).forEach((id) => T[id].sort((x, y) => link(x, id).slot - link(y, id).slot));
   const teachersOf = (sid) => T[sid] || [];
   const parts = (k) => { const i = k.indexOf('|'); return { t: k.slice(0, i), p: P[k.slice(0, i)], l: LES[k.slice(i + 1)] }; };
   const openOf = (k) => (notes[k] || []).filter((n) => !n.fixed);
-  const filmOf = (k) => (work[k] ? work[k].film || 0 : 0), okOf = (k) => (work[k] ? work[k].ok : null) || null, revOf = (k) => (rev[k] ? rev[k].r : 0);
-  const nextOf = (k) => (bySes[k] || []).filter((x) => !past(x))[0];
-  const pastOf = (k) => (bySes[k] || []).filter(past);
+  /* فيديوهات الدرس بالسجل، والجديد منها من بعد آخر قرار للأدمن. قبل ما يقرّر: إذا الأستاذ بلّش بعدو بدرس تاني من نفس المادة فهو كامل، وإلا جزء منو */
+  const shotOf = (k) => shot[k] || [], vidsOf = (k) => sum(shotOf(k)), freshOf = (k) => Math.max(0, vidsOf(k) - ((work[k] && work[k].vids) || 0));
+  const moved = (k) => { const z = shotOf(k).slice(-1)[0], i = k.indexOf('|'), l = k.slice(i + 1); return !!z && films.some((x) => x.t === z.t && x.l && x.l !== l && sub(x.l) === sub(l) && (x.d === z.d ? x.n > z.n : x.d > z.d)); };
+  const filmOf = (k) => Math.max(work[k] ? work[k].film || 0 : 0, freshOf(k) ? (moved(k) ? 2 : 1) : 0), okOf = (k) => (work[k] ? work[k].ok : null) || null, revOf = (k) => (rev[k] ? rev[k].r : 0);
+  const sesOf = (p) => ses.filter((x) => x.t === p.id), nextSes = (p) => sesOf(p).filter((x) => !past(x))[0], sorryN = (p) => sesOf(p).filter(sorry).length;
+  /* أقرب موعد لأستاذ الدرس: الجدول ما بيقول أي درس رح يتصوّر */
+  const nextOf = (k) => { const p = parts(k).p; return p ? nextSes(p) : undefined; };
   /* من إيمتا الملف ناطر اعتمادو */
   const waitFrom = (k) => { const q = parts(k), l = link(q.p, q.l.s.id), w = work[k]; return (w && w.ready) || [q.l.at, l && l.since].filter(Boolean).sort().pop() || TODAY; };
 
@@ -63,24 +68,23 @@ export function world(lib, S, TODAY) {
 
   /* وين واقف الدرس؟ s رقم المحطة، k شو المطلوب من الأدمن، since من إيمتا */
   const where = (k) => {
-    const q = parts(k), nx = nextOf(k), nt = openOf(k), f = filmOf(k), r = revOf(k), last = pastOf(k).slice(-1)[0];
-    const on = nx ? day(nx.d) : null, at = on ? on.w + ' ' + on.d + (on.left > 13 ? ' ' + on.m : '') : '';
+    const q = parts(k), nx = nextOf(k), nt = openOf(k), f = filmOf(k), r = revOf(k), last = shotOf(k).slice(-1)[0], fr = freshOf(k);
+    const on = nx ? day(nx.d) : null, at = on ? 'موعد أستاذه: ' + on.w + ' ' + on.d + (on.left > 13 ? ' ' + on.m : '') : 'لا موعد قادم لأستاذه';
     if (!q.l.ready) return { s: 0, c: 'none', t: 'لم يُجهّز بعد' };
     if (!q.p) return { s: 1, c: 'me', k: 'free', t: 'بلا أستاذ' };
     const first = nt.map((n) => n.at).sort()[0], out = nt.length > 0 && nt.every((n) => n.pulled), todo = out ? 'out' : 'edit', after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
     // out: الملاحظات انسحبت لكلود، ومنضل ناطرين نسختو الجديدة. لما تنزل بتتسكّر لحالها
     if (nt.length && f < 2) return out ? { s: 0, c: 'out', k: todo, t: 'قيد التعديل', x: 'بانتظار النسخة الجديدة', since: first } : { s: 0, c: 'me', k: todo, t: 'يحتاج إلى تعديل', x: cnt(nt.length, C.n), since: first };
+    // تصوّر شي جديد: بينطر الأدمن ليقول اكتمل أو بقي جزء. والملاحظة الجديدة على درس تصوّر كامل ما بترجّعو لورا
+    if (fr || (f === 2 && !r)) return { s: 3, c: 'me', k: 'review', t: 'بانتظار تدقيقك', x: after || (fr ? cnt(fr, C.v) : ''), since: (fr && last ? last.d : work[k] && work[k].filmed) || TODAY };
     if (!okOf(k)) return { s: 1, c: 'wait', t: 'بانتظار اعتماده', since: waitFrom(k) };
-    // تصوّر كامل: الملاحظة الجديدة ما بترجّعو لورا، بس بتنطر الأدمن
-    if (f === 2 && !r) return { s: 3, c: 'me', k: 'review', t: 'بانتظار تدقيقك', x: after, since: (work[k] && work[k].filmed) || (last ? last.d : TODAY) };
-    if (f === 2 && r === 2) { const re = nx ? 'الإعادة: ' + at : 'لا موعد للإعادة بعد'; return { s: 2, c: 'redo', k: after ? todo : undefined, t: 'إعادة تصوير', x: after || re, bad: !nx, since: first }; }
+    if (f === 2 && r === 2) return { s: 2, c: 'redo', k: after ? todo : undefined, t: 'إعادة تصوير', x: after || at, bad: !nx, since: first };
     if (f === 2) return { s: 4, c: 'done', k: after ? todo : undefined, t: 'مكتمل', x: after, since: first };
-    if (f === 1) return { s: 2, c: 'part', t: 'صُوّر جزء منه', x: nx ? 'التكملة: ' + at : 'لا موعد للتكملة بعد', bad: !nx };
-    return nx ? { s: 2, c: 'book', t: 'له موعد', x: at } : { s: 2, c: 'book', t: 'معتمد', x: 'لا موعد له بعد', bad: true };
+    return { s: 2, c: f ? 'part' : 'book', t: f ? 'صُوّر جزء منه' : 'معتمد', x: at, bad: !nx };
   };
   /* يلي بيشوفو الأستاذ: ملفو وتصويرو بس. نتيجة التدقيق ما بتوصلو */
   const seen = (k) => {
-    const q = parts(k), f = filmOf(k), n = openOf(k).length, d = (drafts[k] || []).length, more = d ? 'ملاحظات لم تُرسل: ' + d : '';
+    const q = parts(k), f = filmOf(k), n = openOf(k).length, d = (drafts[k] || []).length, v = vidsOf(k), more = d ? 'ملاحظات لم تُرسل: ' + d : f && v ? cnt(v, C.v) : '';
     return !q.l.ready ? ['none', 'none', 'لم يُجهّز بعد'] : f === 2 ? ['filmed', 'done', 'مصوّر', more] : f === 1 ? ['part', 'part', 'صُوّر جزء منه', more] : n ? ['fix', 'wait', 'الملف جاهز', more || 'ملاحظاتك قيد التعديل'] : okOf(k) ? ['ok', 'book', 'الملف معتمد', more] : ['ready', 'me', 'الملف جاهز', more];
   };
   const late = (g) => !!g.since && -day(g.since).left >= 7;
@@ -100,9 +104,14 @@ export function world(lib, S, TODAY) {
     return { n, f, p: h, left: n - f, wait, wf: 'width:' + (100 * f / (n || 1)).toFixed(1) + '%', wp: 'width:' + (100 * h / (n || 1)).toFixed(1) + '%', bar: n ? 'صُوّر ' + f + ' من ' + obl(cnt(n, C.l)) + (h ? '، وجزء من ' + obl(cnt(h, C.l)) : '') : 'لا توجد دروس بعد' };
   };
   const idsOf = (p) => p.subjects.map((s) => s.s).filter((id) => SUB[id]);
-  const sesOf = (p) => ses.filter((x) => x.t === p.id);
-  const nextSes = (p) => sesOf(p).filter((x) => !past(x))[0];
-  const sorryN = (p) => sesOf(p).filter(sorry).length;
+  /* شو ممكن يتصوّر بالموعد الجاي: يلي بلّش وما خلص، بعدو يلي بدو إعادة، بعدو المعتمد بترتيب الكتاب */
+  const toFilm = (p) => idsOf(p).flatMap((id) => SUB[id].l.map((l) => p.id + '|' + l.id)).map((k) => { const f = filmOf(k), re = revOf(k) === 2 || !!(work[k] && work[k].again); return { k, l: parts(k).l, w: freshOf(k) && f === 2 ? 0 : f === 1 ? 3 : re ? 2 : !f && okOf(k) && !openOf(k).length ? 1 : 0 }; }).filter((x) => x.w && x.l.ready).sort((a, b) => b.w - a.w);
+  /* أيام أستاذ يلي مرقت، من الجديد للقديم: حجوزاتو بالجدول، وشو انسجّل. ممكن يكون صوّر بيوم ما انكتب بالجدول */
+  const logOf = (p) => uniq(sesOf(p).filter(past).map((x) => x.d).concat(films.filter((x) => x.t === p.id).map((x) => x.d))).sort().reverse().map((d) => {
+    const f = onDay[p.id + '|' + d] || [], b = sesOf(p).filter((x) => x.d === d), ls = f.filter((x) => x.l && LES[x.l]);
+    return { d, p, ses: b, v: sum(f), ls: ls.map((x) => ({ l: x.l, v: x.v })), rest: sum(f) - sum(ls), came: f.length ? true : b.length && b.every(sorry) ? false : null };
+  });
+  const lostOf = (p) => sum(films.filter((x) => x.t === p.id && x.x));
 
   /* شو انسحب من الدرس، وعلى أي نسخة من الملف. فاضي: نسخة الأستاذ لسا ما انعملت */
   const pulled = (k) => ({ ids: openOf(k).map((n) => n.id), v: copyId(k) && fileOf(k) === parts(k).l ? '' : fileOf(k).v });
@@ -130,5 +139,5 @@ export function world(lib, S, TODAY) {
       })).join('\n\n');
   };
 
-  return Object.assign(W, { S, SUB, LES, all, people, P, ses, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, pastOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
+  return Object.assign(W, { S, SUB, LES, all, people, P, ses, gone, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, shotOf, vidsOf, freshOf, toFilm, logOf, lostOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
 }

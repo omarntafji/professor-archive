@@ -25,5 +25,7 @@ export function words(TODAY) {
   const due = (x) => { if (!x) return ['', '']; const n = day(x).left; return n < 0 ? ['انتهت المهلة', 'late'] : [n === 0 ? 'اليوم آخر يوم' : 'المتبقي: ' + cnt(n, C.d), n <= 15 ? 'late' : '']; };
   return { TODAY, day, full, dname, inDays, ago, due };
 }
-/* 10:00 ← الساعة متل ما هي. إذا ما في وقت نهاية، بيبيّن وقت البداية بس */
-export const time = (x) => (x.a ? (x.b ? 'من ' + x.a + ' إلى ' + x.b : 'الساعة ' + x.a) : '');
+/* الساعة متل ما مكتوبة بجدول المصوّرين: 14:00 بتطلع 2:00. إذا ما في وقت نهاية، بيبيّن وقت البداية بس */
+const h12 = (s) => ((+s.slice(0, 2) + 11) % 12) + 1 + s.slice(2);
+export const hours = (x) => (x.a ? (x.b ? 'من ' + h12(x.a) + ' إلى ' + h12(x.b) : 'الساعة ' + h12(x.a)) : ''), room = (x) => (x.r ? 'استديو ' + x.r : '');
+export const time = (x) => [hours(x), room(x)].filter(Boolean).join(' · ');

@@ -18,7 +18,7 @@ position:relative;min-height:var(--vh);box-sizing:border-box;font:500 17px/1.6 T
 .app ul,.app ol{list-style:none}
 .app h1,.app h2,.app h3{font-family:var(--disp);font-weight:800;text-wrap:balance}
 .app h1{font-size:33px;line-height:1.45}.app h2{font-size:22px;line-height:1.45}.app h3{font-size:18px;line-height:1.5}
-:where(.app button,.app input,.app textarea){font:inherit;color:inherit}
+:where(.app button,.app input,.app textarea,.app select){font:inherit;color:inherit}
 :where(.app button){cursor:pointer}
 .app :focus-visible{outline:3px solid var(--navy2);outline-offset:2px}
 .app .mut{color:var(--mut)}.app .num{font-family:var(--disp);font-weight:700}
@@ -373,3 +373,10 @@ bdi{unicode-bidi:isolate}
 @media (prefers-reduced-motion:reduce){.spin,.load{animation-duration:2.4s}}
 @media print{.top,.tabs,.toast,.strip,.deck{display:none}}
 .cred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.cred .tag{font-size:17px;letter-spacing:.02em;user-select:all}.app .cred .lnk{min-height:36px}.is-ph .cred .lnk{min-height:44px}
+
+/* جدولا المصوّرين: اختيار الدرس أو الحساب، الأسماء بلا حساب، وفيديوهات الدرس */
+.in.pk{flex:0 1 270px;width:auto;min-width:0;max-width:100%;padding-inline:12px;cursor:pointer}
+.is-ph .in.pk{flex:1 1 100%}
+.dtl summary{display:list-item;min-height:30px;font-weight:700;cursor:pointer;border-radius:8px}.dtl .ul{margin:6px -16px -16px;border-top:1px solid var(--soft)}.dtl:not([open]){gap:0}
+.vd{display:flex;flex-direction:column;gap:4px}.vd ul{display:flex;flex-direction:column}
+.vd li{display:flex;align-items:center;gap:4px 12px;padding:7px 0;border-top:1px solid var(--soft)}.vd li .grow1{flex:1 1 0;min-width:0}
