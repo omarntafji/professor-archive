@@ -334,6 +334,7 @@ bdi{unicode-bidi:isolate}
 .deck iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;transform:scale(1.004);transition:opacity .2s}.deck iframe.off{opacity:0}
 .deck .tap{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:zoom-in;touch-action:pan-y}
 .deck .ph{gap:10px}
+.hop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.82);color:var(--navy);pointer-events:none}.hop b{font:800 clamp(54px,9vw,120px)/1 var(--disp)}
 .inl,.inl>.rot{display:contents}
 .zoom:focus{outline:0}
 .app .rot .ic{color:var(--navy)}

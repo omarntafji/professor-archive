@@ -42,20 +42,30 @@ export async function copy(text, el) {
    ملف الدرس نفسو من الأرشيف، بإطار من نفس العنوان. منتحكّم فيه من محرّكو (window.__deck): كل شريحة بتطلع كاملة بكل قطعها، وأزرارو بتختفي لأن أزرارنا برّا.
    نفس الإطار بيضل وقت التكبير، فما بينفتح الملف مرتين. */
 const HIDE = '#nav,#pent,#pen,#fs-launch,#fs-toggle,#fs-notice,#mo-notice,#clk{display:none!important}';
-export function Deck({ src, n, live, title, onSlide, onTotal, onTap, onSwipe, onEsc }) {
-  const fr = useRef(null), seen = useRef(n), esc = useRef(onEsc), x0 = useRef(null), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
+/* وقفة لرسوم الدرس وقت سحب الشريط: بترجع تكمّل من مكانها. بلاها الرسوم التقيلة (3D) بتعلّق السحب عالأجهزة الضعيفة */
+function pausable(w) {
+  const raf = w.requestAnimationFrame.bind(w), caf = w.cancelAnimationFrame.bind(w), wait = new Map(), real = new Map(); let on = false, k = 0;
+  w.requestAnimationFrame = (f) => { if (!on) return raf(f); wait.set(--k, f); return k; };
+  w.cancelAnimationFrame = (id) => { if (!wait.delete(id)) caf(real.has(id) ? real.get(id) : id); };
+  return (x) => { on = x; if (!x) { wait.forEach((f, id) => real.set(id, raf(f))); wait.clear(); } };
+}
+export function Deck({ src, n, live, hold, title, onSlide, onTotal, onTap, onSwipe, onEsc }) {
+  const fr = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
   const deck = () => { try { return fr.current.contentWindow.__deck || null; } catch (e) { return null; } };
   seen.current = n; esc.current = onEsc;
   useEffect(() => { setSt('wait'); setSlow(false); const t = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(t); }, [src, turn]);
   const loaded = () => {
     const d = deck(); if (!d) { setSt('bad'); return; }
     const doc = fr.current.contentDocument; doc.head.appendChild(doc.createElement('style')).textContent = HIDE;
-    d.show(seen.current - 1, 99); onTotal(d.slides.length); setSt('ok');
+    pause.current = pausable(fr.current.contentWindow); open(d, seen.current - 1); onTotal(d.slides.length); setSt('ok');
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') esc.current(); });
-    // إذا الشريحة تغيّرت من جوّا (الأسهم مثلاً)، رقمنا بيلحقها
-    new fr.current.contentWindow.MutationObserver(() => { if (d.cur + 1 !== seen.current) onSlide(d.cur + 1); }).observe(doc.getElementById('deck'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    // إذا الشريحة تغيّرت من جوّا (الأسهم مثلاً)، رقمنا بيلحقها. at: آخر شريحة منعرف إنها مفتوحة، فما منخلط بين تغيير من جوّا وتغيير منّا لسا ما وصل
+    new fr.current.contentWindow.MutationObserver(() => { if (d.cur !== at.current) { at.current = d.cur; onSlide(d.cur + 1); } }).observe(doc.getElementById('deck'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   };
-  useEffect(() => { const d = st === 'ok' && deck(); if (d && d.cur !== n - 1) d.show(n - 1, 99); }, [n, st]);
+  /* فتح الشريحة أتقل شي بالصفحة (رسوم وحركات): إذا الكبسات ورا بعض، منفتح الأخيرة بس */
+  const open = (d, i) => { at.current = i; d.show(i, 99); last.current = Date.now(); };
+  useEffect(() => { if (st !== 'ok') return; const t = setTimeout(() => { const d = deck(); if (d && d.cur !== n - 1) open(d, n - 1); }, Date.now() - last.current < 350 ? 120 : 0); return () => clearTimeout(t); }, [n, st]);
+  useEffect(() => { if (pause.current) pause.current(!!hold); }, [hold]);
   return html`<div class="deck">
     <iframe key=${turn} ref=${fr} src=${src} title=${title} onLoad=${loaded} class=${st === 'ok' ? '' : 'off'} tabindex=${live ? 0 : -1}></iframe>
     ${st === 'wait' && html`<div class="ph"><span class="spin"></span><b>${T(title)}</b><span>${slow ? 'الملف كبير شوي، لحظة…' : 'عم نفتح الدرس…'}</span></div>`}

@@ -65,7 +65,10 @@ export function View({ X, k }) {
   const { W, nav } = X, l = W.LES[k.split('|')[1]], file = l && W.fileOf(k), [n, setN] = useState(1), [total, setTotal] = useState((file && file.slides) || 1), [gen, setGen] = useState(false), [draft, setDraft] = useState(draftOf(k)), [sure, setSure] = useState(0), write = (t) => { setDraft(t); keep(k, t); };
   if (!l || !l.ready) return html`<main class="wrap"><button type="button" class="lnk" onClick=${() => X.back({ view: '' })}>${I('back')}رجوع</button><p class="card pc">هالدرس ما إلو ملف هلأ.</p></main>`;
   const z = W.seen(k), notes = W.notesOf(k), open = W.openOf(k), rest = waiting(W).filter((x) => x !== k), src = X.fileUrl(file);
-  const to = (i) => setN(Math.max(1, Math.min(total, i))), jump = (i) => { setN(Math.min(total, i)); const e = document.getElementById('slide'); if (X.phone && e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  /* الشريط: وقت السحب بيتغيّر الرقم بس، والشريحة بتنفتح لما توقف أو تترك. فتح كل شريحة عالطريق بيعلّق الصفحة */
+  const [drag, setDrag] = useState(0), tm = useRef(0), at = drag || n, slide = (i, ms) => { setDrag(i); clearTimeout(tm.current); tm.current = setTimeout(() => { setDrag(0); setN(i); }, ms); };
+  useEffect(() => () => clearTimeout(tm.current), []);
+  const to = (i) => { clearTimeout(tm.current); setDrag(0); setN(Math.max(1, Math.min(total, i))); }, jump = (i) => { setN(Math.min(total, i)); const e = document.getElementById('slide'); if (X.phone && e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   const hint = z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'تعدّلت ملاحظاتك. شوف الملف واعتمدو.' : 'إذا الملف تمام، اعتمدو.') : z[0] === 'fix' ? 'عم نعدّل ملاحظاتك، وبعدها بتقدر تعتمد الملف.' : z[0] === 'ok' ? 'اعتمدت الملف. أي ملاحظة جديدة بترجّعو للتعديل.' : z[0] === 'part' ? 'تصوّر جزء من الدرس، وباقي التكملة.' : 'هالدرس تصوّر.';
   const add = async () => { const t = draft.trim(); if (t && await X.act('note_add', { lesson: l.id, slide: gen ? 0 : n, body: t }, 'انحفظت الملاحظة.')) write(''); };
   const del = async (x) => { if (sure !== x.id) { setSure(x.id); return; } setSure(0); await X.act('note_delete', { note: x.id }, 'انحذفت الملاحظة.'); };
@@ -80,13 +83,13 @@ export function View({ X, k }) {
         ${/* نفس العناصر بالوضعين، والفرق بالشكل بس: إذا انتقل الإطار من مكانو، بيرجع ينفتح الملف من الأول */ ''}
         <div class=${zoom ? 'zoom' : 'inl'} role=${zoom ? 'dialog' : undefined} aria-modal=${zoom ? 'true' : undefined} aria-label=${zoom ? 'الشريحة مكبّرة' : undefined} tabindex=${zoom ? -1 : undefined} ref=${box} onKeyDown=${key}><div class="rot">
           <div class="side1" hidden=${!zoom}><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button></div>
-          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} title=${l.t} onTotal=${setTotal} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} /></div>
+          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} hold=${drag > 0} title=${l.t} onTotal=${setTotal} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} />${drag > 0 && drag !== n && html`<div class="hop" aria-hidden="true"><b>${drag}</b></div>`}</div>
           <div class="side1" hidden=${!zoom}><button type="button" class="ic" aria-label="تصغير" onClick=${small}>${I('x')}</button><span>${n}<br />من ${total}</span><button type="button" class="ic" aria-label="الشريحة التالية" disabled=${n >= total} onClick=${() => to(n + 1)}>${I('go')}</button></div>
         </div></div>
         <div class="ctl"><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button>
-          <div class="rg">${uniq(open.filter((x) => x.n).map((x) => x.n)).map((x) => html`<em style=${'inset-inline-start:calc(13px + (100% - 26px)*' + ((x - 1) / Math.max(1, total - 1)).toFixed(4) + ')'}></em>`)}<input type="range" min="1" max=${total} value=${n} onInput=${(e) => to(+e.target.value)} aria-label="رقم الشريحة" /></div>
+          <div class="rg">${uniq(open.filter((x) => x.n).map((x) => x.n)).map((x) => html`<em style=${'inset-inline-start:calc(13px + (100% - 26px)*' + ((x - 1) / Math.max(1, total - 1)).toFixed(4) + ')'}></em>`)}<input type="range" min="1" max=${total} value=${at} onInput=${(e) => slide(+e.target.value, 300)} onChange=${(e) => slide(+e.target.value, 40)} aria-label="رقم الشريحة" /></div>
           <button type="button" class="ic" aria-label="الشريحة التالية" disabled=${n >= total} onClick=${() => to(n + 1)}>${I('go')}</button></div>
-        <div class="row sp"><b>الشريحة ${n} من ${total}</b><button type="button" class="btn gh" onClick=${() => X.go({ zoom: true })}>${I('expand')}كبّر الشريحة</button></div>
+        <div class="row sp"><b>الشريحة ${at} من ${total}</b><button type="button" class="btn gh" onClick=${() => X.go({ zoom: true })}>${I('expand')}كبّر الشريحة</button></div>
       </section>
       <aside aria-label="الملاحظات" class="col near2">
         <div class="okbar"><span class="grow">${hint}</span>${z[0] === 'ready' && html`<button type="button" class="btn or" onClick=${approve}>اعتماد الملف</button>`}${z[0] !== 'ready' && rest.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: rest[0] }, 'same')}>الملف الجاي</button>`}</div>

@@ -1,6 +1,6 @@
 /* الموقع بيفتح فوراً من الجهاز حتى لو النت ضعيف، وبيستقبل الإشعارات.
    V وFILES بيكتبهن tools/release.py مع كل نسخة جديدة: لا تعدّلهن بالإيد. */
-const V = 'c277debb67', FILES = ["./", "app.css", "fonts/alx-ar.woff2", "fonts/alx-la-800.woff2", "fonts/taj-ar-500.woff2", "fonts/taj-ar-700.woff2", "fonts/taj-la-500.woff2", "fonts/taj-la-700.woff2", "icons/180.png", "icons/192.png", "icons/512.png", "icons/badge.png", "icons/face.png", "icons/logo.png", "icons/mask.png", "js/admin.js", "js/api.js", "js/backup.js", "js/config.js", "js/demo.js", "js/device.js", "js/lib.js", "js/main.js", "js/model.js", "js/teacher.js", "js/ui.js", "js/words.js", "manifest.webmanifest"];
+const V = 'e83e21e5e5', FILES = ["./", "app.css", "fonts/alx-ar.woff2", "fonts/alx-la-800.woff2", "fonts/taj-ar-500.woff2", "fonts/taj-ar-700.woff2", "fonts/taj-la-500.woff2", "fonts/taj-la-700.woff2", "icons/180.png", "icons/192.png", "icons/512.png", "icons/badge.png", "icons/face.png", "icons/logo.png", "icons/mask.png", "js/admin.js", "js/api.js", "js/backup.js", "js/config.js", "js/demo.js", "js/device.js", "js/lib.js", "js/main.js", "js/model.js", "js/teacher.js", "js/ui.js", "js/words.js", "manifest.webmanifest"];
 const CACHE = 'pt-' + V, DATA = 'pt-data', HOME = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -23,8 +23,10 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json(); } catch (x) { /* بلا نص */ }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.title || 'بروفيسور', { body: d.body || 'في شي جديد بالموقع.', tag: d.tag || undefined, renotify: !!d.tag, data: { go: d.go || '' }, icon: 'icons/192.png', badge: 'icons/badge.png', dir: 'rtl', lang: 'ar' }),
-    self.clients.matchAll({ type: 'window' }).then((w) => w.forEach((c) => c.postMessage('push')))
+    self.registration.showNotification(d.title || 'بروفيسور', { body: d.body || 'هناك جديد على الموقع.', tag: d.tag || undefined, renotify: !!d.tag, data: { go: d.go || '' }, icon: 'icons/192.png', badge: 'icons/badge.png', dir: 'rtl', lang: 'ar' }),
+    self.clients.matchAll({ type: 'window' }).then((w) => w.forEach((c) => c.postMessage('push'))),
+    // منخبّر السيرفر إنو وصل: هيك منعرف إذا المشكلة بالبعت أو بالموبايل
+    d.ack && self.registration.pushManager.getSubscription().then((x) => x && fetch(d.ack, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'seen', endpoint: x.endpoint }) })).catch(() => {})
   ]));
 });
 self.addEventListener('notificationclick', (e) => {
