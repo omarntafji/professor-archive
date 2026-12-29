@@ -5,6 +5,7 @@ import { PUBLIC } from './config.js';
 export const COL = { teal: ['#1398AA', '#0E6E7C', '#E3F5F8'], green: ['#2E9E53', '#1F7340', '#E7F5EB'], berry: ['#C2407B', '#93295C', '#FBECF2'], blue: ['#3B72D6', '#2A53A3', '#E8EFFC'], violet: ['#8A5CCB', '#643C9E', '#F2ECFB'], brick: ['#C84C3E', '#9E352A', '#FCEDEA'], olive: ['#7F7624', '#625A1A', '#F5F3DF'], bronze: ['#975C20', '#74450F', '#F8EEE2'] };
 export const STN = ['التجهيز', 'الأستاذ', 'التصوير', 'التدقيق', 'مكتمل'];
 export const SECS = [['bac', 'البكالوريا'], ['trans', 'الانتقالي']];
+export const AHEAD = 5;      // كم درس لازم يضل جاهز قدّام التصوير
 export const uniq = (a) => Array.from(new Set(a));
 export const nb = (s) => '--m:' + s.c[0] + ';--d:' + s.c[1];
 const GR = { '08': 'الثامن', '11': 'الحادي عشر' }, TR = { 'ع': 'علمي', 'أ': 'أدبي', 'م': 'علمي وأدبي' }, B12 = { 'ع': 'بكالوريا علمي', 'أ': 'بكالوريا أدبي', 'م': 'بكالوريا' };
@@ -111,6 +112,13 @@ export function world(lib, S, TODAY) {
     const f = onDay[p.id + '|' + d] || [], b = sesOf(p).filter((x) => x.d === d), ls = f.filter((x) => x.l && LES[x.l]);
     return { d, p, ses: b, v: sum(f), ls: ls.map((x) => ({ l: x.l, v: x.v })), rest: sum(f) - sum(ls), came: f.length ? true : b.length && b.every(sorry) ? false : null };
   });
+  /* عمر بدو يضل سابق التصوير بخمس دروس. لكل مادة: مين من أساتذتها بقي معو أقل من هيك (ملف جاهز وما بلّش تصويرو)، وشو الدروس الجاية بترتيب الكتاب.
+     سطر واحد للمادة، لأنو الدرس يلي بيتجهّز بيخدم كل أساتذتها. وأول شي يلي موعد أستاذها أقرب. نفس الحسبة بالقاعدة (app.match) لتبعت الإشعار */
+  const leftOf = (p, s) => s.l.filter((l) => l.ready && !filmOf(p.id + '|' + l.id)).length;
+  const toBuild = () => all.map((s) => {
+    const who = teachersOf(s.id).map((p) => ({ p, n: leftOf(p, s), d: (nextSes(p) || {}).d || '' })).filter((x) => x.n < AHEAD).sort((a, b) => a.n - b.n), next = s.l.filter((l) => !l.ready);
+    return { s, who, d: who.map((x) => x.d).filter(Boolean).sort()[0] || '9', next: who.length ? next.slice(0, AHEAD - who[0].n) : [] };
+  }).filter((x) => x.who.length && (x.next.length || !x.s.ix)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.who[0].n - b.who[0].n));
   const lostOf = (p) => sum(films.filter((x) => x.t === p.id && x.x));
 
   /* شو انسحب من الدرس، وعلى أي نسخة من الملف. فاضي: نسخة الأستاذ لسا ما انعملت */
@@ -139,5 +147,5 @@ export function world(lib, S, TODAY) {
       })).join('\n\n');
   };
 
-  return Object.assign(W, { S, SUB, LES, all, people, P, ses, gone, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, shotOf, vidsOf, freshOf, toFilm, logOf, lostOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
+  return Object.assign(W, { S, SUB, LES, all, people, P, ses, gone, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, shotOf, vidsOf, freshOf, toFilm, toBuild, logOf, lostOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
 }

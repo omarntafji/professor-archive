@@ -20,10 +20,11 @@ function rowOf(X, k, o) {
 }
 
 export function People(X) {
-  const { W, phone } = X, ed = kindN(X, 'edit'), rv = kindN(X, 'review'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), one = (n) => n === 1;
+  const { W, phone } = X, ed = kindN(X, 'edit'), rv = kindN(X, 'review'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), bl = W.toBuild(), one = (n) => n === 1;
   const todo = [
     [ed.length, one(ed.length) ? 'درس فيه ملاحظات للتعديل' : 'دروس فيها ملاحظات للتعديل', { stage: ed.every((x) => x.g.s === 0) ? 0 : null, free: false }],
     [rv.length, one(rv.length) ? 'درس مصوّر بانتظار تدقيقك' : 'دروس مصوّرة بانتظار تدقيقك', { stage: 3, free: false }],
+    [bl.length, one(bl.length) ? 'مادة يلزمها دروس جديدة' : 'مواد يلزمها دروس جديدة', { stage: 0, build: true }],
     [W.people.length ? fs.length : 0, one(fs.length) ? 'مادة ملفاتها جاهزة بلا أستاذ' : 'مواد ملفاتها جاهزة بلا أستاذ', { stage: 1, free: true }]
   ].filter((x) => x[0]);
   const rows = W.people.map((p) => {
@@ -34,7 +35,7 @@ export function People(X) {
     <${Setup} X=${X} />
     <div class="bh"><h1>الأساتذة</h1>${rows.length > 0 && html`<span class="mut">${count(rows.length, 't')}</span>`}</div>
     ${todo.length > 0 && html`<section class="blk" aria-label="بانتظارك"><div class="bh"><span class="dot"></span><h2>بانتظارك</h2></div>
-      <div class="todo">${todo.map((x) => html`<button type="button" class="tk" onClick=${() => X.go(Object.assign({ tab: 'lessons', sub: '', whom: '' }, x[2]))}><span class="n">${x[0]}</span><span>${x[1]}</span>${I('go')}</button>`)}</div></section>`}
+      <div class="todo">${todo.map((x) => html`<button type="button" class="tk" onClick=${() => X.go(Object.assign({ tab: 'lessons', sub: '', whom: '', build: false }, x[2]))}><span class="n">${x[0]}</span><span>${x[1]}</span>${I('go')}</button>`)}</div></section>`}
     ${!rows.length && html`<section class="card pc"><h2>لا يوجد أساتذة بعد</h2><p>أنشئ حساباً لأول أستاذ واربطه بموادّه، وسيظهر هنا تلقائياً.</p><div class="act"><button type="button" class="btn" onClick=${() => X.go({ tab: 'accounts' })}>إنشاء أول حساب</button></div></section>`}
     ${rows.length > 0 && !phone && html`<table class="t">
       <thead><tr><th scope="col" style="width:25%">الأستاذ</th><th scope="col" style="width:26%">التقدّم</th><th scope="col" style="width:13%">بانتظار اعتماده</th><th scope="col" style="width:17%">الموعد النهائي</th><th scope="col" style="width:9%">الاعتذارات</th><th scope="col" style="width:10%"></th></tr></thead>
@@ -91,11 +92,22 @@ export function Person(X) {
   </main>`;
 }
 
+/* شو لازم يتجهّز هلأ: مواد قرب يخلص الجاهز فيها، والدروس الجاية بترتيب الكتاب */
+function Build({ X, list, go }) {
+  const { W, nav } = X, [big, setBig] = useState(!!nav.build), lim = 4, show = big ? list : list.slice(0, lim);
+  return html`<section class="blk" aria-label="دروس يلزم تجهيزها"><div class="bh"><span class="dot"></span><h2>دروس يلزم تجهيزها</h2><span class="mut">ليبقى لدى كل أستاذ خمسة دروس جاهزة للتصوير</span></div>
+    <div class="cols bld">${show.map(({ s, who, next }) => html`<section class="card pc" key=${s.id}>
+      ${!nav.sub && html`<div class="row">${Book(nb(s))}<div class="nm"><button type="button" class="tt big" onClick=${go(s.id)}>${s.n}</button><small>${s.g}</small></div></div>`}
+      ${who.map((x) => html`<p class="nm"><span>${T(x.p.name)}: <b class=${x.n < 3 ? 'late' : ''}>${x.n ? 'بقي لديه ' + cnt(x.n, C.r) : 'لم يبقَ لديه أي درس جاهز'}</b></span>${x.d && html`<small>موعده القادم: ${W.dname(x.d)}</small>`}</p>`)}
+      ${next.length > 0 ? html`<div class="nx"><span class="mut">التالي في الكتاب:</span><ol>${next.map((l) => html`<li><span class="no">${l.n}</span><span>${T(l.t)}</span></li>`)}</ol></div>` : !nav.sub && html`<p class="mut">فهرس هذا الكتاب غير مكتمل في الأرشيف، لذلك لا يُعرف الدرس التالي.</p>`}</section>`)}</div>
+    ${list.length > lim && html`<div><button type="button" class="lnk" onClick=${() => setBig(!big)}>${big ? 'عرض أقل' : 'عرض الكل (' + list.length + ')'}</button></div>`}</section>`;
+}
+
 export function Lessons(X) {
   const { W, phone, narrow, nav } = X, all = W.cells(), s = W.SUB[nav.sub], sec = nav.sec || (s ? s.sec : 'bac'), stage = nav.stage === undefined ? null : nav.stage, [more, setMore] = useState({});
   const tt = s ? W.teachersOf(s.id) : [], who = s ? tt.find((p) => p.id === nav.whom) || tt[0] || null : null;
   const scope = s ? all.filter((x) => x.s === s && x.p === who) : all, at = (i) => scope.filter((x) => x.g.s === i), n = [0, 1, 2, 3, 4].map((i) => at(i).length);
-  const go = (id) => () => X.go({ sub: id, stage: null, side: false, whom: '', free: false }), link = (q) => () => X.go({ tab: 'accounts', picks: [q.id], asec: q.sec, side: false });
+  const go = (id) => () => X.go({ sub: id, stage: null, side: false, whom: '', free: false, build: false }), link = (q) => () => X.go({ tab: 'accounts', picks: [q.id], asec: q.sec, side: false });
   const ed = at(0).filter((x) => x.g.k === 'edit').length, ou = at(0).filter((x) => x.g.k === 'out').length, fr = scope.filter((x) => x.g.k === 'free').length, bk = at(2).filter((x) => W.nextOf(x.k)).length;
   const under = [ed ? ed + ' للتعديل' : ou ? ou + ' قيد التعديل' : 'لم تُجهّز بعد', fr ? (s ? 'بلا أستاذ' : fr + ' بلا أستاذ') : 'بانتظار الاعتماد', bk ? 'لأستاذ ' + bk + ' منها موعد' : 'بانتظار موعد', 'بانتظار تدقيقك', 'صُوّرت ودُقّقت'];
   const blocks = [], put = (key, t, rows, o) => { if (!rows.length) return; const lim = stage !== null ? 99 : key === 'me' ? 6 : 3, big = more[key]; blocks.push(Object.assign({ key, t, h: 'الدرس', n: count(rows.length, 'l'), rows: big || s ? rows : rows.slice(0, lim), more: !s && rows.length > lim ? (big ? 'عرض أقل' : 'عرض الكل (' + rows.length + ')') : '', all: () => setMore(Object.assign({}, more, { [key]: !big })) }, o)); };
@@ -120,6 +132,7 @@ export function Lessons(X) {
     if (stage === 3) put('rev', 'بانتظار تدقيقك', at(3).sort(old).map(deco), { me: true });
     if (stage === 4) put('done', 'الدروس المكتملة', at(4).map(deco));
   }
+  const build = stage === null || stage === 0 ? W.toBuild().filter((x) => !s || x.s === s) : [];
   const pulls = scope.filter((x) => x.p && W.openOf(x.k).some((n) => !n.pulled)).map((x) => x.k), pullN = pulls.length && (stage === null || stage === 0) ? pulls.reduce((a, k) => a + W.openOf(k).length, 0) : 0, none = scope.filter((x) => x.g.c === 'none').length, shown = W.all.filter((x) => x.sec === sec), mine = mineN(all);
   const bdg = (b) => b > 0 && html`<span class="bdg" title="بانتظارك">${b}</span>`;
   const side = html`<aside class=${narrow ? 'drawer side' : 'card side'} aria-label="المواد" onKeyDown=${(e) => { if (narrow && e.key === 'Escape') X.back({ side: false }); }}>
@@ -129,6 +142,12 @@ export function Lessons(X) {
     ${uniq(shown.map((x) => x.g)).map((g) => html`<div><h3>${g}</h3>${shown.filter((x) => x.g === g).map((x) => { const rd = x.l.filter((l) => l.ready).length; return html`<button type="button" class="sb" key=${x.id} aria-current=${x === s ? 'true' : undefined} onClick=${go(x.id)}>${Book(nb(x))}<b>${x.n}</b>${bdg(mineN(all.filter((q) => q.s === x)))}<span class="mut">${x.ix ? rd + ' من ' + x.l.length : rd ? count(rd, 'f') : 'بلا فهرس'}</span></button>`; })}</div>`)}
   </aside>`;
   const Name = (r) => html`<div class="row">${r.no && html`<span class="no">${r.no}</span>`}${r.nb && Book(r.nb)}<span class="nm"><button type="button" class="tt" disabled=${r.off} onClick=${r.go}>${T(r.t)}</button>${r.sub && html`<small>${r.sub}</small>`}</span></div>`;
+  const todo = build.length > 0 && html`<${Build} X=${X} list=${build} go=${go} key=${'build' + (s ? s.id : '')} />`, draw = (b) => html`<section class="blk" key=${b.key}>
+      <div class="bh">${b.me && html`<span class="dot"></span>`}<h2>${T(b.t)}</h2><span class="mut">${b.n}</span></div>
+      ${!phone ? html`<table class=${'t' + (b.nh ? ' nh' : '')}><thead><tr><th scope="col" style="width:37%">${b.h}</th><th scope="col" style="width:17%">المسار</th><th scope="col" style="width:24%">الحالة</th><th scope="col" style="width:22%"></th></tr></thead>
+        <tbody>${b.rows.map((r) => html`<tr><th scope="row">${Name(r)}</th><td>${Track(r.ta, r.k)}</td><td><span class="nm start">${St(r.cls, r.st)}${r.x && html`<small class=${r.xc}>${r.x}</small>`}</span></td><td class="end">${r.act && html`<button type="button" class=${r.ac} onClick=${r.do} aria-label=${r.aa}>${r.act}</button>`}</td></tr>`)}</tbody></table>`
+        : html`<div class="card ul">${b.rows.map((r) => html`<div class="lr two2">${Name(r)}<div class="row sp"><span class="row wrapy tight2">${St(r.cls, r.st)}${r.x && html`<small class=${r.xc}>${r.x}</small>`}</span>${r.act && html`<button type="button" class=${r.ac} onClick=${r.do} aria-label=${r.aa}>${r.act}</button>`}</div></div>`)}</div>`}
+      ${b.more && html`<div><button type="button" class="lnk" onClick=${b.all}>${b.more}</button></div>`}</section>`;
   return html`<main class="wrap"><div class=${narrow ? '' : 'two'}>
     ${narrow ? nav.side && html`<div class="scrim" onPointerDown=${(e) => { if (e.target === e.currentTarget) X.back({ side: false }); }}>${side}</div>` : side}
     <div class="col">
@@ -137,16 +156,11 @@ export function Lessons(X) {
         ${pullN > 0 && html`<button type="button" class="btn or" onClick=${() => X.go({ pull: pulls })}>${I('copy')}<span>سحب كل الملاحظات (${pullN})</span></button>`}</div>
       ${tt.length > 1 && html`<div class="chips" role="group" aria-label="الأستاذ">${tt.map((p) => html`<button type="button" class="chip" aria-pressed=${p === who ? 'true' : 'false'} onClick=${() => X.go({ whom: p.id, stage: null }, 'same')}>${p.name}${bdg(mineN(all.filter((x) => x.s === s && x.p === p)))}</button>`)}</div>`}
       ${s && !tt.length && html`<div class="src wrapy hot"><span class="dot"></span><b class="grow1">لا يوجد أستاذ لهذه المادة بعد.</b><button type="button" class="btn" onClick=${link(s)}>ربطها بأستاذ</button></div>`}
-      ${scope.length > 0 && html`<section class="card route" aria-label="مراحل الدروس. اضغط على مرحلة لعرض دروسها">${STN.map((t, i) => html`<button type="button" class=${'stn s' + i + (n[i] ? '' : ' zero')} aria-pressed=${stage === i ? 'true' : 'false'} onClick=${() => X.go({ stage: stage === i ? null : i, free: false }, 'same')}><span class="cir">${n[i]}</span><b>${t}</b><small class=${(i === 0 && ed) || (i === 3 && n[3]) ? 'late' : ''}>${under[i]}</small></button>`)}</section>`}
-      ${stage !== null && html`<div class="row wrapy"><b>المعروض الآن: «${STN[stage]}» فقط.</b><button type="button" class="lnk" onClick=${() => X.go({ stage: null }, 'same')}>عرض الكل</button></div>`}
+      ${scope.length > 0 && html`<section class="card route" aria-label="مراحل الدروس. اضغط على مرحلة لعرض دروسها">${STN.map((t, i) => html`<button type="button" class=${'stn s' + i + (n[i] ? '' : ' zero')} aria-pressed=${stage === i ? 'true' : 'false'} onClick=${() => X.go({ stage: stage === i ? null : i, free: false, build: false }, 'same')}><span class="cir">${n[i]}</span><b>${t}</b><small class=${(i === 0 && ed) || (i === 3 && n[3]) ? 'late' : ''}>${under[i]}</small></button>`)}</section>`}
+      ${stage !== null && html`<div class="row wrapy"><b>المعروض الآن: «${STN[stage]}» فقط.</b><button type="button" class="lnk" onClick=${() => X.go({ stage: null, build: false }, 'same')}>عرض الكل</button></div>`}
       ${s && !s.ix && html`<p class="src">فهرس هذا الكتاب غير مكتمل في الأرشيف، لذلك لا يُعرف عدد الدروس المتبقية.</p>`}
-      ${scope.length > 0 && !blocks.length && html`<p class="card pc mut">لا توجد دروس هنا حالياً.</p>`}
-      ${blocks.map((b) => html`<section class="blk" key=${b.key}>
-        <div class="bh">${b.me && html`<span class="dot"></span>`}<h2>${T(b.t)}</h2><span class="mut">${b.n}</span></div>
-        ${!phone ? html`<table class=${'t' + (b.nh ? ' nh' : '')}><thead><tr><th scope="col" style="width:37%">${b.h}</th><th scope="col" style="width:17%">المسار</th><th scope="col" style="width:24%">الحالة</th><th scope="col" style="width:22%"></th></tr></thead>
-          <tbody>${b.rows.map((r) => html`<tr><th scope="row">${Name(r)}</th><td>${Track(r.ta, r.k)}</td><td><span class="nm start">${St(r.cls, r.st)}${r.x && html`<small class=${r.xc}>${r.x}</small>`}</span></td><td class="end">${r.act && html`<button type="button" class=${r.ac} onClick=${r.do} aria-label=${r.aa}>${r.act}</button>`}</td></tr>`)}</tbody></table>`
-          : html`<div class="card ul">${b.rows.map((r) => html`<div class="lr two2">${Name(r)}<div class="row sp"><span class="row wrapy tight2">${St(r.cls, r.st)}${r.x && html`<small class=${r.xc}>${r.x}</small>`}</span>${r.act && html`<button type="button" class=${r.ac} onClick=${r.do} aria-label=${r.aa}>${r.act}</button>`}</div></div>`)}</div>`}
-        ${b.more && html`<div><button type="button" class="lnk" onClick=${b.all}>${b.more}</button></div>`}</section>`)}
+      ${scope.length > 0 && !blocks.length && !build.length && html`<p class="card pc mut">لا توجد دروس هنا حالياً.</p>`}
+      ${nav.build && todo}${blocks.filter((b) => b.me).map(draw)}${!nav.build && todo}${blocks.filter((b) => !b.me).map(draw)}
       ${!s && (stage === null || stage === 0) && none > 0 && html`<p class="src mut">${'دروس لم تُجهّز ملفاتها بعد: ' + none + '. افتح أي مادة لعرضها.'}</p>`}
     </div>
   </div></main>`;
