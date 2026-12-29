@@ -363,3 +363,4 @@ bdi{unicode-bidi:isolate}
 @media (max-height:700px){.login{justify-content:flex-start;padding-top:24px}.lc>img{height:76px}}
 @media (prefers-reduced-motion:reduce){.spin,.load{animation-duration:2.4s}}
 @media print{.top,.tabs,.toast,.strip{display:none}}
+.cred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.cred .tag{font-size:17px;letter-spacing:.02em;user-select:all}.app .cred .lnk{min-height:36px}.is-ph .cred .lnk{min-height:44px}

@@ -21,7 +21,7 @@ function seed() {
   return { people, work: Object.values(work), reviews, notes, sessions: ses };
 }
 
-const DB = seed(); let who = null;
+const DB = seed(); let who = null; const ab = (i) => 'bdfhkmnrst'[i % 10], PW = {}; DB.people.forEach((p, i) => { PW[p.id] = `${ab(i)}a${ab(i + 3)}${2 + (i % 8)}-${ab(i + 5)}o${ab(i + 7)}-${234 + i * 37}`; });     // كلمات سر أمثلة
 const J = (x) => JSON.parse(JSON.stringify(x));
 const row = (t, l) => { let w = DB.work.find((x) => x.t === t && x.l === l); if (!w) DB.work.push(w = { t, l, ready: null, ok: null, film: 0, filmed: null }); return w; };
 function state() {
@@ -42,10 +42,10 @@ const DO = {
   due_set: ({ teacher, subject, due }) => { DB.people.find((p) => p.id === teacher).subjects.find((s) => s.s === subject).due = due || null; },
   subjects_set: ({ teacher, subjects }) => { const p = DB.people.find((x) => x.id === teacher), old = p.subjects; p.subjects = subjects.map((s) => old.find((o) => o.s === s) || { s, slot: Math.max(0, ...DB.people.flatMap((x) => x.subjects.filter((z) => z.s === s).map((z) => z.slot))) + 1, due: null, since: today() }); },
   person_on: ({ teacher, value }) => { DB.people.find((p) => p.id === teacher).on = value; },
-  person_new: ({ name, username, subjects }) => { if (DB.people.some((p) => p.username === username)) throw { code: 'taken' }; const id = 'n' + DB.people.length; DB.people.push({ id, name, username, on: true, subjects: [] }); DO.subjects_set({ teacher: id, subjects }); return { id }; },
-  person_password: () => {}
+  person_new: ({ name, username, password, subjects }) => { if (DB.people.some((p) => p.username === username)) throw { code: 'taken' }; const id = 'n' + DB.people.length; DB.people.push({ id, name, username, on: true, subjects: [] }); DO.subjects_set({ teacher: id, subjects }); PW[id] = password; return { id }; },
+  person_password: ({ id, password }) => { PW[id] = password; }
 };
 export const demo = {
   kind: 'demo', has: () => !!who, login: async (u) => { who = u === 'admin' ? 'admin' : (DB.people.find((p) => p.username === u) || DB.people[0]).id; }, logout: async () => { who = null; }, enter: (x) => { who = x; },
-  call: async (name, args) => { const more = DO[name](args || {}); return Object.assign(state(), more || {}); }
+  call: async (name, args) => { if (name === 'passwords') return J(PW); const more = DO[name](args || {}); return Object.assign(state(), more || {}); }
 };
