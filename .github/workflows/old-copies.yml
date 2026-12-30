@@ -1,0 +1,28 @@
+# درس اعتمدو الأستاذ: نسخو القديمة بتنحذف، وبيبقى الملف المعتمد (قرار المستخدم 30/12/2026، d-approved-only بـ data/decisions.json).
+# كل ليلة الساعة 1:17 بتوقيت سوريا، ببلاش وبلا Claude. إذا ما انعتمد شي ما بيصير شي. شو بيعمل بالضبط: tools/old_copies.py
+name: النسخ القديمة
+on:
+  push:
+    branches: [claude/old-copies]
+permissions:
+  contents: write
+  pages: write
+concurrency: old-copies
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: نسخة خفيفة، وبعدها الحذف
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git clone -q --depth 1 --filter=blob:none --sparse "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --branch claude/old-copies-target repo && cd repo
+          git sparse-checkout set --no-cone /data/ /curriculum/data/ /tools/ /teachers/js/config.js
+          export BRANCH=claude/old-copies-target
+          python3 tools/old_copies.py --dry --approved 08-math-1 12s-chem-1
+          python3 tools/old_copies.py --approved 08-math-1 12s-chem-1
+          python3 tools/old_copies.py --approved 08-math-1 12s-chem-1
