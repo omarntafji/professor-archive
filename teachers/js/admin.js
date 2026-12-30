@@ -3,6 +3,7 @@ import { html, useEffect, useRef, useState } from './lib.js';
 import { I, T, St, Book, Bar, Seg, Track, Dialog, copy, count } from './ui.js';
 import { cnt, obl, C, time, h12, plus, sat } from './words.js';
 import { nb, uniq, STN } from './model.js';
+import { Pics } from './pic.js';
 import { Setup, PushLine } from './device.js';
 import { backup } from './backup.js';
 
@@ -297,7 +298,7 @@ export function Card({ X, k }) {
   /* قرار واحد بعد ما يشوف الفيديو. الكبس مرة تانية على نفس الخيار بيرجّع عنو */
   const now = fr ? 0 : r === 1 ? 3 : r === 2 ? 4 : f === 1 ? 1 : 0, choose = [[3, 'اكتمل', 'a-gr', rev(1)], [1, 'بقي جزء منه', '', film(1)], [4, 'إعادة تصوير', 'a-or', rev(2)]];
   const saveWhy = () => { if (r === 2 && why.trim() !== W.whyOf(k)) X.act('review_set', Object.assign({ result: 2, why: why.trim() }, who), 'حُفظ السبب.'); };
-  const Note = (n) => html`<div class=${'nt' + (n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.fixed ? ' · عُدّلت' : ''}</b>${n.h && html`<small class="mut">${T(n.h)}</small>`}<span class="body" dir="auto">${n.x}</span></div>`;
+  const Note = (n) => html`<div class=${'nt' + (n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.fixed ? ' · عُدّلت' : ''}</b>${n.h && html`<small class="mut">${T(n.h)}</small>`}${n.x ? html`<span class="body" dir="auto">${n.x}</span>` : html`<span class="mut">ملاحظة بلا نص، والمطلوب مرسوم على الصورة.</span>`}${Pics(X, n.p)}</div>`;
   return html`<${Dialog} cls="drawer" label=${'بطاقة درس ' + q.l.t} onClose=${close}>
     <div class="dh"><div><h2>${T(q.l.t)}</h2><span class="row mut gap8">${Book(nb(q.l.s), 'sm')}${q.l.s.n} · ${q.p.name}</span></div><button type="button" class="ic" aria-label="إغلاق" onClick=${close}>${I('x')}</button></div>
     <div class=${'now ' + g.c}>${g.s !== 4 && html`<span>المرحلة الحالية: ${STN[g.s]}</span>`}<b>${g.s === 4 ? 'اكتمل هذا الدرس' : g.t}</b>${W.extra(g) && html`<span>${W.extra(g)}</span>`}</div>

@@ -16,7 +16,11 @@ export function guard(w, say) { const f = (e) => { if (banned(e)) { no(e); say()
 export function seal(w, say) {
   guard(w, say); ['contextmenu', 'dragstart'].forEach((t) => w.addEventListener(t, no, true));
   w.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[download]')) { no(e); say(); } }, true);      // بكم درس في زر بينزّل نسخة منو
+  lasting(w);
 }
+
+/* الرسوم ثلاثية الأبعاد بتنمحي من الذاكرة بعد ما تطلع عالشاشة، فبتطلع فاضية بصورة الشريحة. هيك بتضل (snap بـ pic.js) */
+function lasting(w) { const P = w.HTMLCanvasElement.prototype, get = P.getContext; P.getContext = function (t, o) { return get.call(this, t, /^webgl/.test(t) ? Object.assign({}, o, { preserveDrawingBuffer: true }) : o); }; }
 
 /* الغطا: مكتوب بالدرس من أولو، وبيروح بحركة (Web Animations) مو بتغيير بالصفحة. الحركة ما بتنحفظ مع «حفظ الصفحة»، فالنسخة المحفوظة بتضل مغطّاية.
    pt-calm: أزرار الدرس وقلمو مخفيين، لأن أزرارنا برّا */

@@ -41,7 +41,7 @@ export const live = {
   },
   async logout() { const s = read(); save(null); if (s) try { await ask('/auth/v1/logout?scope=local', { token: s.a, ms: 6000 }); } catch (e) { /* خرج من هالجهاز، وهاد المهم */ } },
   async call(name, args) {
-    try { return await withToken((t) => (VIA[name] ? ask('/functions/v1/office', { body: Object.assign({ op: name }, args), token: t, ms: 40000 }) : ask('/rest/v1/rpc/' + name, { body: args, token: t }))); }
+    try { return await withToken((t) => (VIA[name] ? ask('/functions/v1/office', { body: Object.assign({ op: name }, args), token: t, ms: 40000 }) : ask('/rest/v1/rpc/' + name, { body: args, token: t, ms: name === 'pic_put' ? 90000 : 25000 }))); }
     catch (e) { throw word(e); }
   },
   async setup(args) { try { return await ask('/functions/v1/office', { body: Object.assign({ op: 'setup' }, args), ms: 40000 }); } catch (e) { throw word(e); } }

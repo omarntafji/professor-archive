@@ -3,6 +3,7 @@ import { html, useEffect, useRef, useState } from './lib.js';
 import { I, T, St, Book, Seg, Deck, count } from './ui.js';
 import { time, hours, room } from './words.js';
 import { nb, uniq } from './model.js';
+import { Draw, MOST, Pics, draw, snap } from './pic.js';
 import { guard } from './guard.js';
 import { Setup } from './device.js';
 
@@ -79,10 +80,20 @@ function useDrafts(X, k, about) {
   };
   last.current = flush;
   useEffect(() => { const f = () => last.current(); f(); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { out.current = true; document.removeEventListener('visibilitychange', f); removeEventListener('online', f); f(); }; }, []);
-  const all = new Map(saved.map((x) => [x.n, x])); Object.keys(box).forEach((n) => all.set(+n, { n: +n, x: box[n].x, h: box[n].h }));
+  const all = new Map(saved.map((x) => [x.n, x])); Object.keys(box).forEach((n) => all.set(+n, Object.assign({}, all.get(+n), { n: +n, x: box[n].x, h: box[n].h })));
   return {
-    bad, list: Array.from(all.values()).filter((x) => x.x.trim()).sort((a, b) => a.n - b.n), text: (n) => (all.get(n) || { x: '' }).x,
+    bad, list: Array.from(all.values()).filter((x) => x.x.trim() || x.p).sort((a, b) => a.n - b.n), text: (n) => (all.get(n) || { x: '' }).x, pics: (n) => (all.get(n) || {}).p || [],
     write: (n, x) => { put(Object.assign({}, now.current, { [n]: Object.assign({ x }, about(n)) })); clearTimeout(tm.current); tm.current = setTimeout(() => last.current(), 900); },
+    /* صورة لصندوق n: بتنرفع ومعها نص الصندوق متل ما هو هلأ */
+    async pic(n, data) {
+      clearTimeout(tm.current); const had = now.current[n] || Object.assign({ x: (all.get(n) || { x: '' }).x }, about(n)), S = await X.act('pic_put', { lesson, note: { n, x: had.x, h: had.h, lab: had.lab, v: had.v }, data }, 'أُضيفت الصورة إلى ملاحظتك.');
+      if (S && now.current[n] === had) put(Object.assign({}, now.current, { [n]: Object.assign({}, had, { s: 1 }) })); last.current(); return S;
+    },
+    /* مسح الصندوق كلو. يلي فيه صور بينمسح من السيرفر دغري، لأن مسح النص لحالو ما بيشيلها */
+    async drop(n) {
+      const it = all.get(n); if (!it || !it.p) { this.write(n, ''); return; } clearTimeout(tm.current); const had = now.current[n];
+      if (await X.act('note_delete', { note: it.id }, 'حُذفت الملاحظة.') && now.current[n] === had) { const o = Object.assign({}, now.current); delete o[n]; put(o); } last.current();
+    },
     async send() {
       clearTimeout(tm.current); const had = now.current, list = Object.keys(had).filter((n) => !had[n].s).map(item);
       if (!await X.act('notes_send', { lesson, list }, 'أُرسلت الملاحظات إلى الإدارة.')) return; const o = Object.assign({}, now.current); Object.keys(had).forEach((n) => { if (o[n] && o[n].x === had[n].x) delete o[n]; }); put(o); setBad('');
@@ -116,7 +127,9 @@ function Lesson({ X, k, l }) {
     R.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (gone) quit(); else D.addEventListener('fullscreenchange', out); }, () => { /* بلاها: الدرس بيضل بكل الصفحة */ });
     return () => { gone = true; D.removeEventListener('fullscreenchange', out); quit(); };
   }, [own]);
-  const Note = (x, id, cls, tag, f) => html`<div key=${id} class=${'nt white ' + cls}><div class="row sp"><span class="row gap8"><button type="button" class="lnk start" onClick=${() => jump(x.n)}>${W.slot(x)}</button>${tag}</span>${f && (sure === id ? html`<button type="button" class="lnk late" onClick=${() => del(id, f)}>تأكيد الحذف</button>` : html`<button type="button" class="ic flat" aria-label=${'حذف ملاحظة ' + W.slot(x)} onClick=${() => del(id, f)}>${I('trash')}</button>`)}</div><span class="body" dir="auto">${x.x}</span></div>`;
+  const Note = (x, id, cls, tag, f) => html`<div key=${id} class=${'nt white ' + cls}><div class="row sp"><span class="row gap8"><button type="button" class="lnk start" onClick=${() => jump(x.n)}>${W.slot(x)}</button>${tag}</span>${f && (sure === id ? html`<button type="button" class="lnk late" onClick=${() => del(id, f)}>تأكيد الحذف</button>` : html`<button type="button" class="ic flat" aria-label=${'حذف ملاحظة ' + W.slot(x)} onClick=${() => del(id, f)}>${I('trash')}</button>`)}</div>${x.x && html`<span class="body" dir="auto">${x.x}</span>`}${Pics(X, x.p)}</div>`;
+  /* صورة الشريحة نفسها للرسم عليها. إذا المتصفّح ما قدر، بيضل إرفاق صورة */
+  const cam = useRef(null), inp = useRef(null), [shot, setShot] = useState(false), mine = D.pics(box), shoot = async () => { setShot(true); try { draw(X, await snap(cam.current())); } catch (e) { X.say('تعذّر أخذ صورة الشريحة على هذا الجهاز. التقط صورة للشاشة، ثم أرفقها.'); } setShot(false); };
   return html`<main class="wrap vwrap">
     <div class="bh vh"><button type="button" class="lnk" onClick=${() => X.back({ view: '', zoom: false })}>${I('back')}رجوع</button><h1>${T(l.t)}</h1>${St(z[1], z[2])}</div>
     <div class="vw">
@@ -124,7 +137,7 @@ function Lesson({ X, k, l }) {
         ${/* نفس العناصر بالوضعين، والفرق بالشكل بس: إذا انتقل الإطار من مكانو، بيرجع ينفتح الملف من الأول */ ''}
         <div class=${own ? 'zoom own' + (ltr ? ' end-r' : '') : zoom ? 'zoom' : 'inl'} role=${zoom ? 'dialog' : undefined} aria-modal=${zoom ? 'true' : undefined} aria-label=${own ? 'تجربة الدرس كما في التصوير' : zoom ? 'الشريحة مكبّرة' : undefined} tabindex=${zoom ? -1 : undefined} ref=${view} onKeyDown=${key}><div class="rot">
           <div class="side1" hidden=${!zoom || own}><button type="button" class="ic" aria-label="الشريحة السابقة" disabled=${n <= 1} onClick=${() => to(n - 1)}>${I('back')}</button></div>
-          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} own=${own} hold=${drag > 0} title=${l.t} say=${say} onReady=${(a, dir) => { info.current = a; setTotal(a.length); setLtr(dir === 'ltr'); }} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} />${drag > 0 && drag !== n && html`<div class="hop" aria-hidden="true"><b>${drag}</b></div>`}</div>
+          <div class="sl" id="slide"><${Deck} src=${src} n=${n} live=${zoom} own=${own} hold=${drag > 0} cam=${cam} title=${l.t} say=${say} onReady=${(a, dir) => { info.current = a; setTotal(a.length); setLtr(dir === 'ltr'); }} onSlide=${setN} onTap=${() => X.go({ zoom: true })} onEsc=${() => zoom && small()} onSwipe=${(d) => to(n + d)} />${drag > 0 && drag !== n && html`<div class="hop" aria-hidden="true"><b>${drag}</b></div>`}</div>
           <div class="side1" hidden=${!zoom || own}><button type="button" class="ic" aria-label="تصغير" onClick=${small}>${I('x')}</button><span>${n}<br />من ${total}</span><button type="button" class="ic" aria-label="الشريحة التالية" disabled=${n >= total} onClick=${() => to(n + 1)}>${I('go')}</button></div>
           ${own && html`<button type="button" class="ic end" aria-label="إنهاء التجربة" title="إنهاء التجربة" onClick=${small}>${I('x')}</button>`}
         </div></div>
@@ -137,14 +150,17 @@ function Lesson({ X, k, l }) {
         <div class="okbar"><span class="grow" role="status">${hint}</span>${D.list.length > 0 ? html`<button type="button" class="btn or" onClick=${D.send}>إرسال الملاحظات (${D.list.length})</button>` : z[0] === 'ready' ? html`<button type="button" class="btn or" onClick=${() => X.act('approve', { lesson: l.id }, 'تم اعتماد الملف.')}>اعتماد الملف</button>` : next.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: next[0] }, 'same')}>الملف التالي</button>`}</div>
         <div class="card nbox"><label for="note">اكتب ملاحظتك</label>
           ${Seg([{ t: 'الشريحة ' + n, on: !gen, go: () => setGen(false) }, { t: 'العرض كاملاً', on: gen, go: () => setGen(true) }], 'على ماذا الملاحظة؟')}
-          <textarea key=${box} id="note" class="in" rows="3" maxlength="2000" placeholder=${gen ? 'ملاحظة عامة على العرض كله' : 'ما التعديل المطلوب في هذه الشريحة؟'} value=${D.text(box)} onInput=${(e) => D.write(box, e.target.value)}></textarea>
+          <textarea key=${box} id="note" class="in" rows="3" maxlength="2000" placeholder=${mine.length ? 'ما التعديل المطلوب في هذه الصورة؟' : gen ? 'ملاحظة عامة على العرض كله' : 'ما التعديل المطلوب في هذه الشريحة؟'} value=${D.text(box)} onInput=${(e) => D.write(box, e.target.value)} onPaste=${(e) => { const f = Array.from(e.clipboardData ? e.clipboardData.files : []).find((x) => /^image\//.test(x.type)); if (f && mine.length < MOST) { e.preventDefault(); draw(X, f); } }}></textarea>
+          ${Pics(X, mine)}
+          ${mine.length < MOST && html`<div class="act add">${!gen && html`<button type="button" class="btn gh" disabled=${shot} onClick=${shoot}>${I('edit')}${shot ? 'جارٍ التحضير…' : 'الرسم على الشريحة'}</button>`}<button type="button" class="btn gh" onClick=${() => inp.current.click()}>${I('pic')}إرفاق صورة</button><input type="file" accept="image/*" hidden aria-label="إرفاق صورة" ref=${inp} onChange=${(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) draw(X, f); }} /></div>`}
           <small class=${D.bad ? 'late' : 'mut'} role="status">${!D.bad ? 'تُحفظ ملاحظاتك تلقائياً، ولا تصل إلى الإدارة قبل إرسالها.' : D.bad === 'net' || D.bad === 'server' ? 'لا يوجد اتصال الآن. ملاحظتك محفوظة على هذا الجهاز.' : X.err(D.bad)}</small></div>
         ${others.length > 0 && html`<h2 class="nh">ملاحظات أخرى لم تُرسل</h2>`}
-        ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.write(x.n, '')))}
+        ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.drop(x.n)))}
         ${notes.length > 0 && html`<h2 class="nh">ملاحظات أرسلتها</h2>`}
         ${notes.slice().sort((a, b) => !!a.fixed - !!b.fixed || W.byslide(a, b)).map((x) => Note(x, x.id, x.fixed ? 'ok' : '', x.fixed ? html`<span class="tag gr">عُدّلت</span>` : html`<span class="tag">قيد التعديل</span>`, x.fixed ? null : () => X.act('note_delete', { note: x.id }, 'حُذفت الملاحظة.')))}
         <button type="button" class="lnk start" onClick=${() => X.go({ zoom: 'own' })}>${I('expand')}تجربة الدرس كما في التصوير</button>
       </aside>
     </div>
+    ${nav.draw && html`<${Draw} X=${X} save=${(data) => D.pic(box, data)} />`}
   </main>`;
 }
