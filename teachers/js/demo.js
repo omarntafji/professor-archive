@@ -27,7 +27,8 @@ function seed() {
   films.push({ t: 'L', l: null, d: on('2026-12-22'), v: 1, n: 4, x: true });
   Object.values(work).forEach((w) => { const v = films.filter((x) => x.t === w.t && x.l === w.l).reduce((a, x) => a + x.v, 0), r = reviews.some((x) => x.t === w.t && x.l === w.l); if (v && w.film === 2 && !r) w.film = 0; w.vids = w.film ? v : 0; });
   const heard = [{ k: 'n1', w: 'أستاذة الكيمياء', t: null }, { k: 'n2', w: 'أستاذ العربية', t: null }];
-  return { people, work: Object.values(work), reviews, notes, sessions: ses, films, names: heard };
+  const jobs = [{ t: 'RM', l: '11s-en-2', s: 'ask', say: 'أي حجم تريد للأمثلة: الأكبر أم الأصغر؟', url: 'https://claude.ai/code' }];      // التعديل التلقائي: درس كلود ناطر فيه جواب
+  return { people, work: Object.values(work), reviews, jobs, auto: true, notes, sessions: ses, films, names: heard };
 }
 
 const DB = seed(); let who = null; const ab = (i) => 'bdfhkmnrst'[i % 10], PW = {}; DB.people.forEach((p, i) => { PW[p.id] = `${ab(i)}a${ab(i + 3)}${2 + (i % 8)}-${ab(i + 5)}o${ab(i + 7)}-${234 + i * 37}`; });     // كلمات سر أمثلة
@@ -51,11 +52,13 @@ const DO = {
   my_state: () => {},
   approve: ({ lesson }) => { if (DB.notes.some((n) => n.t === who && n.l === lesson && !n.fixed)) throw { code: DB.notes.some((n) => n.t === who && n.l === lesson && !n.sent) ? 'unsent' : 'open-notes' }; row(who, lesson).ok = today(); },
   note_put: ({ lesson, note }) => box(lesson, note),
-  notes_send: ({ lesson, list }) => { (list || []).forEach((x) => box(lesson, x)); const a = DB.notes.filter((n) => n.t === who && n.l === lesson && !n.sent); if (!a.length) return; a.forEach((n) => { n.sent = true; n.at = today(); }); const w = row(who, lesson); if (w.film < 2) w.ok = null; },
+  notes_send: ({ lesson, list }) => { (list || []).forEach((x) => box(lesson, x)); const a = DB.notes.filter((n) => n.t === who && n.l === lesson && !n.sent); if (!a.length) return; const auto = DB.auto && DB.people.filter((o) => o.on && o.subjects.some((z) => z.s === lesson.replace(/-\d+$/, ''))).length === 1; a.forEach((n) => { n.sent = true; n.at = today(); n.pulled = auto; }); if (auto && !DB.jobs.some((j) => j.t === who && j.l === lesson)) DB.jobs.push({ t: who, l: lesson, s: 'run', say: '', url: '' }); const w = row(who, lesson); if (w.film < 2) w.ok = null; },
   pic_put: ({ lesson, note, data }) => { const mine = () => DB.notes.find((o) => o.t === who && o.l === lesson && o.n === +note.n && !o.sent); if (((mine() || {}).p || []).length > 3) throw { code: 'pics' }; box(lesson, Object.assign({ pic: true }, note)); const n = mine(), id = 'p' + Object.keys(PICS).length; PICS[id] = 'data:image/jpeg;base64,' + data; n.p = (n.p || []).concat(id); },
   pic_delete: ({ pic }) => { const n = DB.notes.find((o) => o.t === who && !o.sent && o.p && o.p.includes(pic)); if (!n) throw { code: 'gone' }; n.p = n.p.filter((x) => x !== pic); if (!n.p.length) n.p = null; if (!n.p && !n.x) DB.notes = DB.notes.filter((o) => o !== n); },
   note_delete: ({ note }) => { DB.notes = DB.notes.filter((n) => !(n.id === note && n.t === who && !n.fixed)); },
   notes_pulled: ({ list }) => { DB.notes.forEach((n) => { if (n.sent && !n.fixed && list.some((x) => x.ids.includes(n.id))) n.pulled = true; }); },
+  auto_set: ({ value }) => { DB.auto = value; if (!value) DB.jobs = DB.jobs.filter((j) => j.s !== 'wait'); },
+  auto_again: ({ teacher, lesson }) => { DB.jobs.forEach((j) => { if (j.t === teacher && j.l === lesson) Object.assign(j, { s: 'run', say: '' }); }); },
   notes_fixed: ({ ids }) => { DB.notes.forEach((n) => { if (ids.includes(n.id) && !n.fixed) { n.fixed = today(); row(n.t, n.l).ready = today(); } }); },
   film_set: ({ teacher, lesson, value }) => { const w = row(teacher, lesson); w.film = value; w.vids = value ? vids(teacher, lesson) : 0; w.filmed = value === 2 ? today() : null; if (value) w.ok = w.ok || today(); DB.reviews = DB.reviews.filter((r) => !(r.t === teacher && r.l === lesson)); },
   review_set: ({ teacher, lesson, result, why }) => { if (result) { const w = row(teacher, lesson); w.film = 2; w.vids = vids(teacher, lesson); w.ok = w.ok || today(); w.filmed = w.filmed || today(); } DB.reviews = DB.reviews.filter((r) => !(r.t === teacher && r.l === lesson)); if (result) DB.reviews.push({ t: teacher, l: lesson, r: result, why: why || '' }); },

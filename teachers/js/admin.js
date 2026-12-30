@@ -8,7 +8,7 @@ import { Setup, PushLine } from './device.js';
 import { backup } from './backup.js';
 
 const kindN = (X, k) => X.W.cells().filter((x) => x.g.k === k);
-export const mineN = (cells) => cells.filter((x) => x.g.k === 'edit' || x.g.k === 'review').length;
+export const mineN = (cells) => cells.filter((x) => x.g.k === 'edit' || x.g.k === 'ask' || x.g.k === 'review').length;
 const person = (X, p) => () => X.go({ tab: 'people', person: p.id, card: '', pull: null, stage: null, ex: undefined });
 const open = (X, k) => () => X.go({ card: k });
 const gname = (s) => s.n + (s.sec === 'trans' ? ' (' + s.g + ')' : '');
@@ -16,13 +16,14 @@ const gname = (s) => s.n + (s.sec === 'trans' ? ' (' + s.g + ')' : '');
 /* سطر درس: وين واقف، ومن إيمتا، والزر المناسب */
 function rowOf(X, k, o) {
   const { W, phone } = X, q = W.parts(k), g = W.where(k), off = !(q.l.ready && q.p);
-  const a = g.k === 'edit' ? [phone ? 'سحب' : 'سحب الملاحظات', 'btn', () => X.go({ pull: [k] })] : g.k === 'review' ? [phone ? 'تدقيق' : 'تدقيق الفيديو', 'btn', open(X, k)] : !off ? ['فتح', 'btn gh', open(X, k)] : ['', '', null];
+  const a = g.k === 'ask' || (g.k === 'edit' && W.jobOf(k)) ? ['فتح', 'btn', open(X, k)] : g.k === 'edit' ? [phone ? 'سحب' : 'سحب الملاحظات', 'btn', () => X.go({ pull: [k] })] : g.k === 'review' ? [phone ? 'تدقيق' : 'تدقيق الفيديو', 'btn', open(X, k)] : !off ? ['فتح', 'btn gh', open(X, k)] : ['', '', null];
   return Object.assign({ k: W.track(g), t: q.l.t, off, go: off ? undefined : open(X, k), ta: 'المرحلة الحالية: ' + STN[g.s], cls: g.c, st: g.t, x: W.extra(g), xc: W.late(g) || g.bad ? 'late' : 'mut', act: a[0], ac: a[1], do: a[2], aa: a[0] + ': ' + q.l.t }, o);
 }
 
 export function People(X) {
-  const { W, phone } = X, ed = kindN(X, 'edit'), rv = kindN(X, 'review'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), bl = W.toBuild(), one = (n) => n === 1, blank = W.blank(), hid = W.S.people.some(W.away);
+  const { W, phone } = X, ed = kindN(X, 'edit'), ak = kindN(X, 'ask'), rv = kindN(X, 'review'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), bl = W.toBuild(), one = (n) => n === 1, blank = W.blank(), hid = W.S.people.some(W.away);
   const todo = [
+    [ak.length, one(ak.length) ? 'درس ينتظر فيه كلود جوابك' : 'دروس ينتظر فيها كلود جوابك', { stage: ak.every((x) => x.g.s === 0) ? 0 : null, free: false }],
     [ed.length, one(ed.length) ? 'درس فيه ملاحظات للتعديل' : 'دروس فيها ملاحظات للتعديل', { stage: ed.every((x) => x.g.s === 0) ? 0 : null, free: false }],
     [rv.length, one(rv.length) ? 'درس مصوّر بانتظار تدقيقك' : 'دروس مصوّرة بانتظار تدقيقك', { stage: 3, free: false }],
     [bl.length, one(bl.length) ? 'مادة يلزمها دروس جديدة' : 'مواد يلزمها دروس جديدة', { stage: 0, build: true }],
@@ -109,7 +110,7 @@ export function Lessons(X) {
   const tt = s ? W.teachersOf(s.id) : [], who = s ? tt.find((p) => p.id === nav.whom) || tt[0] || null : null;
   const scope = s ? all.filter((x) => x.s === s && x.p === who) : all, at = (i) => scope.filter((x) => x.g.s === i), n = [0, 1, 2, 3, 4].map((i) => at(i).length);
   const go = (id) => () => X.go({ sub: id, stage: null, side: false, whom: '', free: false, build: false }), link = (q) => () => X.go({ tab: 'accounts', picks: [q.id], asec: q.sec, side: false });
-  const ed = at(0).filter((x) => x.g.k === 'edit').length, ou = at(0).filter((x) => x.g.k === 'out').length, fr = scope.filter((x) => x.g.k === 'free').length, bk = at(2).filter((x) => W.nextOf(x.k)).length;
+  const fixes = (x) => x.g.k === 'edit' || x.g.k === 'ask', ed = at(0).filter(fixes).length, ou = at(0).filter((x) => x.g.k === 'out').length, fr = scope.filter((x) => x.g.k === 'free').length, bk = at(2).filter((x) => W.nextOf(x.k)).length;
   const under = [ed ? ed + ' للتعديل' : ou ? ou + ' قيد التعديل' : 'لم تُجهّز بعد', fr ? (s ? 'بلا أستاذ' : fr + ' بلا أستاذ') : 'بانتظار الاعتماد', bk ? 'لأستاذ ' + bk + ' منها موعد' : 'بانتظار موعد', 'بانتظار تدقيقك', 'صُوّرت ودُقّقت'];
   const blocks = [], put = (key, t, rows, o) => { if (!rows.length) return; const lim = stage !== null ? 99 : key === 'me' ? 6 : 3, big = more[key]; blocks.push(Object.assign({ key, t, h: 'الدرس', n: count(rows.length, 'l'), rows: big || s ? rows : rows.slice(0, lim), more: !s && rows.length > lim ? (big ? 'عرض أقل' : 'عرض الكل (' + rows.length + ')') : '', all: () => setMore(Object.assign({}, more, { [key]: !big })) }, o)); };
   const deco = (x) => rowOf(X, x.k, { nb: nb(x.s), sub: x.s.n + (x.p ? ' · ' + x.p.name : '') }), old = (a, b) => ((a.g.since || '9') < (b.g.since || '9') ? -1 : 1), day0 = (x) => (W.nextOf(x.k) ? W.nextOf(x.k).d : '0');
@@ -120,8 +121,8 @@ export function Lessons(X) {
       const by = W.people.map((p) => ({ p, l: scope.filter((x) => x.p === p && x.g.c === 'wait').sort(old) })).filter((x) => x.l.length).sort((x, y) => old(x.l[0], y.l[0]));
       put('wait', 'لدى الأساتذة', by.map((x) => Object.assign(rowOf(X, x.l[0].k), { t: x.p.name, sub: uniq(x.l.map((q) => q.s.n)).join('، '), nb: nb(x.l[0].s), go: person(X, x.p), do: person(X, x.p), st: 'بانتظار اعتماده', x: count(x.l.length, 'f') + ' · ' + W.ago(x.l[0].g.since), act: phone ? 'فتح' : 'فتح صفحته', aa: 'فتح صفحة ' + x.p.name })), { h: 'الأستاذ', n: count(by.reduce((q, x) => q + x.l.length, 0), 'f') });
     };
-    if (stage === null) put('me', 'بانتظارك', scope.filter((x) => x.g.k === 'edit' || x.g.k === 'review').sort(old).map(deco), { me: true });
-    if (stage === 0) put('edit', 'تحتاج إلى تعديل', at(0).filter((x) => x.g.k === 'edit').sort(old).map(deco), { me: true });
+    if (stage === null) put('me', 'بانتظارك', scope.filter((x) => fixes(x) || x.g.k === 'review').sort(old).map(deco), { me: true });
+    if (stage === 0) put('edit', 'تحتاج إلى تعديل', at(0).filter(fixes).sort(old).map(deco), { me: true });
     if (show(0)) put('out', 'قيد التعديل', scope.filter((x) => x.g.k === 'out').sort(old).map(deco));
     if (show(1) && !(stage === 1 && nav.free)) waits();
     if (show(2)) put('film', 'في مرحلة التصوير', at(2).sort((a, b) => (day0(a) < day0(b) ? -1 : 1)).map(deco));
@@ -134,7 +135,7 @@ export function Lessons(X) {
     if (stage === 4) put('done', 'الدروس المكتملة', at(4).map(deco));
   }
   const build = stage === null || stage === 0 ? W.toBuild().filter((x) => !s || x.s === s) : [];
-  const pulls = scope.filter((x) => x.p && W.openOf(x.k).some((n) => !n.pulled)).map((x) => x.k), pullN = pulls.length && (stage === null || stage === 0) ? pulls.reduce((a, k) => a + W.openOf(k).length, 0) : 0, none = scope.filter((x) => x.g.c === 'none').length, shown = W.all.filter((x) => x.sec === sec), mine = mineN(all);
+  const pulls = scope.filter((x) => x.p && !W.jobOf(x.k) && W.openOf(x.k).some((n) => !n.pulled)).map((x) => x.k), pullN = pulls.length && (stage === null || stage === 0) ? pulls.reduce((a, k) => a + W.openOf(k).length, 0) : 0, none = scope.filter((x) => x.g.c === 'none').length, shown = W.all.filter((x) => x.sec === sec), mine = mineN(all);
   const bdg = (b) => b > 0 && html`<span class="bdg" title="بانتظارك">${b}</span>`;
   const side = html`<aside class=${narrow ? 'drawer side' : 'card side'} aria-label="المواد" onKeyDown=${(e) => { if (narrow && e.key === 'Escape') X.back({ side: false }); }}>
     ${narrow && html`<div class="row sp"><h2>اختر المادة</h2><button type="button" class="ic" aria-label="إغلاق" onClick=${() => X.back({ side: false })}>${I('x')}</button></div>`}
@@ -284,6 +285,7 @@ export function Accounts(X) {
       ${!W.S.people.length && html`<p class="card pc mut">لا توجد حسابات بعد.</p>`}
       ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || (b.on !== false) - (a.on !== false)).map((p) => html`<div class="lr wrapy" key=${p.id}><span class="nm acn"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${p.on !== false && secret(p)}<small>${byG(p.subjects.map((s) => s.s))}</small></span>
         ${p.on === false ? html`<span class="tag no">موقوف</span><button type="button" class="btn gh" onClick=${() => stop(p, true)}>إعادة التفعيل</button>` : html`${pw && pw[p.id] && html`<button type="button" class="btn gh" aria-label=${'نسخ بيانات الدخول: ' + p.name} onClick=${() => send(p)}>${I('copy')}نسخ بيانات الدخول</button>`}<button type="button" class="btn gh" aria-label=${'تعديل مواد ' + p.name} onClick=${() => { setMsg(''); setMade(null); X.go({ edit: p.id, picks: p.subjects.map((s) => s.s), asec: (p.subjects.map((s) => W.SUB[s.s]).find(Boolean) || {}).sec }, 'same'); setTimeout(top, 30); }}>المواد</button>`}</div>`)}</div>`}
+      <div class="src wrapy"><span class="grow1"><b>التعديل التلقائي: ${W.S.auto ? 'يعمل' : 'متوقف'}</b><br /><span class="mut">${W.S.auto ? 'يعدّل كلود الدروس وفق ملاحظات الأساتذة فور إرسالها، ويسألك عن الملاحظة غير الواضحة فقط.' : 'تنتظر ملاحظات الأساتذة حتى تسحبها وتعطيها لكلود.'}</span></span><button type="button" class="btn gh" onClick=${() => X.act('auto_set', { value: !W.S.auto }, W.S.auto ? 'أُوقف التعديل التلقائي.' : 'بدأ التعديل التلقائي.')}>${W.S.auto ? 'إيقاف' : 'تشغيل'}</button></div>
       <div class="src wrapy"><span class="grow1"><b>نسخة احتياطية</b><br /><span class="mut">ملف إكسل يضم كل الحسابات والاعتمادات والملاحظات والمواعيد. نزّله من حين إلى آخر.</span></span><button type="button" class="btn gh" onClick=${() => backup(W)}>${I('save')}تنزيل نسخة</button></div>
     </section>
   </div></main>`;
@@ -293,7 +295,7 @@ export function Accounts(X) {
 export function Card({ X, k }) {
   const { W } = X, q = W.parts(k), done = W.notesOf(k).filter((n) => n.fixed), nt = W.openOf(k).slice().sort(W.byslide), f = W.filmOf(k), r = W.revOf(k), [why, setWhy] = useState(W.whyOf(k)), [before, setBefore] = useState(false), close = () => X.back({ card: '' });
   if (!q.l || !q.p) return null;
-  const g = W.where(k), nx = W.nextOf(k), fr = W.freshOf(k), vn = W.vidsOf(k), ok = W.okOf(k), url = X.fileUrl(W.fileOf(k)), v = (i) => 'vs ' + (i < g.s ? 'p' : i === g.s ? 'c ' + g.c : ''), ids = nt.map((n) => n.id), out = nt.length > 0 && nt.every((n) => n.pulled);
+  const g = W.where(k), nx = W.nextOf(k), fr = W.freshOf(k), vn = W.vidsOf(k), ok = W.okOf(k), url = X.fileUrl(W.fileOf(k)), v = (i) => 'vs ' + (i < g.s ? 'p' : i === g.s ? 'c ' + g.c : ''), ids = nt.map((n) => n.id), out = nt.length > 0 && nt.every((n) => n.pulled), job = W.jobOf(k), fix = html`<button type="button" class="btn gh" onClick=${() => X.act('notes_fixed', { ids }, 'أصبح الملف بانتظار اعتماد الأستاذ.')}>تأكيد التعديل</button>`;
   const who = { teacher: q.p.id, lesson: q.l.id }, film = (n) => () => X.act('film_set', Object.assign({ value: n }, who)), rev = (n) => () => X.act('review_set', Object.assign({ result: n, why: n === 2 ? why : '' }, who));
   /* قرار واحد بعد ما يشوف الفيديو. الكبس مرة تانية على نفس الخيار بيرجّع عنو */
   const now = fr ? 0 : r === 1 ? 3 : r === 2 ? 4 : f === 1 ? 1 : 0, choose = [[3, 'اكتمل', 'a-gr', rev(1)], [1, 'بقي جزء منه', '', film(1)], [4, 'إعادة تصوير', 'a-or', rev(2)]];
@@ -305,9 +307,11 @@ export function Card({ X, k }) {
     <ol class="vr">
       <li class=${v(0)}><i>${I('ok')}</i><h3>التجهيز</h3><p>الملف جاهز في الأرشيف (${count(W.fileOf(k).slides, 'p')}). <a class="lnk in1" href=${url} target="_blank" rel="noopener">فتح الملف</a></p>
         ${W.copyId(k) && html`<p class="mut">لهذا الأستاذ نسخة خاصة، فلا تغيّر ملاحظاته ملف الأستاذ الآخر.</p>`}
+        ${job && html`<p class=${W.busy(k) ? 'mut' : 'late'} role="status">${job.s === 'run' ? 'يعدّل كلود الملف الآن. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.' : job.s === 'wait' ? job.say || 'يبدأ كلود بالتعديل خلال دقائق.' : (job.s === 'ask' ? 'سؤال من كلود: ' : 'لم يكتمل التعديل: ') + job.say}</p>
+          <div class="act">${job.s === 'stop' && html`<button type="button" class="btn or" onClick=${() => X.act('auto_again', who, 'أُعيد إرسال الملاحظات إلى كلود.')}>إعادة المحاولة</button>`}${job.url && html`<a class=${'btn ' + (job.s === 'ask' ? 'or' : 'gh')} href=${job.url} target="_blank" rel="noopener">${job.s === 'ask' ? 'الرد على كلود' : 'محادثة كلود'}</a>`}${!W.busy(k) && fix}</div>`}
         ${nt.concat(done.sort(W.byslide)).map(Note)}
-        ${out ? html`<p class="mut">سُحبت الملاحظات. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.</p>` : nt.some((n) => n.v && n.v !== W.fileOf(k).v) && html`<p class="late">نُشرت نسخة جديدة من الملف بعد هذه الملاحظات. إذا عُدّل الملف وفقها، فاضغط «تأكيد التعديل» ليصل الخبر إلى الأستاذ.</p>`}
-        ${nt.length > 0 && html`<div class="act"><button type="button" class=${out ? 'btn gh' : 'btn or'} onClick=${() => X.go({ pull: [k] })}>${I('copy')}${out ? 'سحبها من جديد' : 'سحب الملاحظات'}</button><button type="button" class="btn gh" onClick=${() => X.act('notes_fixed', { ids }, 'أصبح الملف بانتظار اعتماد الأستاذ.')}>تأكيد التعديل</button></div>`}</li>
+        ${job ? null : out ? html`<p class="mut">سُحبت الملاحظات. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.</p>` : nt.some((n) => n.v && n.v !== W.fileOf(k).v) && html`<p class="late">نُشرت نسخة جديدة من الملف بعد هذه الملاحظات. إذا عُدّل الملف وفقها، فاضغط «تأكيد التعديل» ليصل الخبر إلى الأستاذ.</p>`}
+        ${nt.length > 0 && !job && html`<div class="act"><button type="button" class=${out ? 'btn gh' : 'btn or'} onClick=${() => X.go({ pull: [k] })}>${I('copy')}${out ? 'سحبها من جديد' : 'سحب الملاحظات'}</button>${fix}</div>`}</li>
       <li class=${v(1)}><i>${I('ok')}</i><h3>الأستاذ</h3><p>${ok && !(nt.length && f < 2) ? 'اعتُمد الملف يوم ' + W.dname(ok) + '.' : nt.length ? 'أرسل ' + obl(count(nt.length, 'n')) + '، ويعتمد الملف بعد التعديل.' : 'لم يُعتمد الملف بعد.'}</p></li>
       <li class=${v(2)}><i>${I('ok')}</i><h3>التصوير</h3>
         ${vn > 0 ? html`<${Videos} X=${X} k=${k} />` : f > 0 && html`<p class="mut">لا فيديوهات لهذا الدرس في سجل المصوّرين.</p>`}

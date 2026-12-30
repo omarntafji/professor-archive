@@ -55,6 +55,9 @@ export function world(lib, S, TODAY) {
   const teachersOf = (sid) => T[sid] || [];
   const parts = (k) => { const i = k.indexOf('|'); return { t: k.slice(0, i), p: P[k.slice(0, i)], l: LES[k.slice(i + 1)] }; };
   const openOf = (k) => (notes[k] || []).filter((n) => !n.fixed);
+  /* التعديل التلقائي (للأدمن بس): وين صار طلب كلود لهالدرس. s: wait ناطر دورو، run عم يعدّل، ask ناطر جواب، stop ما كمل. وإذا في واحد شغّال ووراه واحد ناطر، منحكي عن الشغّال */
+  const jobs = {}; (S.jobs || []).forEach((j) => { const k = j.t + '|' + j.l; if (!jobs[k] || jobs[k].s === 'stop') jobs[k] = j; });
+  const jobOf = (k) => (openOf(k).length ? jobs[k] : null) || null, busy = (k) => { const j = jobOf(k); return !!j && (j.s === 'run' || j.s === 'wait'); };
   /* فيديوهات الدرس بالسجل، والجديد منها من بعد آخر قرار للأدمن. قبل ما يقرّر: إذا الأستاذ بلّش بعدو بدرس تاني من نفس المادة فهو كامل، وإلا جزء منو */
   const shotOf = (k) => shot[k] || [], vidsOf = (k) => sum(shotOf(k)), freshOf = (k) => Math.max(0, vidsOf(k) - ((work[k] && work[k].vids) || 0));
   const moved = (k) => { const z = shotOf(k).slice(-1)[0], i = k.indexOf('|'), l = k.slice(i + 1); return !!z && films.some((x) => x.t === z.t && x.l && x.l !== l && sub(x.l) === sub(l) && (x.d === z.d ? x.n > z.n : x.d > z.d)); };
@@ -76,8 +79,10 @@ export function world(lib, S, TODAY) {
     const on = nx ? day(nx.d) : null, at = on ? 'موعد أستاذه: ' + on.w + ' ' + on.d + (on.left > 13 ? ' ' + on.m : '') : 'لا موعد قادم لأستاذه';
     if (!q.l.ready) return { s: 0, c: 'none', t: 'لم يُجهّز بعد' };
     if (!q.p) return { s: 1, c: 'me', k: 'free', t: 'بلا أستاذ' };
-    const first = nt.map((n) => n.at).sort()[0], out = nt.length > 0 && nt.every((n) => n.pulled), todo = out ? 'out' : 'edit', after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
+    const first = nt.map((n) => n.at).sort()[0], out = nt.length > 0 && nt.every((n) => n.pulled), job = jobOf(k), todo = job && job.s === 'ask' ? 'ask' : busy(k) ? 'out' : job ? 'edit' : out ? 'out' : 'edit', after = nt.length ? cnt(nt.length, C.n) + ' بعد التصوير' : '';
     // out: الملاحظات انسحبت لكلود، ومنضل ناطرين نسختو الجديدة. لما تنزل بتتسكّر لحالها
+    // والتعديل التلقائي: كلود أخدها لحالو، والأدمن ما عليه شي إلا إذا كلود سأل أو ما كمل
+    if (job && f < 2) return busy(k) ? { s: 0, c: 'out', k: todo, t: 'قيد التعديل', x: job.s === 'run' ? 'يعدّله كلود الآن' : job.say ? 'بانتظار كلود' : 'يبدأ كلود خلال دقائق', since: first } : { s: 0, c: 'me', k: todo, t: job.s === 'ask' ? 'كلود بانتظار جوابك' : 'لم يكتمل التعديل', x: cnt(nt.length, C.n), since: first };
     if (nt.length && f < 2) return out ? { s: 0, c: 'out', k: todo, t: 'قيد التعديل', x: 'بانتظار النسخة الجديدة', since: first } : { s: 0, c: 'me', k: todo, t: 'يحتاج إلى تعديل', x: cnt(nt.length, C.n), since: first };
     // تصوّر شي جديد: بينطر الأدمن ليقول اكتمل أو بقي جزء. والملاحظة الجديدة على درس تصوّر كامل ما بترجّعو لورا
     if (fr || (f === 2 && !r)) return { s: 3, c: 'me', k: 'review', t: 'بانتظار تدقيقك', x: after || (fr ? cnt(fr, C.v) : ''), since: (fr && last ? last.d : work[k] && work[k].filmed) || TODAY };
@@ -155,5 +160,5 @@ export function world(lib, S, TODAY) {
       })).join('\n\n');
   };
 
-  return Object.assign(W, { S, SUB, LES, all, secs, away, people, P, ses, weekOf, blank, everything: () => (hid.length ? world(lib, Object.assign({}, S, { hide: '' }), TODAY) : W), gone, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, shotOf, vidsOf, freshOf, toFilm, toBuild, logOf, lostOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
+  return Object.assign(W, { jobOf, busy, S, SUB, LES, all, secs, away, people, P, ses, weekOf, blank, everything: () => (hid.length ? world(lib, Object.assign({}, S, { hide: '' }), TODAY) : W), gone, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, revOf, whyOf: (k) => (rev[k] ? rev[k].why || '' : ''), nextOf, shotOf, vidsOf, freshOf, toFilm, toBuild, logOf, lostOf, copyId, fileOf, where, seen, late, track, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
 }
