@@ -370,9 +370,19 @@ bdi{unicode-bidi:isolate}
 .is-ph .day>.dt.tod{color:var(--navy2);background:none}
 .is-ph .modal.slot{gap:16px}
 
+/* إرسال كل الملاحظات: القايمة لحالها بتنزل، والعنوان والزر بيضلّو قدّام العين */
+.modal.send{width:620px;overflow:hidden}.all{flex:0 1 auto;min-height:96px;overflow:auto}.all b{color:var(--navy2)}.all .body{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
+.all .pics img{display:block;width:112px;height:63px;object-fit:cover;border:1px solid var(--nl);border-radius:8px}
+.send .act .or{flex:1 1 auto}.is-ph .modal.send{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.is-ph .send .act{margin-top:auto}.is-ph .send .act .btn{flex:1 1 100%}
+.app:not(.is-ph) .okbar.un{flex-wrap:wrap;gap:8px 14px}.okbar.un .btn{flex:1 1 auto}.is-ph .nbox{padding-inline:14px}.is-ph .act.add{gap:8px}.is-ph .act.add .btn{gap:6px;padding-inline:8px;font-size:16px}
+@media (max-height:520px){.modal.send{overflow:auto}.all{flex:none;overflow:visible}}
+.nbox .steps{gap:2px;color:var(--ink2)}.nbox small:empty{display:none}.nbox>.btn{align-self:flex-start}.is-ph .nbox>.btn{align-self:stretch}
+
 /* التركيب والإشعارات */
 .setup{display:flex;align-items:center;gap:14px 16px;flex-wrap:wrap;padding:16px 20px;border-color:var(--nl)}.setup>svg{width:30px;height:30px;color:var(--navy2)}.setup .nm{gap:4px}
 .steps{display:flex;flex-direction:column;gap:6px;counter-reset:s}.steps li{counter-increment:s;padding-inline-start:28px;position:relative}.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;font:700 16px/1.6 var(--disp);color:var(--navy2)}.steps svg{vertical-align:-5px;color:var(--navy2)}
+.app .setup.must{border:1.5px solid var(--or);background:var(--ort)}.setup.must .nm{gap:8px}.setup.must>svg{align-self:flex-start;color:var(--ord)}.app .must .steps li::before,.app .must .steps svg{color:var(--ord)}.setup .qr{border-radius:10px;border:1px solid var(--orl);background:#fff}
+.modal.ask{width:440px;align-items:center;text-align:center}.ask>img{border-radius:22px;box-shadow:0 0 0 1px var(--rule)}.ask .steps{text-align:start;align-self:stretch;gap:12px}.ask .act{flex-direction:column;align-items:stretch;align-self:stretch}.ask .act .lnk{justify-content:center}.is-ph .modal.ask{justify-content:center;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .foot{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;color:var(--mut)}
 
 /* حالة الموقع */

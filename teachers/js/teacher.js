@@ -1,15 +1,18 @@
 /* شاشات الأستاذ: دروسي، مواعيد التصوير، وعرض الدرس مع الملاحظات والاعتماد */
 import { html, useEffect, useRef, useState } from './lib.js';
-import { I, T, St, Book, Seg, Deck, count } from './ui.js';
+import { I, T, St, Book, Seg, Deck, Dialog, count } from './ui.js';
 import { time, hours, room } from './words.js';
 import { nb, uniq } from './model.js';
 import { Draw, MOST, Pics, draw, snap } from './pic.js';
 import { guard } from './guard.js';
-import { Setup } from './device.js';
+import { Setup, useAsk } from './device.js';
 
 const me = (X) => X.W.S.me.id;
 const look = (X, k) => () => X.go({ view: k, zoom: false });
-export function waiting(W) { const p = W.people[0]; return p ? W.idsOf(p).flatMap((id) => W.SUB[id].l.map((l) => p.id + '|' + l.id)).filter((k) => W.seen(k)[0] === 'ready') : []; }
+const keys = (W) => { const p = W.people[0]; return p ? W.idsOf(p).flatMap((id) => W.SUB[id].l.map((l) => p.id + '|' + l.id)) : []; };
+const waiting = (W) => keys(W).filter((k) => W.seen(k)[0] === 'ready'), unsent = (W) => keys(W).filter((k) => W.draftsOf(k).length && W.parts(k).l.ready);
+/* كل درس ناطر الأستاذ: يا اعتمادو، يا ملاحظات كتبها ونسي يبعتها */
+export const mine = (W) => uniq(waiting(W).concat(unsent(W)));
 /* الموعد بيقول إيمتا، وما بيقول أي درس: منعرض الملفات المعتمدة يلي لسا ما تصوّرت */
 function Soon({ X, p, max }) {
   const { W } = X, a = W.toFilm(p), n = a.length - max, wait = waiting(W);
@@ -19,8 +22,8 @@ function Soon({ X, p, max }) {
 
 export function Home(X) {
   const { W, nav } = X, p = W.people[0], ids = p ? W.idsOf(p) : [], sub = (x) => x.n + (ids.some((id) => id !== x.id && W.SUB[id].n === x.n) ? ' · ' + x.g : '');      // نفس المادة بصفين: الصف معها
-  if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكن لا مواد معروضة فيه حالياً. تواصل مع الإدارة.</p></main>`;
-  const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), c = { filmed: 0, part: 0, ok: 0, ready: 0, none: 0 }, wait = waiting(W);
+  useAsk(X); if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكن لا مواد معروضة فيه حالياً. تواصل مع الإدارة.</p></main>`;
+  const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), c = { filmed: 0, part: 0, ok: 0, ready: 0, none: 0 }, un = unsent(W), wait = waiting(W).filter((k) => !un.includes(k));
   const units = s.units.map((u) => html`<section class="blk"><h3>${T(u.t)}</h3><div class="card ul">${u.ls.map((l) => {
     const k = p.id + '|' + l.id, z = W.seen(k); c[z[0] === 'fix' ? 'ready' : z[0]]++;
     return html`<button type="button" class=${'lr' + (l.ready ? '' : ' dim')} disabled=${!l.ready} onClick=${look(X, k)}><span class="no">${l.q}</span><span class="ti">${T(l.t)}</span><span class="nm end">${St(z[1], z[2])}${z[3] && html`<small>${z[3]}</small>`}</span></button>`;
@@ -32,8 +35,10 @@ export function Home(X) {
       <${Setup} X=${X} />
       ${nx && html`<section class="hero" aria-label="موعدك القادم"><div class="dt"><span>${g.w}</span><b>${g.d}</b><span>${g.m}</span></div>
         <div class="col tight"><h2>موعدك القادم ${W.inDays(g.left)}</h2><p>${time(nx)}</p><div><button type="button" class="btn" onClick=${() => X.go({ tab: 'dates' })}>عرض المواعيد</button></div></div></section>`}
+      ${un.length > 0 && html`<section class="blk"><div class="bh"><span class="dot"></span><h2>ملاحظات لم تُرسل بعد</h2></div>
+        <div class="card ul hot">${un.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" key=${k} onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${sub(l.s)}</small><small class="late">الملاحظات المحفوظة: ${W.draftsOf(k).length}. أكملها، ثم أرسلها معاً.</small></span>${I('go')}</button>`; })}</div></section>`}
       ${wait.length > 0 && html`<section class="blk"><div class="bh"><span class="dot"></span><h2>بانتظار اعتمادك</h2><span class="mut">${count(wait.length, 'f')}</span></div>
-        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${sub(l.s)} · ${count(W.fileOf(k).slides, 'p')}</small>${W.seen(k)[3] && html`<small class="late">${W.seen(k)[3]}</small>`}</span>${I('go')}</button>`; })}</div></section>`}
+        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${sub(l.s)} · ${count(W.fileOf(k).slides, 'p')}</small></span>${I('go')}</button>`; })}</div></section>`}
     </div>
     <div class="col">
       <h1>دروسي</h1>
@@ -62,7 +67,7 @@ export function MyDates(X) {
 }
 
 /* ملاحظات الأستاذ قبل ما يبعتها: لكل شريحة صندوق (0 العرض كاملاً). كل حرف بينحفظ عالجهاز فوراً، وعالسيرفر بعد لحظة، فما بتضيع وبتطلع على أي جهاز بيفتحو.
-   وما بتوصل للإدارة إلا بكبسة «إرسال الملاحظات». s: انحفظت عالسيرفر */
+   وما بتوصل للإدارة إلا بكبسة «إرسال كل الملاحظات». s: انحفظت عالسيرفر */
 const DK = (k) => 'pt-draft:' + k;
 const local = (k) => { try { const s = localStorage.getItem(DK(k)), o = !s ? {} : s[0] === '{' ? JSON.parse(s) : { 0: { x: s } }; Object.keys(o).forEach((n) => { if (o[n].s) delete o[n]; }); return o; } catch (e) { return {}; } };
 const keep = (k, o) => { try { if (Object.keys(o).length) localStorage.setItem(DK(k), JSON.stringify(o)); else localStorage.removeItem(DK(k)); } catch (e) { /* التخزين ممنوع */ } };
@@ -96,9 +101,20 @@ function useDrafts(X, k, about) {
     },
     async send() {
       clearTimeout(tm.current); const had = now.current, list = Object.keys(had).filter((n) => !had[n].s).map(item);
-      if (!await X.act('notes_send', { lesson, list }, 'أُرسلت الملاحظات إلى الإدارة.')) return; const o = Object.assign({}, now.current); Object.keys(had).forEach((n) => { if (o[n] && o[n].x === had[n].x) delete o[n]; }); put(o); setBad('');
+      if (!await X.act('notes_send', { lesson, list }, (X.W.S.people[0] || {}).phone ? 'أُرسلت ملاحظاتك كلها. سيصلك إشعار عند تعديل الملف.' : 'أُرسلت ملاحظاتك كلها إلى الإدارة.')) return; const o = Object.assign({}, now.current); Object.keys(had).forEach((n) => { if (o[n] && o[n].x === had[n].x) delete o[n]; }); put(o); setBad('');
     }
   };
+}
+
+/* آخر خطوة قبل الإرسال: كل الملاحظات بنافذة وحدة، ليتأكد الأستاذ إنو كتبهن كلهن. الإرسال بيبلّش التعديل دغري، فإذا انبعتو وحدة وحدة بيتعدّل الملف كذا مرة */
+function Send({ X, D, pick }) {
+  const n = D.list.length, close = () => X.back({ send: false }); useEffect(() => { if (!n) close(); }, [n]); if (!n) return null;
+  return html`<${Dialog} cls="modal send" label="إرسال كل الملاحظات" onClose=${close}>
+    <div class="row sp"><h2>هل أنهيت كل ملاحظاتك؟</h2><button type="button" class="ic" aria-label="إغلاق" onClick=${close}>${I('x')}</button></div>
+    <p>تُرسل كلها الآن معاً، ويُعدّل الملف وفقها مرة واحدة. إن بقي لديك غيرها، فأضفها قبل الإرسال.</p>
+    <div class="card ul all">${D.list.map((x) => html`<button type="button" class="lr up" key=${x.n} onClick=${() => pick(x.n)}><b>${X.W.slot(x)}</b>${x.x.trim() && html`<span class="body" dir="auto">${x.x}</span>`}${x.p && html`<span class="pics">${x.p.map((id) => html`<img key=${id} src=${X.pic(id)} alt="صورة مرفقة" />`)}</span>`}</button>`)}</div>
+    <div class="act"><button type="button" class="btn or" onClick=${D.send}>إرسال كل الملاحظات (${n})</button><button type="button" class="btn gh" onClick=${close}>متابعة الكتابة</button></div>
+  <//>`;
 }
 
 export function View({ X, k }) {
@@ -114,7 +130,10 @@ function Lesson({ X, k, l }) {
   useEffect(() => () => clearTimeout(tm.current), []);
   const to = (i) => { clearTimeout(tm.current); setDrag(0); setN(Math.max(1, Math.min(total, i))); };
   const jump = (i) => { setGen(!i); if (i) to(i); const e = document.getElementById(i ? 'slide' : 'note'); if (X.phone && e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  const hint = D.list.length ? 'لديك ملاحظات لم تُرسل بعد.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : z[0] === 'ok' ? 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.' : z[0] === 'part' ? 'صُوّر جزء من الدرس، وبقيت التكملة.' : 'صُوّر هذا الدرس.';
+  /* نافذة الإرسال بتتسكّر أول، وبعدها منروح عالشريحة: الرجوع بيرجّع الصفحة لمكانها القديم */
+  const want = useRef(null); useEffect(() => { if (!nav.send && want.current !== null) { const i = want.current; want.current = null; jump(i); } }, [nav.send]);
+  const onward = () => { jump(n + 1); if (!X.phone) setTimeout(() => { const e = document.getElementById('note'); if (e) e.focus(); }, 30); };
+  const hint = D.list.length ? 'أكمل كل ملاحظاتك، ثم أرسلها معاً.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : z[0] === 'ok' ? 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.' : z[0] === 'part' ? 'صُوّر جزء من الدرس، وبقيت التكملة.' : 'صُوّر هذا الدرس.';
   const del = async (id, f) => { if (sure !== id) { setSure(id); return; } setSure(''); await f(); };
   /* own: الدرس متل وقت التصوير، بكل الشاشة وبأزرارو هو */
   const zoom = !!nav.zoom, own = nav.zoom === 'own', small = () => X.back({ zoom: false }), view = useRef(null);
@@ -129,7 +148,7 @@ function Lesson({ X, k, l }) {
   }, [own]);
   const Note = (x, id, cls, tag, f) => html`<div key=${id} class=${'nt white ' + cls}><div class="row sp"><span class="row gap8"><button type="button" class="lnk start" onClick=${() => jump(x.n)}>${W.slot(x)}</button>${tag}</span>${f && (sure === id ? html`<button type="button" class="lnk late" onClick=${() => del(id, f)}>تأكيد الحذف</button>` : html`<button type="button" class="ic flat" aria-label=${'حذف ملاحظة ' + W.slot(x)} onClick=${() => del(id, f)}>${I('trash')}</button>`)}</div>${x.x && html`<span class="body" dir="auto">${x.x}</span>`}${Pics(X, x.p)}</div>`;
   /* صورة الشريحة نفسها للرسم عليها. إذا المتصفّح ما قدر، بيضل إرفاق صورة */
-  const cam = useRef(null), inp = useRef(null), [shot, setShot] = useState(false), mine = D.pics(box), shoot = async () => { setShot(true); try { draw(X, await snap(cam.current())); } catch (e) { X.say('تعذّر أخذ صورة الشريحة على هذا الجهاز. التقط صورة للشاشة، ثم أرفقها.'); } setShot(false); };
+  const cam = useRef(null), inp = useRef(null), [shot, setShot] = useState(false), mine = D.pics(box), full = !!D.text(box).trim() || mine.length > 0, shoot = async () => { setShot(true); try { draw(X, await snap(cam.current())); } catch (e) { X.say('تعذّر أخذ صورة الشريحة على هذا الجهاز. التقط صورة للشاشة، ثم أرفقها.'); } setShot(false); };
   return html`<main class="wrap vwrap">
     <div class="bh vh"><button type="button" class="lnk" onClick=${() => X.back({ view: '', zoom: false })}>${I('back')}رجوع</button><h1>${T(l.t)}</h1>${St(z[1], z[2])}</div>
     <div class="vw">
@@ -147,13 +166,15 @@ function Lesson({ X, k, l }) {
         <div class="row sp"><b>الشريحة ${at} من ${total}</b><button type="button" class="btn gh" onClick=${() => X.go({ zoom: true })}>${I('expand')}تكبير الشريحة</button></div>
       </section>
       <aside aria-label="الملاحظات" class="col near2">
-        <div class="okbar"><span class="grow" role="status">${hint}</span>${D.list.length > 0 ? html`<button type="button" class="btn or" onClick=${D.send}>إرسال الملاحظات (${D.list.length})</button>` : z[0] === 'ready' ? html`<button type="button" class="btn or" onClick=${() => X.act('approve', { lesson: l.id }, 'تم اعتماد الملف.')}>اعتماد الملف</button>` : next.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: next[0] }, 'same')}>الملف التالي</button>`}</div>
-        <div class="card nbox"><label for="note">اكتب ملاحظتك</label>
+        <div class=${'okbar' + (D.list.length ? ' un' : '')}><span class="grow" role="status">${hint}</span>${D.list.length > 0 ? html`<button type="button" class="btn or" onClick=${() => X.go({ send: true })}>إرسال كل الملاحظات (${D.list.length})</button>` : z[0] === 'ready' ? html`<button type="button" class="btn or" onClick=${() => X.act('approve', { lesson: l.id }, 'تم اعتماد الملف.')}>اعتماد الملف</button>` : next.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: next[0] }, 'same')}>الملف التالي</button>`}</div>
+        <div class="card nbox"><label for="note">اكتب ملاحظاتك</label>
+          <ol class="steps"><li>اكتب ملاحظاتك على كل الشرائح.</li><li>ثم أرسلها كلها معاً بضغطة واحدة.</li></ol>
           ${Seg([{ t: 'الشريحة ' + n, on: !gen, go: () => setGen(false) }, { t: 'العرض كاملاً', on: gen, go: () => setGen(true) }], 'على ماذا الملاحظة؟')}
           <textarea key=${box} id="note" class="in" rows="3" maxlength="2000" placeholder=${mine.length ? 'ما التعديل المطلوب في هذه الصورة؟' : gen ? 'ملاحظة عامة على العرض كله' : 'ما التعديل المطلوب في هذه الشريحة؟'} value=${D.text(box)} onInput=${(e) => D.write(box, e.target.value)} onPaste=${(e) => { const f = Array.from(e.clipboardData ? e.clipboardData.files : []).find((x) => /^image\//.test(x.type)); if (f && mine.length < MOST) { e.preventDefault(); draw(X, f); } }}></textarea>
           ${Pics(X, mine)}
           ${mine.length < MOST && html`<div class="act add">${!gen && html`<button type="button" class="btn gh" disabled=${shot} onClick=${shoot}>${I('edit')}${shot ? 'جارٍ التحضير…' : 'الرسم على الشريحة'}</button>`}<button type="button" class="btn gh" onClick=${() => inp.current.click()}>${I('pic')}إرفاق صورة</button><input type="file" accept="image/*" hidden aria-label="إرفاق صورة" ref=${inp} onChange=${(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) draw(X, f); }} /></div>`}
-          <small class=${D.bad ? 'late' : 'mut'} role="status">${!D.bad ? 'تُحفظ ملاحظاتك تلقائياً، ولا تصل إلى الإدارة قبل إرسالها.' : D.bad === 'net' || D.bad === 'server' ? 'لا يوجد اتصال الآن. ملاحظتك محفوظة على هذا الجهاز.' : X.err(D.bad)}</small></div>
+          <small class=${D.bad ? 'late' : 'mut'} role="status">${D.bad ? (D.bad === 'net' || D.bad === 'server' ? 'لا يوجد اتصال الآن. ملاحظتك محفوظة على هذا الجهاز.' : X.err(D.bad)) : full ? 'ملاحظتك محفوظة، ولم تُرسل بعد.' : ''}</small>
+          ${full && !gen && n < total && html`<button type="button" class="btn" onClick=${onward}>الشريحة التالية${I('go')}</button>`}</div>
         ${others.length > 0 && html`<h2 class="nh">ملاحظات أخرى لم تُرسل</h2>`}
         ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.drop(x.n)))}
         ${notes.length > 0 && html`<h2 class="nh">ملاحظات أرسلتها</h2>`}
@@ -162,5 +183,6 @@ function Lesson({ X, k, l }) {
       </aside>
     </div>
     ${nav.draw && html`<${Draw} X=${X} save=${(data) => D.pic(box, data)} />`}
+    ${nav.send && html`<${Send} X=${X} D=${D} pick=${(i) => { want.current = i; X.back({ send: false }); }} />`}
   </main>`;
 }

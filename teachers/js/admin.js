@@ -11,6 +11,7 @@ const kindN = (X, k) => X.W.cells().filter((x) => x.g.k === k);
 export const mineN = (cells) => cells.filter((x) => x.g.k === 'edit' || x.g.k === 'ask' || x.g.k === 'review').length;
 const person = (X, p) => () => X.go({ tab: 'people', person: p.id, card: '', pull: null, stage: null, ex: undefined });
 const open = (X, k) => () => X.go({ card: k });
+const NOAPP = 'التطبيق غير مفعّل على هاتفه';      // ما في ولا موبايل إلو إشعاراتو شغّالة: ما بيوصلو شي
 const gname = (s) => s.n + (s.sec === 'trans' ? ' (' + s.g + ')' : '');
 
 /* سطر درس: وين واقف، ومن إيمتا، والزر المناسب */
@@ -31,7 +32,7 @@ export function People(X) {
   ].filter((x) => x[0]);
   const rows = W.people.map((p) => {
     const ids = W.idsOf(p), s = W.statsOf(p, ids), d = p.subjects.filter((x) => x.due && W.SUB[x.s] && W.statsOf(p, [x.s]).left).map((x) => x.due).sort()[0] || '', u = W.due(d), c = W.sorryN(p);
-    return { p, s, subs: ids.map((id) => gname(W.SUB[id])).join('، ') || 'بلا مواد', wait: s.wait.length ? count(s.wait.length, 'f') : '—', due: d ? W.full(d) : 'غير محدّد', dueIn: u[0], dc: u[1], sorry: c || '—', line: [s.wait.length ? 'بانتظار اعتماده: ' + count(s.wait.length, 'f') : '', c ? 'اعتذر ' + cnt(c, C.x) : ''].filter(Boolean).join(' · ') || 'لا ملفات بانتظار اعتماده', go: person(X, p) };
+    return { p, s, subs: ids.map((id) => gname(W.SUB[id])).join('، ') || 'بلا مواد', wait: s.wait.length ? count(s.wait.length, 'f') : '—', due: d ? W.full(d) : 'غير محدّد', dueIn: u[0], dc: u[1], off: p.phone === false, sorry: c || '—', line: [s.wait.length ? 'بانتظار اعتماده: ' + count(s.wait.length, 'f') : '', c ? 'اعتذر ' + cnt(c, C.x) : ''].filter(Boolean).join(' · ') || 'لا ملفات بانتظار اعتماده', go: person(X, p) };
   });
   return html`<main class="wrap">
     <${Setup} X=${X} />
@@ -42,13 +43,13 @@ export function People(X) {
     ${rows.length > 0 && !phone && html`<table class="t">
       <thead><tr><th scope="col" style="width:25%">الأستاذ</th><th scope="col" style="width:26%">التقدّم</th><th scope="col" style="width:13%">بانتظار اعتماده</th><th scope="col" style="width:17%">الموعد النهائي</th><th scope="col" style="width:9%">الاعتذارات</th><th scope="col" style="width:10%"></th></tr></thead>
       <tbody>${rows.map((r) => html`<tr key=${r.p.id}>
-        <th scope="row"><span class="nm"><button type="button" class="tt big" onClick=${r.go}>${T(r.p.name)}</button><small>${r.subs}</small></span></th>
+        <th scope="row"><span class="nm"><button type="button" class="tt big" onClick=${r.go}>${T(r.p.name)}</button><small>${r.subs}</small>${r.off && html`<small class="late">${NOAPP}</small>`}</span></th>
         <td><div class="nm gap">${Bar(r.s)}<span class="sub">${r.s.bar}</span></div></td>
         <td><span class=${r.s.wait.length ? 'st wait' : 'mut'}>${r.wait}</span></td>
         <td><span class="nm"><b>${r.due}</b><small class=${r.dc}>${r.dueIn}</small></span></td><td>${r.sorry}</td>
         <td class="end"><button type="button" class="btn gh" onClick=${r.go} aria-label=${'فتح صفحة ' + r.p.name}>فتح</button></td></tr>`)}</tbody></table>`}
     ${rows.length > 0 && phone && html`<div class="col near2">${rows.map((r) => html`<article class="card pc" key=${r.p.id}>
-      <div class="row sp"><span class="nm"><b class="big">${T(r.p.name)}</b><small>${r.subs}</small></span><button type="button" class="btn gh" onClick=${r.go} aria-label=${'فتح صفحة ' + r.p.name}>فتح</button></div>
+      <div class="row sp"><span class="nm"><b class="big">${T(r.p.name)}</b><small>${r.subs}</small>${r.off && html`<small class="late">${NOAPP}</small>`}</span><button type="button" class="btn gh" onClick=${r.go} aria-label=${'فتح صفحة ' + r.p.name}>فتح</button></div>
       ${Bar(r.s)}<p>${r.s.bar}</p><p class="mut">${r.line}${r.dueIn && html` · <span class=${r.dc + ' nw'}>${r.dueIn}</span>`}</p></article>`)}</div>`}
     <${PushLine} X=${X} />
   </main>`;
@@ -71,7 +72,7 @@ export function Person(X) {
   const facts = [[phone ? 'المصوّرة' : 'الدروس المصوّرة', s.f], ['المتبقية', s.left], ['الفيديوهات', log.reduce((q, x) => q + x.v, 0)], ['الاعتذارات', c, c ? 'late' : '']];
   return html`<main class="wrap">
     <div><button type="button" class="lnk" onClick=${() => X.back({ person: '' })}>${I('back')}كل الأساتذة</button></div>
-    <div class="bh wide"><div class="nm"><h1>${T(p.name)}</h1><span class="mut">${nx ? 'الموعد القادم: ' + W.dname(nx.d) + '، ' + time(nx) : 'لا يوجد موعد قادم'}</span></div>
+    <div class="bh wide"><div class="nm"><h1>${T(p.name)}</h1><span class="mut">${nx ? 'الموعد القادم: ' + W.dname(nx.d) + '، ' + time(nx) : 'لا يوجد موعد قادم'}</span>${p.phone === false && html`<span class="late">${NOAPP}</span>`}</div>
       <dl class="facts">${facts.map((x) => html`<div><dt>${x[0]}</dt><dd class=${x[2] || ''}>${x[1]}</dd></div>`)}</dl></div>
     ${!ids.length && html`<p class="card pc">لا توجد مواد لهذا الأستاذ. أضفها من صفحة «الحسابات».</p>`}
     <div class="cols">${ids.map((id) => {
@@ -247,6 +248,8 @@ export function Slot({ X, slot }) {
 }
 
 const pass = () => { const r = (s, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => s[x % s.length]).join(''); return r('bdfhkmnrst', 1) + r('aeou', 1) + r('bdfhkmnrst', 1) + r('23456789', 1) + '-' + r('bdfhkmnrst', 1) + r('aeou', 1) + r('bdfhkmnrst', 1) + '-' + r('23456789', 3); };
+/* بتروح مع بيانات الدخول: التطبيق أول، وكيف بيبعت ملاحظاتو */
+const HOW = '\n\nافتح الرابط من هاتفك وسجّل الدخول، ثم ثبّت التطبيق وفعّل الإشعارات كما يظهر لك. من دون ذلك لا يصلك إشعار بالدروس الجديدة ولا بمواعيد التصوير.\nعند مراجعة أي درس، اكتب ملاحظاتك على كل الشرائح أولاً، ثم أرسلها كلها بضغطة واحدة.';
 export function Accounts(X) {
   const { W, nav } = X, free = (W.S.names || []).filter((n) => !n.t), [f, setF] = useState({ n: '', u: '', p: pass() }), [msg, setMsg] = useState(''), [pw, setPw] = useState(null), [made, setMade] = useState(null), [sure, setSure] = useState('');
   /* كلمات سر الأساتذة: بتنطلب لحالها وبتضل بهالصفحة بس، وما بتنحفظ على الجهاز مع باقي الحالة. null لسا ما وصلت، false ما قدرنا نجيبها */
@@ -265,7 +268,7 @@ export function Accounts(X) {
     setPw((o) => Object.assign({}, o, { [S.id]: p })); setF({ n: '', u: '', p: pass() }); setMade({ id: S.id, username: u }); setMsg('أُنشئ حساب ' + n + '. أرسل إليه الرابط وكلمة المرور:'); X.go({ picks: [] }, 'same');
   };
   const reset = async (p) => { if (sure !== 'pw' + p.id) { setSure('pw' + p.id); return; } setSure(''); const x = pass(); if (await X.act('person_password', { id: p.id, password: x }, 'أُنشئت كلمة مرور جديدة. أرسلها إلى الأستاذ.')) setPw((o) => Object.assign({}, o, { [p.id]: x })); };
-  const send = async (p) => { X.say(await copy('هذا حسابك على موقع متابعة تصوير المنهاج التفاعلي:\n' + X.home + '\nاسم المستخدم: ' + p.username + '\nكلمة المرور: ' + pw[p.id]) ? 'نُسخت بيانات الدخول. أرسلها إلى الأستاذ.' : 'تعذّر النسخ. انسخها يدوياً.'); };
+  const send = async (p) => { X.say(await copy('هذا حسابك على موقع متابعة تصوير المنهاج التفاعلي:\n' + X.home + '\nاسم المستخدم: ' + p.username + '\nكلمة المرور: ' + pw[p.id] + HOW) ? 'نُسخت بيانات الدخول. أرسلها إلى الأستاذ.' : 'تعذّر النسخ. انسخها يدوياً.'); };
   const stop = async (p, value) => { if (!value && sure !== p.id) { setSure(p.id); return; } setSure(''); if (await X.act('person_on', { teacher: p.id, value }, value ? 'أُعيد تفعيل الحساب.' : 'أُوقف الحساب، وبياناته كلها محفوظة.')) X.go({ edit: '', picks: [] }, 'same'); };
   const secret = (p) => (pw === null ? html`<span class="cred mut">كلمة المرور: …</span>` : pw === false ? html`<span class="cred mut">تعذّر تحميل كلمة المرور. <button type="button" class="lnk" onClick=${load}>إعادة المحاولة</button></span>`
     : html`<span class="cred">${pw[p.id] ? html`كلمة المرور <span class="tag ltr">${pw[p.id]}</span>` : html`<span class="mut">كلمة المرور غير محفوظة.</span>`}<button type="button" class="lnk" aria-label=${(sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة') + ': كلمة مرور ' + p.name} onClick=${() => reset(p)}>${sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة'}</button></span>`);
@@ -283,7 +286,7 @@ export function Accounts(X) {
     </section>
     <section class="blk"><div><h2>كل الحسابات</h2>${W.S.people.length > 0 && html`<p class="mut">تظهر كلمات المرور لك وحدك.</p>`}</div>
       ${!W.S.people.length && html`<p class="card pc mut">لا توجد حسابات بعد.</p>`}
-      ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || (b.on !== false) - (a.on !== false)).map((p) => html`<div class="lr wrapy" key=${p.id}><span class="nm acn"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${p.on !== false && secret(p)}<small>${byG(p.subjects.map((s) => s.s))}</small></span>
+      ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || (b.on !== false) - (a.on !== false)).map((p) => html`<div class="lr wrapy" key=${p.id}><span class="nm acn"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${p.on !== false && secret(p)}<small>${byG(p.subjects.map((s) => s.s))}</small>${p.on !== false && typeof p.phone === 'boolean' && html`<small class=${p.phone ? '' : 'late'}>${p.phone ? 'التطبيق مفعّل على هاتفه' : NOAPP}</small>`}</span>
         ${p.on === false ? html`<span class="tag no">موقوف</span><button type="button" class="btn gh" onClick=${() => stop(p, true)}>إعادة التفعيل</button>` : html`${pw && pw[p.id] && html`<button type="button" class="btn gh" aria-label=${'نسخ بيانات الدخول: ' + p.name} onClick=${() => send(p)}>${I('copy')}نسخ بيانات الدخول</button>`}<button type="button" class="btn gh" aria-label=${'تعديل مواد ' + p.name} onClick=${() => { setMsg(''); setMade(null); X.go({ edit: p.id, picks: p.subjects.map((s) => s.s), asec: (p.subjects.map((s) => W.SUB[s.s]).find(Boolean) || {}).sec }, 'same'); setTimeout(top, 30); }}>المواد</button>`}</div>`)}</div>`}
       <div class="src wrapy"><span class="grow1"><b>التعديل التلقائي: ${W.S.auto ? 'يعمل' : 'متوقف'}</b><br /><span class="mut">${W.S.auto ? 'يعدّل كلود الدروس وفق ملاحظات الأساتذة فور إرسالها، ويسألك عن الملاحظة غير الواضحة فقط.' : 'تنتظر ملاحظات الأساتذة حتى تسحبها وتعطيها لكلود.'}</span></span><button type="button" class="btn gh" onClick=${() => X.act('auto_set', { value: !W.S.auto }, W.S.auto ? 'أُوقف التعديل التلقائي.' : 'بدأ التعديل التلقائي.')}>${W.S.auto ? 'إيقاف' : 'تشغيل'}</button></div>
       <div class="src wrapy"><span class="grow1"><b>نسخة احتياطية</b><br /><span class="mut">ملف إكسل يضم كل الحسابات والاعتمادات والملاحظات والمواعيد. نزّله من حين إلى آخر.</span></span><button type="button" class="btn gh" onClick=${() => backup(W)}>${I('save')}تنزيل نسخة</button></div>
