@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>المنهاج التفاعلي</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;text-align:center;font:18px/1.8 system-ui,"Segoe UI",Tahoma,sans-serif;color:#14213D;background:#F6F7FB;visibility:hidden}
+body.lost{visibility:visible}
+p{margin:0}a{color:#1D4ED8}
+@media (prefers-color-scheme:dark){body{color:#E8ECF6;background:#0F1626}a{color:#9DB8FF}}
+</style>
+</head>
+<body>
+<p>هذه الصفحة غير موجودة.</p>
+<p><a href="/professor-archive/curriculum/">فتح المنهاج التفاعلي</a></p>
+<script>
+/* درس اعتمدو الأستاذ: نسخو القديمة بتنحذف (tools/old_copies.py)، ورابطها القديم بيفتح ملفو المعتمد */
+var at = '/professor-archive/', old = location.pathname.slice(at.length), lost = function () { document.body.className = 'lost'; };
+if (!/^(curriculum\/)?f\/[^\/]+\.(html|pdf)$/.test(old)) lost();
+else fetch(at + 'tools/old-copies.json').then(function (r) { return r.json(); }).then(function (L) {
+  var x = L.filter(function (r) { return r.old.indexOf(old) >= 0; })[0];
+  if (x) location.replace(at + 'curriculum/f/' + x.id + '.html'); else lost();
+}).catch(lost);
+</script>
+</body>
+</html>
