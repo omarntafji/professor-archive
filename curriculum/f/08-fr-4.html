@@ -385,7 +385,7 @@ body{
 .op.st,.op>.st,.op .st{opacity:1;transform:none}
 /* العمود: بلا صناديق. التعريف جنبو خط، والأمثلة أسطر بينها شعرة */
 .col .ttl{font-weight:600;text-wrap:balance}.col .ttl>span{font-weight:500}.ttl.two{line-height:1.32;font-size:51px!important}.ttl.w3l{line-height:1.36}.ttl.ty em{color:var(--kd)}
-.ttl.ih{display:flex;align-items:center;gap:16px;line-height:1.38}.ico{flex:none;width:1em;height:1em;fill:none;stroke:var(--c-acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sl[data-lay="w"] .ttl.ih{font-size:44px;align-items:flex-start;line-height:1.4}.sl[data-lay="w"] .ico{margin-top:.16em}
+.ttl.ih{display:flex;align-items:center;gap:16px;line-height:1.38}.ico{flex:none;width:1em;height:1em;fill:none;stroke:var(--c-acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sl[data-lay="w"] .ttl.ih{font-size:44px;align-items:flex-start;line-height:1.4}.sl[data-lay="w"] .ico{margin-top:.16em}#toc .ico{display:none}
 .col .big1{font:500 42px/1.65 Taj;margin-top:10px}.col .big2{font:500 40px/1.7 Taj;margin-top:4px}
 .col .lb{display:flex;align-items:center;gap:18px;margin:8px 0 -8px;font:500 34px/1.3 Taj;color:#7F7867}.col .lb::after{content:'';flex:1;height:2px;background:rgba(23,32,51,.1)}
 .col .nte{font:500 37px/1.72 Taj;color:var(--c-title);border-inline-start:4px solid var(--c-acc);padding-inline-start:26px}.nte .lead{font-weight:700;color:var(--c-acc)}
@@ -1093,7 +1093,7 @@ body{
       if (!v) { B.W([{ k: 's', t: null, w: 3.4 }], q, { fs: 148 }); B.A('', q); return; } if (p < 0) { B.W([{ k: 's', t: v, c: 'u' }], q, { fs: 148 }); B.A(FORMS[v].inf, q); return; }
       const x = conj(v, p, t), sp = x.pn !== "J'", L = [{ k: 'pn', t: x.pn, c: 'm n' }]; x.W.forEach(([a, b], i) => { const g = i ? 1 : sp; if (a) L.push({ k: 's', t: a, sp: g }); if (b) L.push({ k: i ? 'z' : 'e', t: b, c: 'k', sp: a ? 0 : g }); }); B.W(L, q, { fs: 116, pad: 96 }); B.A(x.ar, q);
     };
-    V.forEach((e) => { e.onclick = () => { e.classList.add('op'); v = e.dataset.v; draw(false); }; }); X.forEach((e) => { e.onclick = () => { v = e.dataset.w; draw(false); }; });
+    V.forEach((e) => { e.onclick = () => { e.classList.add('op'); v = e.dataset.v; draw(false); }; }); X.forEach((e) => { e.onclick = () => { v = e.dataset.w; V.find((z) => z.dataset.v === v).classList.add('op'); draw(false); }; });
     P.forEach((e) => { e.onclick = () => { p = +e.dataset.p; if (!v) v = 'manger'; draw(false); }; }); T.forEach((e) => { e.onclick = () => { t = +e.dataset.t; if (p < 0) p = 0; if (!v) v = 'manger'; draw(false); }; });
     return (k, q) => { if (!k) V.forEach((e) => e.classList.remove('op')); v = ['', 'manger', 'aller', 'dormir', 'manger', 'manger', 'manger', 'manger'][k]; p = k < 4 ? -1 : k === 4 ? 0 : 3; t = k === 6 ? 0 : k === 7 ? 2 : 1; hits(s, [[], [1], [2], [3], [4], [4], [5], [5]][k]); draw(q); };
   });
@@ -1136,8 +1136,8 @@ body{
       B.W([{ k: 'a', t: x[0] }, { k: 'p', t: y[1], c: 'k', sp: 1 }, { k: 'b', t: y[2] + '.', sp: 1 }], q, { fs: 64 }); B.A(`<bdi>${x[3]} <em>${ap}</em> ${y[5]}.</bdi>`, q);
     };
     S.forEach((e) => { e.onclick = () => { const i = +e.dataset.i; if (!a) a = b = i; if (e.classList.contains('a')) { a = i; if (!OK[a - 1].includes(b)) b = i; } else { b = i; if (!OK[a - 1].includes(b)) a = i; } draw(false); }; });
-    X.forEach((e) => { e.onclick = () => { a = b = J.findIndex((x) => x[1] === e.dataset.w) + 1; draw(false); }; });
-    return (k, q) => { a = b = k; draw(q); };
+    X.forEach((e) => { e.onclick = () => { a = b = J.findIndex((x) => x[1] === e.dataset.w) + 1; R[a - 1].classList.add('op'); draw(false); }; });
+    return (k, q) => { if (!k) R.forEach((r) => r.classList.remove('op')); a = b = k; draw(q); };
   });
 
   /* 7) المثال التطبيقي: كل نقرة قسم بلونو، وآخر نقرة بتفتح الكلمات للتبديل */
