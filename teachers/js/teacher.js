@@ -9,7 +9,7 @@ import { Setup } from './device.js';
 const me = (X) => X.W.S.me.id;
 const look = (X, k) => () => X.go({ view: k, zoom: false });
 export function waiting(W) { const p = W.people[0]; return p ? W.idsOf(p).flatMap((id) => W.SUB[id].l.map((l) => p.id + '|' + l.id)).filter((k) => W.seen(k)[0] === 'ready') : []; }
-/* الجدول بيقول إيمتا، وما بيقول أي درس: منعرض الملفات المعتمدة يلي لسا ما تصوّرت */
+/* الموعد بيقول إيمتا، وما بيقول أي درس: منعرض الملفات المعتمدة يلي لسا ما تصوّرت */
 function Soon({ X, p, max }) {
   const { W } = X, a = W.toFilm(p), n = a.length - max, wait = waiting(W);
   if (!a.length) return html`<p>${wait.length ? 'اعتمد ' + (wait.length === 1 ? 'ملفك' : 'ملفاتك') + ' قبل الموعد لتصبح جاهزة للتصوير.' : 'لا توجد ملفات معتمدة للتصوير بعد.'}</p>`;
@@ -17,8 +17,8 @@ function Soon({ X, p, max }) {
 }
 
 export function Home(X) {
-  const { W, nav } = X, p = W.people[0], ids = p ? W.idsOf(p) : [];
-  if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكنه لم يُربط بأي مادة بعد. تواصل مع الإدارة لربطه.</p></main>`;
+  const { W, nav } = X, p = W.people[0], ids = p ? W.idsOf(p) : [], sub = (x) => x.n + (ids.some((id) => id !== x.id && W.SUB[id].n === x.n) ? ' · ' + x.g : '');      // نفس المادة بصفين: الصف معها
+  if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكن لا مواد معروضة فيه حالياً. تواصل مع الإدارة.</p></main>`;
   const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), c = { filmed: 0, part: 0, ok: 0, ready: 0, none: 0 }, wait = waiting(W);
   const units = s.units.map((u) => html`<section class="blk"><h3>${T(u.t)}</h3><div class="card ul">${u.ls.map((l) => {
     const k = p.id + '|' + l.id, z = W.seen(k); c[z[0] === 'fix' ? 'ready' : z[0]]++;
@@ -32,11 +32,11 @@ export function Home(X) {
       ${nx && html`<section class="hero" aria-label="موعدك القادم"><div class="dt"><span>${g.w}</span><b>${g.d}</b><span>${g.m}</span></div>
         <div class="col tight"><h2>موعدك القادم ${W.inDays(g.left)}</h2><p>${time(nx)}</p><div><button type="button" class="btn" onClick=${() => X.go({ tab: 'dates' })}>عرض المواعيد</button></div></div></section>`}
       ${wait.length > 0 && html`<section class="blk"><div class="bh"><span class="dot"></span><h2>بانتظار اعتمادك</h2><span class="mut">${count(wait.length, 'f')}</span></div>
-        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${l.s.n} · ${count(W.fileOf(k).slides, 'p')}</small>${W.seen(k)[3] && html`<small class="late">${W.seen(k)[3]}</small>`}</span>${I('go')}</button>`; })}</div></section>`}
+        <div class="card ul hot">${wait.map((k) => { const l = W.parts(k).l; return html`<button type="button" class="lr" onClick=${look(X, k)}>${Book(nb(l.s))}<span class="ti nm">${T(l.t)}<small>${sub(l.s)} · ${count(W.fileOf(k).slides, 'p')}</small>${W.seen(k)[3] && html`<small class="late">${W.seen(k)[3]}</small>`}</span>${I('go')}</button>`; })}</div></section>`}
     </div>
     <div class="col">
       <h1>دروسي</h1>
-      ${ids.length > 1 && html`<div class="chips" role="group" aria-label="المادة">${ids.map((id) => html`<button type="button" class="chip" aria-pressed=${W.SUB[id] === s ? 'true' : 'false'} onClick=${() => X.go({ sub: id }, 'same')}>${Book(nb(W.SUB[id]), 'sm')}${W.SUB[id].n}</button>`)}</div>`}
+      ${ids.length > 1 && html`<div class="chips" role="group" aria-label="المادة">${ids.map((id) => html`<button type="button" class="chip" aria-pressed=${W.SUB[id] === s ? 'true' : 'false'} onClick=${() => X.go({ sub: id }, 'same')}>${Book(nb(W.SUB[id]), 'sm')}${sub(W.SUB[id])}</button>`)}</div>`}
       <section class="card sum"><div class="row">${Book(nb(s), 'big')}<div class="nm"><h2>${s.n}</h2><small>${s.g} · صُوّر ${c.filmed} من ${s.l.length}</small></div></div>
         <div class="bar" role="img" aria-label=${segs.map((x) => x[2] + ' ' + c[x[0]]).join('، ')}>${segs.map((x) => html`<span class=${x[1]} style=${'flex:' + c[x[0]] + ' 1 0px'}></span>`)}</div>
         <div class="lgs">${segs.map((x) => html`<span class="lg"><span class="bar"><span class=${x[1]}></span></span>${x[2]} <b>${c[x[0]]}</b></span>`)}</div></section>

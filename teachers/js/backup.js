@@ -44,6 +44,7 @@ export function sheetsOf(W) {
     ['للاسترجاع', [60], [['هذه الصفحة لكلود، ومنها تُستعاد البيانات كما كانت. لا تعدّلها.'], ...cut]]
   ];
 }
-export function backup(W) {
+export function backup(X) {
+  const W = X.everything();      // المخفي كمان بينزل بالنسخة
   const a = document.createElement('a'), u = URL.createObjectURL(xlsx(sheetsOf(W))); a.href = u; a.download = 'نسخة احتياطية لموقع التصوير ' + W.TODAY + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }

@@ -178,6 +178,7 @@ textarea.in{display:block;line-height:1.6;resize:vertical}
 .dt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:112px;border-radius:16px;background:#fff;border:1px solid var(--rule);font-weight:700;line-height:1.3;text-align:center}
 .dt b{font:800 36px/1 var(--disp)}
 .dt.hot{background:var(--or);border-color:var(--or)}
+.dt.tod{background:var(--navy);border-color:var(--navy);color:#fff}
 .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:26px 32px;align-items:start}
 .ses{display:flex;flex-direction:column;gap:14px;min-width:0}
 .se{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
@@ -350,6 +351,18 @@ bdi{unicode-bidi:isolate}
 .app .rot .ic{color:var(--navy)}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--nl);border-top-color:var(--navy);animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* تدخيل المواعيد */
+.wk{display:flex;align-items:center;gap:14px;margin-inline-start:auto}.wk .nm{min-width:270px;align-items:center;text-align:center;gap:0}
+.addb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:6px 18px;border:1.5px dashed var(--nl);border-radius:14px;background:none;font-weight:700}
+.app .addb{color:var(--navy2)}.app .addb:hover{background:#fff;border-color:var(--navy2)}
+.whn{gap:10px;min-height:32px}.whn .ic{margin-block:-8px;margin-inline:auto -12px}
+.modal.slot{width:520px;gap:18px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.app .danger .lnk.blu{color:var(--navy2)}
+.tk .n svg{display:block;width:32px;height:32px;margin:0 auto}
+.is-ph .wk{width:100%;justify-content:space-between;gap:8px}.is-ph .wk .nm{min-width:0}
+.is-ph .day>.dt.tod{color:var(--navy2);background:none}
+.is-ph .modal.slot{gap:16px}
 
 /* التركيب والإشعارات */
 .setup{display:flex;align-items:center;gap:14px 16px;flex-wrap:wrap;padding:16px 20px;border-color:var(--nl)}.setup>svg{width:30px;height:30px;color:var(--navy2)}.setup .nm{gap:4px}

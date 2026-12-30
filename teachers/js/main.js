@@ -8,7 +8,7 @@ import { live } from './api.js';
 import { demo } from './demo.js';
 import { sync, disable, badge } from './device.js';
 import { Home, MyDates, View, waiting } from './teacher.js';
-import { People, Person, Lessons, Dates, Accounts, Card, Pull, mineN } from './admin.js';
+import { People, Person, Lessons, Dates, Slot, Accounts, Card, Pull, mineN } from './admin.js';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo') || !API, api = DEMO ? demo : live, SETUP = /^#setup=([\w-]{16,})$/.exec(location.hash), KEEP = 'pt-last';
 const ERR = { net: 'تعذّر الاتصال بالخادم. تأكد من الإنترنت، ثم أعد المحاولة.', server: 'لم يستجب الخادم. أعد المحاولة بعد قليل.', auth: 'انتهت جلستك. سجّل الدخول من جديد.', off: 'هذا الحساب موقوف. تواصل مع الإدارة.', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.', slow: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.', taken: 'اسم المستخدم مستعمل. اختر اسماً آخر.', 'open-notes': 'توجد ملاحظات لم تُعدَّل بعد.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'استُعمل هذا الرابط من قبل. سجّل الدخول بحسابك.', gone: 'تغيّرت هذه البيانات، وقد حُدّثت الصفحة.', weak: 'كلمة المرور ضعيفة. اختر كلمة أطول.', bad: 'البيانات المدخلة غير صحيحة. راجعها، ثم أعد المحاولة.', full: 'ملاحظات كثيرة بانتظار التعديل. تابع بعد تعديلها.', denied: 'هذا الإجراء متاح للإدارة فقط.' };
@@ -16,13 +16,13 @@ const tagOf = (x) => (x || '').replace(/^W\//, '');      // بصمة ملف ال
 const say = (e) => ERR[e && e.code] || 'حدث خطأ، ولم يُحفظ أي شيء. أعد المحاولة.';
 const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); } catch (e) { return null; } }, set: (x) => { try { if (x) localStorage.setItem(KEEP, JSON.stringify(x)); else localStorage.removeItem(KEEP); } catch (e) { /* التخزين ممنوع أو مليان */ } } };
 
-/* مكان الصفحة بالعنوان، ليفتح الإشعار الدرس المطلوب مباشرة: #view/<درس> و#card/<أستاذ>|<درس> و#dates … */
+/* مكان الصفحة بالعنوان، ليفتح الإشعار الدرس المطلوب مباشرة: #view/<درس> و#card/<أستاذ>|<درس> و#dates/<يوم من الأسبوع> … */
 const toNav = (hash, admin) => {
   const [a, b] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
-  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? (b === 'review' ? { tab: 'lessons', sub: '', stage: 3 } : b === 'build' ? { tab: 'lessons', sub: '', stage: 0, build: true } : { tab: 'lessons', sub: b === 'edit' ? '' : b || '' }) : a === 'dates' || a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
+  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? (b === 'review' ? { tab: 'lessons', sub: '', stage: 3 } : b === 'build' ? { tab: 'lessons', sub: '', stage: 0, build: true } : { tab: 'lessons', sub: b === 'edit' ? '' : b || '' }) : a === 'dates' ? { tab: a, week: /^20\d\d-\d\d-\d\d$/.test(b) ? b : '' } : a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
   return a === 'view' && b ? { tab: 'home', view: b } : a === 'dates' ? { tab: 'dates' } : { tab: 'home' };
 };
-const toHash = (n) => '#' + (n.card ? 'card/' + n.card : n.view ? 'view/' + n.view.split('|').pop() : n.person ? 'people/' + n.person : n.tab === 'lessons' && (n.sub || n.build) ? 'lessons/' + (n.sub || 'build') : n.tab || '');
+const toHash = (n) => '#' + (n.card ? 'card/' + n.card : n.view ? 'view/' + n.view.split('|').pop() : n.person ? 'people/' + n.person : n.tab === 'lessons' && (n.sub || n.build) ? 'lessons/' + (n.sub || 'build') : n.tab === 'dates' && n.week ? 'dates/' + n.week : n.tab || '');
 
 class App extends Component {
   constructor() {
@@ -69,7 +69,7 @@ class App extends Component {
   /* حفظ بالخلفية (الملاحظة وهي عم تنكتب): بلا انتظار وبلا رسالة، وواحد ورا واحد فما بيسبق القديم الجديد. بيرجّع كلمة الخطأ، أو ولا شي إذا انحفظ */
   save(name, args) { return (this.line = this.line.then(async () => { this.acts++; try { const S = await api.call(name, args); this.acts++; this.put(S); return ''; } catch (e) { if (e.code === 'auth' || e.code === 'off') this.fail(e); return e.code || 'server'; } })); }
   start(hash) { const S = this.state.S; if (!S) return null; const n = toNav(hash || '', S.me.role === 'admin'); if (n.view) n.view = S.me.id + '|' + n.view; return n; }
-  jump(hash) { const n = this.start(hash); if (n) this.go(Object.assign({ person: '', view: '', card: '', pull: null, side: false, zoom: false, stage: null, build: false }, n)); }
+  jump(hash) { const n = this.start(hash); if (n) this.go(Object.assign({ person: '', view: '', card: '', pull: null, side: false, zoom: false, stage: null, build: false, week: '', slot: null }, n)); }
   /* same: تغيير بنفس الصفحة (فلتر أو مادة)، ما بينحسب خطوة لزر الرجوع */
   go(patch, same) {
     const old = this.state.nav, nav = Object.assign({}, old, patch), st = history.state || {}, place = (n) => [n.tab, n.person, n.view, n.tab === 'lessons' ? n.sub : ''].join('|');
@@ -90,20 +90,24 @@ class App extends Component {
     const W = this.W, nav = s.nav, admin = S.me.role === 'admin', phone = w < 900, narrow = w < 1080;
     const X = this.X = Object.assign({ W, nav, phone, narrow, admin, busy: !!s.busy, demo: DEMO, go: (p, o) => this.go(p, o), back: (p) => this.back(p), act: (a, b, c) => this.act(a, b, c), save: (a, b) => this.save(a, b), err: (code) => say({ code }), call: (a, b) => api.call(a, b), say: (t) => this.toast(t), fileUrl: (f) => ARCHIVE + f.f + (f.v ? '?v=' + encodeURIComponent(f.v) : ''), home: location.origin + location.pathname });
     const n = admin ? mineN(W.cells()) : waiting(W).length; badge(n);
-    const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false, build: false };
-    const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', 'المواعيد'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
-    const screen = admin ? { people: nav.person ? Person : People, lessons: Lessons, dates: Dates, accounts: Accounts }[tab] || People : tab === 'dates' ? MyDates : Home, view = !admin && nav.view, over = (admin && (nav.card || nav.pull || (narrow && nav.side))) || (view && nav.zoom);
+    const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false, build: false, week: '', slot: null };
+    const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', 'المواعيد'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null && !nav.week) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
+    const screen = admin ? { people: nav.person ? Person : People, lessons: Lessons, dates: Dates, accounts: Accounts }[tab] || People : tab === 'dates' ? MyDates : Home, view = !admin && nav.view;
+    /* بطاقة درس أو موعد انحذف أو انخفى: ما في شي ينفتح */
+    const q = admin && nav.card ? W.parts(nav.card) : {}, card = q.l && q.p ? nav.card : '', slot = admin && tab === 'dates' && nav.slot && (nav.slot.day || W.ses.some((x) => x.id === nav.slot.id)) ? nav.slot : null, over = card || (admin && (nav.pull || (narrow && nav.side))) || slot || (view && nav.zoom);
     document.documentElement.classList.toggle('lock', !!over);
     const bdg = (b) => b > 0 && html`<span class="bdg" title=${admin ? 'بانتظارك' : 'بانتظار اعتمادك'}>${b}</span>`;
     return html`<div class=${'app' + (phone ? ' is-ph' : '') + (view ? ' in-view' : '') + (s.busy ? ' is-busy' : '')}>
-      ${s.busy && html`<div class="load" role="progressbar" aria-label="جارٍ الحفظ"></div>`}
+      ${/* هدول بيطلعو وبيختفو، فمحطوطين لحالهم: إذا كانو جنب الصفحة، بتنتقل من مكانها وملف الدرس المفتوح بيرجع ينفتح من الأول */ ''}
+      <div>${s.busy && html`<div class="load" role="progressbar" aria-label="جارٍ الحفظ"></div>`}
       ${DEMO && html`<p class="strip">نسخة تجريبية، ولا يُحفظ فيها أي تغيير.</p>`}
-      ${s.off && html`<p class="strip bad" role="status">لا يوجد اتصال الآن. المعروض آخر نسخة محفوظة. <button type="button" class="lnk" onClick=${() => { this.at = 0; this.fresh(0); }}>إعادة المحاولة</button></p>`}
+      ${s.off && html`<p class="strip bad" role="status">لا يوجد اتصال الآن. المعروض آخر نسخة محفوظة. <button type="button" class="lnk" onClick=${() => { this.at = 0; this.fresh(0); }}>إعادة المحاولة</button></p>`}</div>
       <header class="top"><div><img src="icons/logo.png" alt="بروفيسور" />
         ${!phone && html`<nav class="nav" aria-label="القائمة">${menu.map((v) => html`<button type="button" aria-current=${v.cur} onClick=${v.go}>${v.t}${bdg(v.b)}</button>`)}</nav>`}
         <div class="usr"><span>${S.me.name}</span><button type="button" class="lnk" onClick=${() => this.out()}>خروج</button></div></div></header>
       ${view ? html`<${View} key=${nav.view} X=${X} k=${nav.view} />` : h(screen, X)}
-      ${admin && nav.card && !nav.pull && html`<${Card} key=${nav.card} X=${X} k=${nav.card} />`}
+      ${card && !nav.pull && html`<${Card} key=${card} X=${X} k=${card} />`}
+      ${slot && html`<${Slot} key=${slot.id || slot.day} X=${X} slot=${slot} />`}
       ${admin && nav.pull && html`<${Pull} key=${nav.pull.join()} X=${X} ks=${nav.pull} />`}
       ${phone && !view && !over && html`<nav class="tabs" aria-label="القائمة">${menu.map((v) => html`<button type="button" aria-current=${v.cur} onClick=${v.go}>${I(v.id)}${v.t}${bdg(v.b)}</button>`)}</nav>`}
       <div class=${'toast' + (s.toast ? ' on' : '')} role="status">${s.toast}</div>
@@ -115,7 +119,7 @@ const Shelf = () => html`<div class="shelf" aria-hidden="true">${['blue', 'teal'
 class Login extends Component {
   constructor() { super(); this.state = { u: '', p: '', eye: false }; }
   render({ app, msg, busy }, { u, p, eye }) {
-    const go = (e) => { e.preventDefault(); if (!DEMO && (!u.trim() || !p.trim())) { app.setState({ msg: 'أدخل اسم المستخدم وكلمة المرور.' }); return; } app.login(u || 'math.a', p); };
+    const go = (e) => { e.preventDefault(); if (!DEMO && (!u.trim() || !p.trim())) { app.setState({ msg: 'أدخل اسم المستخدم وكلمة المرور.' }); return; } app.login(u || 'phys.a', p); };
     const as = (x) => async () => { demo.enter(x); app.put(await demo.call('my_state')); app.setState({}, () => app.enter()); };
     return html`<div class="app"><main class="login">${Shelf()}<form class="card lc" onSubmit=${go}>
       <img src="icons/face.png" alt="بروفيسور" height="104" />

@@ -6,7 +6,7 @@ import { seal, veil, unveil } from './guard.js';
 const P = {
   back: 'M9 5l7 7-7 7', go: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18', ok: 'M5 12.5l4.5 4.5L19 7.5', down: 'M6 9l6 6 6-6', list: 'M4 6h16M4 12h16M4 18h16',
   copy: 'M9 9h9.500v11H9zM15 9V4H5.500v11H9', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', expand: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', sheet: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
-  route: 'M6 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8.5 17.5H15a3 3 0 003-3V9', bell: 'M6 16.500V11a6 6 0 1112 0v5.500l1.500 2h-15zM10 21h4', phone: 'M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zM10.500 18h3',
+  edit: 'M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500', add: 'M12 5.500v13M5.500 12h13', route: 'M6 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8.5 17.5H15a3 3 0 003-3V9', bell: 'M6 16.500V11a6 6 0 1112 0v5.500l1.500 2h-15zM10 21h4', phone: 'M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zM10.500 18h3',
   share: 'M12 15V4M8 7.500L12 3.500l4 4M7 11H6v9h12v-9h-1', plus: 'M5 4h14v16H5zM12 8.500v7M8.500 12h7', out: 'M14 5h5v5M19 5l-8 8M10 6H5v13h13v-5', save: 'M12 4v11M8 11.500l4 4 4-4M5 20h14', eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
   people: 'M9 11.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 19.500c.5-3.400 3-5.300 6.500-5.300s6 1.900 6.500 5.300M16 4.900a3.300 3.300 0 010 6.300M18 14.600c2 .8 3.200 2.500 3.500 4.900', lessons: 'M6 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8.5 17.5H15a3 3 0 003-3V9',
   dates: 'M6.5 5.5h11A2.5 2.5 0 0120 8v9.5a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5V8a2.5 2.5 0 012.5-2.5zM4 10.5h16M8.5 3.5v4M15.5 3.5v4', accounts: 'M8.5 14.5a4 4 0 100-8 4 4 0 000 8zM12.300 10.5H21M17.5 10.5v3.500M21 10.5v2.5', home: 'M5 4.5h9.500A2.5 2.5 0 0117 7v13H7.500A2.500 2.500 0 015 17.5zM5 17.500A2.500 2.500 0 017.500 15H17M19.500 8v12'
@@ -57,15 +57,15 @@ const about = (s) => {
   return { h: c.textContent.replace(/\s+/g, ' ').trim().slice(0, 160), lab: (s.dataset.lab || '').slice(0, 60) };
 };
 export function Deck({ src, n, live, own, hold, title, say, onSlide, onReady, onTap, onSwipe, onEsc }) {
-  const fr = useRef(null), put = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), mine = useRef(false), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
+  const fr = useRef(null), seen = useRef(n), at = useRef(-1), last = useRef(0), esc = useRef(onEsc), x0 = useRef(null), pause = useRef(null), mine = useRef(false), [st, setSt] = useState('wait'), [slow, setSlow] = useState(false), [turn, setTurn] = useState(0);
   const win = () => { try { return fr.current.contentWindow; } catch (e) { return null; } }, deck = () => { try { return win().__deck || null; } catch (e) { return null; } };
   seen.current = n; esc.current = onEsc;
   // Layout: قبل ما يفتح الإطار أكيد. لو تأخّرت (متل ما بيصير بسفاري)، بترجّع «عم يفتح» فوق درس فتح وخلص
   useLayoutEffect(() => { setSt('wait'); setSlow(false); const t = setTimeout(() => setSlow(true), 6000); return () => clearTimeout(t); }, [src, turn]);
-  /* الإطار الفاضي فتح: منجيب الدرس ومنكتبو جوّاتو. التحميل التاني لنفس الإطار هو الدرس، وبيوصلنا من loaded */
+  /* الإطار الفاضي فتح: منجيب الدرس ومنكتبو جوّاتو. التحميل يلي بعدو هو الدرس نفسو، وبيوصلنا من loaded. pt: انكتب الدرس بهالإطار، وبتروح إذا المتصفّح رجع فتحو من أول */
   const shell = async () => {
-    const me = fr.current; if (!me || put.current === me) return; put.current = me;
-    try { const w = win(), r = await fetch(src); if (!r.ok) throw r; const h = await r.text(); if (fr.current === me) w.put(veil(h), () => { seal(w, say); w.addEventListener('load', loaded); }); } catch (e) { if (fr.current === me) setSt('bad'); }
+    const me = fr.current, w = win(); if (!me || !w || w.pt) return; w.pt = 1; setSt('wait');
+    try { const r = await fetch(src); if (!r.ok) throw r; const h = await r.text(); if (fr.current === me) w.put(veil(h), () => { seal(w, say); w.addEventListener('load', loaded); }); } catch (e) { if (fr.current === me) setSt('bad'); }
   };
   const loaded = () => {
     const d = deck(); if (!d) { setSt('bad'); return; }
