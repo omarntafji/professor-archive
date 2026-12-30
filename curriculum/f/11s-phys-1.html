@@ -467,7 +467,7 @@ body{
 <radialGradient id="gGlowN"><stop offset=".55" style="stop-color:var(--acc-st)" stop-opacity=".22"/><stop offset="1" style="stop-color:var(--acc-st)" stop-opacity="0"/></radialGradient>
 <radialGradient id="gGlowE"><stop offset="0" style="stop-color:var(--ec)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--ec)" stop-opacity="0"/></radialGradient>
 </defs></svg><div id="deck">
-<section class="sl " data-lab="cover" data-lay="n"><div class="stage"><svg class="art " id="cover" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>1</i><span class="k2"><u>الفيزياء</u><s> · </s><b>الوحدة الأولى</b></span></div><h1 class="ttl">كمية الحركة <em>وتطبيقاتها</em></h1><div class="dash"></div><p class="sm">كمية الحركة تنتقل من كرة إلى أخرى</p><p class="sm">الوحدة الأولى: الحركة والتحريك</p></div></section>
+<section class="sl " data-lab="cover" data-lay="n"><div class="stage"><svg class="art " id="cover" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>1</i><span class="k2"><u>الفيزياء</u><s> · </s><b>الوحدة الأولى</b></span></div><h1 class="ttl">كمية الحركة <em>وتطبيقاتها</em></h1><div class="dash"></div><p class="sm">كمية الحركة تنتقل من كرة إلى أخرى</p><p class="sm">الوحدة الأولى: الحركة</p></div></section>
 <section class="sl " data-lab="hook" data-lay="n"><div class="stage"><svg class="art " id="hook" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>؟</i><span class="k2"><b>سؤال البداية</b></span></div><h1 class="ttl">سرعتان على <em>طريق واحدة</em></h1><div class="dash"></div><p class="sm">توضع شاخصات مرورية على الطرقات السريعة تسمح للسيارات الصغيرة بسرعة أكبر من سرعة الشاحنات الكبيرة (في صورة الكتاب: <span class="tex">110</span> للسيارات <span class="nb">و<span class="tex">90</span></span> للشاحنات).</p><p class="sm st" data-s="1">ما السبب في ذلك؟</p><p class="sm st" data-s="2">في آخر الدرس سنعرف السبب بلغة كمية الحركة.</p></div></section>
 <section class="sl " data-lab="tools" data-lay="n"><div class="stage"><svg class="art " id="tools" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>✦</i><span class="k2"><b>قبل أن نبدأ</b></span></div><h1 class="ttl">أدوات <em>نحتاجها</em> في الدرس</h1><div class="dash"></div><p class="sm st" data-s="1">قانون نيوتن الثاني: <span class="ctr"><span class="tex">\sum\vec{F}=m\,\vec{a}</span></span></p><p class="sm st" data-s="2">الطاقة الحركية ونظريتها: <span class="ctr"><span class="tex">E_k=\frac{1}{2}\,m\,v^2</span> ، <span class="tex">\Delta E_k=\sum W</span></span></p><p class="sm st" data-s="3">عمل الثقل في الصعود: <span class="ctr"><span class="tex">W_{\vec{w}}=-m\,g\,h</span></span></p></div></section>
 <section class="sl " data-lab="hammer" data-lay="n"><div class="stage"><svg class="art " id="hammer" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>1</i><span class="k2"><u>الفقرة الأولى</u><s> · </s><b>نشاط (1)</b></span></div><h1 class="ttl">مطرقة <em>ومسمار</em></h1><div class="dash"></div><p class="sm st" data-s="1">إذا تركت مطرقتين مختلفتين في الكتلة دون سرعة ابتدائية لتهبطا من الارتفاع ذاته على مسمارين متماثلين، فأيّهما يغرس المسمار في الخشب أكثر؟</p><i class="st" data-s="2" hidden></i><p class="sm st" data-s="3">إذا تركت مطرقتين متماثلتين من ارتفاعين مختلفين دون سرعة ابتدائية لتهبطا على مسمارين متماثلين، فأيّ المسمارين يُغرس في الخشب لمسافة أكبر؟ ولماذا؟</p><i class="st" data-s="4" hidden></i><div class="law st" data-s="5">أستنتج: كتلة المطرقة وسرعتها تؤثّران معاً في انغراس المسمار؛ فنحتاج مقداراً يجمعهما.</div></div></section>
@@ -894,7 +894,7 @@ body{
     const SW = ['#F86800', '#FFD23F', '#FFFFFF', '#5FD3F0', '#182050'];   // برتقالي، أصفر، أبيض، سماوي للمسرح؛ والكحلي للورق
     function init() { [...bar.querySelectorAll('.sw')].forEach((b, i) => { b.style.background = SW[i]; b.dataset.c = SW[i]; }); pick(SW[0]); }
     function pick(c) { col = c; bar.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.c === c)); }
-    const strokes = () => (ink[cur] = ink[cur] || []); window.__ink = strokes;
+    const strokes = () => (ink[cur] = ink[cur] || []); window.__ink = strokes;      // خطوط الشريحة الحالية: المحّاية (kit/pen.js) بتحط مسحتها بنفس القايمة
     function line(s) {
       const p = s.p; if (!p.length) return;
       cx.strokeStyle = s.c; cx.lineWidth = s.w; cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -7039,13 +7039,15 @@ window.L11 = (() => {
   try { if (localStorage.getItem(KEY) === 'off') P.motion = false; } catch (e) { /* بلا حفظ */ }
   nav.insertBefore(b, D.getElementById('fs-toggle')); D.body.appendChild(msg); paint();
 })();
-</script><script>K.start();</script><script>/* تصليحات صغيرة لكل الدروس، بلا إعادة بناء (25/12/2026). ملف لحالو بلا أي اعتماد على المحرّك (متل dots.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة.
+</script><script>/* تصليحات صغيرة لكل الدروس، بلا إعادة بناء (25/12/2026). ملف لحالو بلا أي اعتماد على المحرّك (متل dots.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة.
    1) رسمة الجواب كاملة: إذا انقلبت الشريحة قبل ما تخلص حركة الجواب الصح، وقت الرجعة بينكشف الجواب من جديد. قبل كانت الرسمة بتضل ناقصة.
-   2) عنوان أسفل الورقة: سماح من فوق. همزة «أ» كانت مقصوصة. */
+   2) عنوان أسفل الورقة: سماح من فوق. همزة «أ» كانت مقصوصة.
+   3) عنوان الشريحة: إذا انقاس قبل ما يوصل خطّو كان يطلع أعرض من العمود. بينقاس من جديد بعد ما توصل الخطوط (30/12). */
 (() => {
   'use strict';
   const D = document, P = window.__deck; if (!P || !P.setStep || window.__fixes) return; window.__fixes = 1;
   D.head.appendChild(D.createElement('style')).textContent = '#colft{padding-top:8px}';
+  if (D.fonts && D.fonts.load) Promise.all(['600 64px Alx', '800 64px Alx', '500 40px Taj', '700 40px Taj'].map((f) => D.fonts.load(f, 'aأ'))).then(() => { D.querySelectorAll('[data-fit]').forEach((e) => { delete e.dataset.fit; }); D.fonts.dispatchEvent(new Event('loadingdone')); }).catch(() => {});
   const LONG = 9000, now = () => performance.now(), has = (e, c) => e.classList.contains(c);      // أطول حركة جواب بالدروس حوالي 5 ثواني
   P.slides.forEach((s) => {
     const Y = [...s.querySelectorAll('.opts .opt[data-ok="1"]')]; if (!Y.length) return;
@@ -7060,4 +7062,4 @@ window.L11 = (() => {
     [s, ...Y].forEach((e) => m.observe(e, { attributes: true, attributeFilter: ['class'] }));
   });
 })();
-</script></body></html>
+</script><script>K.start();</script></body></html>
