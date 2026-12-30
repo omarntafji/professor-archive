@@ -19,9 +19,10 @@ export const I = (n) => { const z = SZ[n] || 22; return html`<svg width=${z} hei
 export const T = (t) => html`<bdi>${t}</bdi>`;
 export const St = (cls, t) => html`<span class=${'st ' + cls}><i></i>${t}</span>`;
 export const Book = (style, size) => html`<span class=${'nb' + (size ? ' ' + size : '')} style=${style} aria-hidden="true"></span>`;
-export const Bar = (s) => html`<div class="bar" role="img" aria-label=${s.bar}><span class="full" style=${s.wf}></span><span class="prt" style=${s.wp}></span></div>`;
+/* شريط الحالات التلاتة: الأخضر معتمد، والأزرق جاهز، والباقي لم يُجهّز. c: كم درس بكل حالة، بترتيب STN */
+export const HUE = ['', 'rdy', 'grn'];
+export const Bar = (c, label) => html`<div class="bar" role="img" aria-label=${label}>${[2, 1, 0].filter((i) => c[i]).map((i) => html`<span class=${HUE[i]} style=${'flex:' + c[i] + ' 1 0px'}></span>`)}</div>`;
 export const Seg = (list, label, full = true) => html`<div class=${'seg' + (full ? ' full' : '')} role="group" aria-label=${label}>${list.map((s) => html`<button type="button" class=${s.c || ''} aria-pressed=${s.on ? 'true' : 'false'} disabled=${s.off} onClick=${s.go}>${s.t}</button>`)}</div>`;
-export const Track = (label, k) => html`<span class="trk" role="img" aria-label=${label}><i class=${k.a}></i><u class=${k.ab}></u><i class=${k.b}></i><u class=${k.bc}></u><i class=${k.c}></i><u class=${k.cd}></u><i class=${k.d}></i><u class=${k.de}></u><i class=${k.e}></i></span>`;
 
 /* نافذة: بتاخد التركيز وقت بتفتح، وEscape بتسكّرها. top: فوق نافذة تانية، فـ Escape إلها أول. firm: الكبسة برّاتها ما بتسكّرها */
 export function Dialog({ cls, label, onClose, top, firm, children }) {

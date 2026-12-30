@@ -1,8 +1,8 @@
 /* شاشات الأستاذ: دروسي، مواعيد التصوير، وعرض الدرس مع الملاحظات والاعتماد */
 import { html, useEffect, useRef, useState } from './lib.js';
-import { I, T, St, Book, Seg, Deck, Dialog, count } from './ui.js';
+import { I, T, St, Book, Bar, HUE, Seg, Deck, Dialog, count } from './ui.js';
 import { time, hours, room } from './words.js';
-import { nb, uniq } from './model.js';
+import { nb, uniq, STN } from './model.js';
 import { Draw, MOST, Pics, draw, snap } from './pic.js';
 import { guard } from './guard.js';
 import { Setup, useAsk } from './device.js';
@@ -17,18 +17,17 @@ export const mine = (W) => uniq(waiting(W).concat(unsent(W)));
 function Soon({ X, p, max }) {
   const { W } = X, a = W.toFilm(p), n = a.length - max, wait = waiting(W);
   if (!a.length) return html`<p>${wait.length ? 'اعتمد ' + (wait.length === 1 ? 'ملفك' : 'ملفاتك') + ' قبل الموعد لتصبح جاهزة للتصوير.' : 'لا توجد ملفات معتمدة للتصوير بعد.'}</p>`;
-  return html`<p>${a.length === 1 ? 'الملف المعتمد للتصوير:' : 'الملفات المعتمدة للتصوير:'}</p><ul>${a.slice(0, max).map(({ k, l, w }) => html`<li key=${k}>${Book(nb(l.s), 'sm')}<span class="nm grow"><button type="button" class="tt" onClick=${look(X, k)}>${T(l.t)}</button></span>${w > 1 && html`<span class="tag">${w === 3 ? 'تكملة' : 'إعادة تصوير'}</span>`}</li>`)}</ul>${n > 0 && html`<p class="mut">و${count(n, 'l')} ${n === 1 ? 'آخر' : n === 2 ? 'آخران' : 'أخرى'}.</p>`}`;
+  return html`<p>${a.length === 1 ? 'الملف المعتمد للتصوير:' : 'الملفات المعتمدة للتصوير:'}</p><ul>${a.slice(0, max).map(({ k, l }) => html`<li key=${k}>${Book(nb(l.s), 'sm')}<span class="nm grow"><button type="button" class="tt" onClick=${look(X, k)}>${T(l.t)}</button></span></li>`)}</ul>${n > 0 && html`<p class="mut">و${count(n, 'l')} ${n === 1 ? 'آخر' : n === 2 ? 'آخران' : 'أخرى'}.</p>`}`;
 }
 
 export function Home(X) {
   const { W, nav } = X, p = W.people[0], ids = p ? W.idsOf(p) : [], sub = (x) => x.n + (ids.some((id) => id !== x.id && W.SUB[id].n === x.n) ? ' · ' + x.g : '');      // نفس المادة بصفين: الصف معها
   useAsk(X); if (!ids.length) return html`<main class="wrap"><${Setup} X=${X} /><h1>دروسي</h1><p class="card pc">حسابك جاهز، لكن لا مواد معروضة فيه حالياً. تواصل مع الإدارة.</p></main>`;
-  const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), c = { filmed: 0, part: 0, ok: 0, ready: 0, none: 0 }, un = unsent(W), wait = waiting(W).filter((k) => !un.includes(k));
+  const s = W.SUB[ids.includes(nav.sub) ? nav.sub : ids[0]], nx = W.nextSes(p), st = W.statsOf(p, [s.id]), un = unsent(W), wait = waiting(W).filter((k) => !un.includes(k));
   const units = s.units.map((u) => html`<section class="blk"><h3>${T(u.t)}</h3><div class="card ul">${u.ls.map((l) => {
-    const k = p.id + '|' + l.id, z = W.seen(k); c[z[0] === 'fix' ? 'ready' : z[0]]++;
+    const k = p.id + '|' + l.id, z = W.seen(k);
     return html`<button type="button" class=${'lr' + (l.ready ? '' : ' dim')} disabled=${!l.ready} onClick=${look(X, k)}><span class="no">${l.q}</span><span class="ti">${T(l.t)}</span><span class="nm end">${St(z[1], z[2])}${z[3] && html`<small>${z[3]}</small>`}</span></button>`;
   })}</div></section>`);
-  const segs = [['filmed', 'grn', 'مصوّر'], ['part', 'prt', 'صُوّر جزء منه'], ['ok', 'full', 'الملف معتمد'], ['ready', 'fix', 'الملف جاهز'], ['none', '', 'لم يُجهّز بعد']].filter((x) => c[x[0]]);
   const g = nx && W.day(nx.d);
   return html`<main class="wrap"><div class=${X.narrow ? 'stack' : 'mine'}>
     <div class="col">
@@ -43,16 +42,16 @@ export function Home(X) {
     <div class="col">
       <h1>دروسي</h1>
       ${ids.length > 1 && html`<div class="chips" role="group" aria-label="المادة">${ids.map((id) => html`<button type="button" class="chip" aria-pressed=${W.SUB[id] === s ? 'true' : 'false'} onClick=${() => X.go({ sub: id }, 'same')}>${Book(nb(W.SUB[id]), 'sm')}${sub(W.SUB[id])}</button>`)}</div>`}
-      <section class="card sum"><div class="row">${Book(nb(s), 'big')}<div class="nm"><h2>${s.n}</h2><small>${s.g} · صُوّر ${c.filmed} من ${s.l.length}</small></div></div>
-        <div class="bar" role="img" aria-label=${segs.map((x) => x[2] + ' ' + c[x[0]]).join('، ')}>${segs.map((x) => html`<span class=${x[1]} style=${'flex:' + c[x[0]] + ' 1 0px'}></span>`)}</div>
-        <div class="lgs">${segs.map((x) => html`<span class="lg"><span class="bar"><span class=${x[1]}></span></span>${x[2]} <b>${c[x[0]]}</b></span>`)}</div></section>
+      <section class="card sum"><div class="row">${Book(nb(s), 'big')}<div class="nm"><h2>${s.n}</h2><small>${s.g}${s.l.length ? ' · ' + count(s.l.length, 'l') : ''}</small></div></div>
+        ${Bar(st.c, st.bar)}
+        <div class="lgs">${[2, 1, 0].map((i) => html`<span class="lg"><span class="bar"><span class=${HUE[i]}></span></span>${STN[i]} <b>${st.c[i]}</b></span>`)}</div></section>
       ${units.length ? units : html`<p class="card pc mut">ستظهر دروس هذه المادة هنا عند تجهيز فهرس الكتاب أو أول ملف.</p>`}
     </div>
   </div></main>`;
 }
 
 export function MyDates(X) {
-  const { W } = X, p = W.people[0], next = p ? W.sesOf(p).filter((x) => !W.past(x)) : [], old = p ? W.logOf(p).filter((x) => x.v) : [], wait = waiting(W);
+  const { W } = X, p = W.people[0], next = p ? W.sesOf(p).filter((x) => !W.past(x)) : [], wait = waiting(W);
   return html`<main class="wrap thin">
     <h1>مواعيد التصوير</h1>
     ${!next.length && html`<p class="src mut">لا توجد مواعيد قادمة حالياً.</p>`}
@@ -62,7 +61,6 @@ export function MyDates(X) {
         ${!i && html`<${Soon} X=${X} p=${p} max=${4} />`}
         ${!i && wait.length > 0 && html`<div class="act"><button type="button" class="btn or" onClick=${look(X, wait[0])}>المراجعة والاعتماد (${wait.length})</button></div>`}
       </article></section>`; })}
-    ${old.length > 0 && html`<section class="blk"><h2>ما صُوّر</h2><div class="card ul">${old.map((x) => html`<div class="lr wrapy" key=${x.d}><b class="when">${W.dname(x.d)}</b><span class="grow">${x.ls.map((l, i) => html`${i ? '، ' : ''}${T(W.LES[l.l].t)} (${count(l.v, 'v')})`)}${x.rest > 0 ? (x.ls.length ? '، و' : '') + count(x.rest, 'v') + (x.ls.length ? (x.rest === 1 ? ' آخر' : ' أخرى') : '') : ''}</span></div>`)}</div></section>`}
   </main>`;
 }
 
@@ -133,7 +131,7 @@ function Lesson({ X, k, l }) {
   /* نافذة الإرسال بتتسكّر أول، وبعدها منروح عالشريحة: الرجوع بيرجّع الصفحة لمكانها القديم */
   const want = useRef(null); useEffect(() => { if (!nav.send && want.current !== null) { const i = want.current; want.current = null; jump(i); } }, [nav.send]);
   const onward = () => { jump(n + 1); if (!X.phone) setTimeout(() => { const e = document.getElementById('note'); if (e) e.focus(); }, 30); };
-  const hint = D.list.length ? 'أكمل كل ملاحظاتك، ثم أرسلها معاً.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : z[0] === 'ok' ? 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.' : z[0] === 'part' ? 'صُوّر جزء من الدرس، وبقيت التكملة.' : 'صُوّر هذا الدرس.';
+  const hint = D.list.length ? 'أكمل كل ملاحظاتك، ثم أرسلها معاً.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.';
   const del = async (id, f) => { if (sure !== id) { setSure(id); return; } setSure(''); await f(); };
   /* own: الدرس متل وقت التصوير، بكل الشاشة وبأزرارو هو */
   const zoom = !!nav.zoom, own = nav.zoom === 'own', small = () => X.back({ zoom: false }), view = useRef(null);

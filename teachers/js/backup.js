@@ -1,6 +1,5 @@
 /* نسخة من كل شي بملف إكسل: صفحات بتنقرا بالعين، وصفحة أخيرة خام لنرجّع منها كل شي إذا صار شي.
    الإكسل ملف مضغوط جواتو XML: منكتبو هون مباشرة بلا أي مكتبة. */
-import { STN } from './model.js';
 import { API } from './config.js';
 
 const enc = new TextEncoder(), CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -35,13 +34,12 @@ export function xlsx(sheets) {
 }
 export function sheetsOf(W) {
   const S = W.S, name = (t) => (W.P[t] ? W.P[t].name : ''), L = (id) => W.LES[id] || { t: id, s: { n: '', g: '' } }, D = (d) => (d ? d.slice(0, 10) : ''), raw = JSON.stringify({ at: W.TODAY, state: S }), cut = []; for (let i = 0; i < raw.length; i += 30000) cut.push([raw.slice(i, i + 30000)]);
-  const rows = []; S.people.forEach((p) => W.idsOf(p).forEach((id) => W.SUB[id].l.forEach((l) => { const k = p.id + '|' + l.id, w = S.work.find((x) => x.t === p.id && x.l === l.id); if (w || W.notesOf(k).length) { const g = W.where(k); rows.push([p.name, l.s.n, l.s.g, l.t, l.id, g.s === 4 ? STN[4] : STN[g.s] + ': ' + g.t, D(W.okOf(k)), ['لم يُصوَّر', 'جزء منه', 'كاملاً'][W.filmOf(k)], ['', 'مدقّق', 'إعادة تصوير'][W.revOf(k)], W.whyOf(k)]); } })));
+  const rows = []; S.people.forEach((p) => W.idsOf(p).forEach((id) => W.SUB[id].l.forEach((l) => { const g = W.where(p.id + '|' + l.id); if (g.s) rows.push([p.name, l.s.n, l.s.g, l.t, l.id, g.t, g.s === 1 ? g.x : '', D(W.okOf(p.id + '|' + l.id))]); })));
   return [
     ['الحسابات', [26, 22, 12, 26, 20, 18, 16], [['الأستاذ', 'اسم المستخدم', 'الحساب', 'المادة', 'الصف', 'الموعد النهائي', 'معرّف المادة'], ...S.people.flatMap((p) => (p.subjects.length ? p.subjects : [{}]).map((s) => [p.name, p.username, p.on === false ? 'موقوف' : 'مفعّل', (W.SUB[s.s] || {}).n || '', (W.SUB[s.s] || {}).g || '', D(s.due), s.s || '']))]],
-    ['الدروس', [26, 24, 18, 46, 18, 34, 16, 14, 18, 40], [['الأستاذ', 'المادة', 'الصف', 'الدرس', 'معرّف الدرس', 'المرحلة', 'تاريخ الاعتماد', 'التصوير', 'التدقيق', 'سبب الإعادة'], ...rows]],
+    ['الدروس', [26, 24, 18, 46, 18, 16, 26, 16], [['الأستاذ', 'المادة', 'الصف', 'الدرس', 'معرّف الدرس', 'الحالة', 'التفاصيل', 'تاريخ الاعتماد'], ...rows]],
     ['الملاحظات', [26, 24, 46, 18, 12, 70, 14, 14, 40], [['الأستاذ', 'المادة', 'الدرس', 'معرّف الدرس', 'الشريحة', 'الملاحظة', 'تاريخها', 'تاريخ التعديل', 'روابط الصور'], ...S.notes.map((n) => [name(n.t), L(n.l).s.n, L(n.l).t, n.l, n.n || 'العرض كاملاً', n.x, D(n.at), D(n.fixed), (n.p || []).map((id) => API + '/functions/v1/office?pic=' + id).join('\n')])]],
-    ['المواعيد', [14, 9, 9, 26, 12, 14], [['اليوم', 'من', 'إلى', 'الأستاذ', 'الاستديو', 'الحضور'], ...W.ses.map((x) => [x.d, x.a || '', x.b || '', name(x.t), x.r || '', x.came === false ? 'اعتذر' : ''])]],
-    ['التصوير', [14, 26, 24, 18, 46, 18, 16], [['اليوم', 'الأستاذ', 'المادة', 'الصف', 'الدرس', 'معرّف الدرس', 'عدد الفيديوهات'], ...(S.films || []).map((x) => [x.d, name(x.t), x.l ? L(x.l).s.n : '', x.l ? L(x.l).s.g : '', x.l ? L(x.l).t : x.x ? 'لم يُعرف درسه' : 'من خارج دروس الموقع', x.l || '', x.v])]],
+    ['المواعيد', [14, 9, 9, 26, 12, 14], [['اليوم', 'من', 'إلى', 'الأستاذ', 'الاستديو', 'الحضور'], ...W.ses.map((x) => [x.d, x.a || '', x.b || '', name(x.t), x.r || '', x.came === false ? 'اعتذر' : W.came(x) ? 'حضر' : ''])]],
     ['للاسترجاع', [60], [['هذه الصفحة لكلود، ومنها تُستعاد البيانات كما كانت. لا تعدّلها.'], ...cut]]
   ];
 }

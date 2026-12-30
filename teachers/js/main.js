@@ -20,7 +20,7 @@ const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); }
 /* مكان الصفحة بالعنوان، ليفتح الإشعار الدرس المطلوب مباشرة: #view/<درس> و#card/<أستاذ>|<درس> و#dates/<يوم من الأسبوع> … */
 const toNav = (hash, admin) => {
   const [a, b] = decodeURIComponent(hash.replace(/^#/, '')).split('/');
-  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? (b === 'review' ? { tab: 'lessons', sub: '', stage: 3 } : b === 'build' ? { tab: 'lessons', sub: '', stage: 0, build: true } : { tab: 'lessons', sub: b === 'edit' ? '' : b || '' }) : a === 'dates' ? { tab: a, week: /^20\d\d-\d\d-\d\d$/.test(b) ? b : '' } : a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
+  if (admin) return a === 'card' && b ? { tab: 'lessons', card: b } : a === 'lessons' ? (b === 'build' ? { tab: 'lessons', sub: '', stage: 0, build: true } : { tab: 'lessons', sub: b === 'edit' || b === 'review' ? '' : b || '' }) : a === 'dates' ? { tab: a, week: /^20\d\d-\d\d-\d\d$/.test(b) ? b : '' } : a === 'accounts' ? { tab: a } : a === 'people' && b ? { tab: 'people', person: b } : { tab: 'people' };
   return a === 'view' && b ? { tab: 'home', view: b } : a === 'dates' ? { tab: 'dates' } : { tab: 'home' };
 };
 const toHash = (n) => '#' + (n.card ? 'card/' + n.card : n.view ? 'view/' + n.view.split('|').pop() : n.person ? 'people/' + n.person : n.tab === 'lessons' && (n.sub || n.build) ? 'lessons/' + (n.sub || 'build') : n.tab === 'dates' && n.week ? 'dates/' + n.week : n.tab || '');
@@ -92,10 +92,10 @@ class App extends Component {
     const X = this.X = Object.assign({ W, nav, phone, pic: (id) => (DEMO ? demo.pic(id) : API + '/functions/v1/office?pic=' + id), narrow, admin, busy: !!s.busy, demo: DEMO, go: (p, o) => this.go(p, o), back: (p) => this.back(p), act: (a, b, c) => this.act(a, b, c), save: (a, b) => this.save(a, b), err: (code) => say({ code }), call: (a, b) => api.call(a, b), fresh: () => { this.at = 0; return this.fresh(0); }, say: (t) => this.toast(t), fileUrl: (f) => ARCHIVE + f.f + (f.v ? '?v=' + encodeURIComponent(f.v) : ''), home: location.origin + location.pathname });
     const n = admin ? mineN(W.cells()) : mine(W).length; badge(n);
     const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false, build: false, week: '', slot: null, pic: '', draw: 0, send: false, ask: false };
-    const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', 'المواعيد'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null && !nav.week) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
+    const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null && !nav.week) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
     const screen = admin ? { people: nav.person ? Person : People, lessons: Lessons, dates: Dates, accounts: Accounts }[tab] || People : tab === 'dates' ? MyDates : Home, view = !admin && nav.view;
     /* بطاقة درس أو موعد انحذف أو انخفى: ما في شي ينفتح */
-    const q = admin && nav.card ? W.parts(nav.card) : {}, card = q.l && q.p ? nav.card : '', slot = admin && tab === 'dates' && nav.slot && (nav.slot.day || W.ses.some((x) => x.id === nav.slot.id)) ? nav.slot : null, over = card || (admin && (nav.pull || (narrow && nav.side))) || slot || nav.pic || (!admin && nav.ask) || (view && (nav.zoom || nav.draw || nav.send));
+    const q = admin && nav.card ? W.parts(nav.card) : {}, card = q.l && q.p ? nav.card : '', slot = admin && nav.slot && (!nav.slot.id || W.ses.some((x) => x.id === nav.slot.id)) ? nav.slot : null, over = card || (admin && (nav.pull || (narrow && nav.side))) || slot || nav.pic || (!admin && nav.ask) || (view && (nav.zoom || nav.draw || nav.send));
     document.documentElement.classList.toggle('lock', !!over);
     const bdg = (b) => b > 0 && html`<span class="bdg" title="بانتظارك">${b}</span>`;
     return html`<div class=${'app' + (phone ? ' is-ph' : '') + (view ? ' in-view' : '') + (s.busy ? ' is-busy' : '')}>
@@ -108,7 +108,7 @@ class App extends Component {
         <div class="usr"><span>${S.me.name}</span><button type="button" class="lnk" onClick=${() => this.out()}>خروج</button></div></div></header>
       ${view ? html`<${View} key=${nav.view} X=${X} k=${nav.view} />` : h(screen, X)}
       ${card && !nav.pull && html`<${Card} key=${card} X=${X} k=${card} />`}
-      ${slot && html`<${Slot} key=${slot.id || slot.day} X=${X} slot=${slot} />`}
+      ${slot && html`<${Slot} key=${slot.id || slot.day || slot.t || 'new'} X=${X} slot=${slot} />`}
       ${admin && nav.pull && html`<${Pull} key=${nav.pull.join()} X=${X} ks=${nav.pull} />`}
       ${nav.pic && html`<${Look} key=${nav.pic} X=${X} id=${nav.pic} />`}
       ${!admin && nav.ask && html`<${Ask} X=${X} />`}
