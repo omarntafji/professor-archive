@@ -356,6 +356,12 @@ bdi{unicode-bidi:isolate}
 .is-ph .day>.dt.tod{color:var(--navy2);background:none}
 .is-ph .modal.slot{gap:16px}
 
+/* الكتابة بالصوت: أحمر وعم ينبض طول ما الميكروفون شغّال */
+.nbox>.btn.mic{align-self:stretch}.app .btn.rec{background:var(--rd);color:#fff}.app .btn.rec:hover,.app .btn.rec:disabled:hover{background:#B34437}
+.btn.rec i{width:12px;height:12px;border-radius:50%;background:#fff;animation:bt 1.2s ease-in-out infinite}@keyframes bt{50%{opacity:.35;transform:scale(.7)}}
+.app .in.hear{border-color:var(--rd);box-shadow:0 0 0 3px var(--rdt)}
+.tip{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:12px;background:var(--nt)}.tip svg{flex:none;margin-top:3px;color:var(--navy2)}
+
 /* إرسال كل الملاحظات: القايمة لحالها بتنزل، والعنوان والزر بيضلّو قدّام العين */
 .modal.send{width:620px;overflow:hidden}.all{flex:0 1 auto;min-height:96px;overflow:auto}.all b{color:var(--navy2)}.all .body{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
 .all .pics img{display:block;width:112px;height:63px;object-fit:cover;border:1px solid var(--nl);border-radius:8px}
@@ -388,7 +394,7 @@ bdi{unicode-bidi:isolate}
 .lc p.late:empty{display:none}.lc p{text-align:center}
 .try{display:flex;align-items:center;justify-content:center;gap:4px 14px;flex-wrap:wrap;border-top:1px solid var(--soft);padding-top:10px}
 @media (max-height:700px){.login{justify-content:flex-start;padding-top:24px}.lc>img{height:76px}}
-@media (prefers-reduced-motion:reduce){.spin,.load{animation-duration:2.4s}}
+@media (prefers-reduced-motion:reduce){.spin,.load{animation-duration:2.4s}.btn.rec i{animation:none}}
 @media print{.top,.tabs,.toast,.strip,.deck{display:none}}
 .cred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.cred .tag{font-size:17px;letter-spacing:.02em;user-select:all}.app .cred .lnk{min-height:36px}.is-ph .cred .lnk{min-height:44px}
 

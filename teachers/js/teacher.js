@@ -6,6 +6,7 @@ import { nb, uniq, STN } from './model.js';
 import { Draw, MOST, Pics, draw, snap } from './pic.js';
 import { guard } from './guard.js';
 import { Setup, useAsk } from './device.js';
+import { Mic, useTalk } from './talk.js';
 
 const me = (X) => X.W.S.me.id;
 const look = (X, k) => () => X.go({ view: k, zoom: false });
@@ -105,13 +106,13 @@ function useDrafts(X, k, about) {
 }
 
 /* آخر خطوة قبل الإرسال: كل الملاحظات بنافذة وحدة، ليتأكد الأستاذ إنو كتبهن كلهن. الإرسال بيبلّش التعديل دغري، فإذا انبعتو وحدة وحدة بيتعدّل الملف كذا مرة */
-function Send({ X, D, pick }) {
+function Send({ X, D, M, pick }) {
   const n = D.list.length, close = () => X.back({ send: false }); useEffect(() => { if (!n) close(); }, [n]); if (!n) return null;
   return html`<${Dialog} cls="modal send" label="إرسال كل الملاحظات" onClose=${close}>
     <div class="row sp"><h2>هل أنهيت كل ملاحظاتك؟</h2><button type="button" class="ic" aria-label="إغلاق" onClick=${close}>${I('x')}</button></div>
-    <p>تُرسل كلها الآن معاً، ويُعدّل الملف وفقها مرة واحدة. إن بقي لديك غيرها، فأضفها قبل الإرسال.</p>
+    <p>تُرسل كلها الآن معاً، ويُعدّل الملف وفقها مرة واحدة. إن بقي لديك غيرها، فأضفها قبل الإرسال.${M.any ? ' واقرأ ما كُتب بصوتك، فقد تُسمع كلمة خطأ.' : ''}</p>
     <div class="card ul all">${D.list.map((x) => html`<button type="button" class="lr up" key=${x.n} onClick=${() => pick(x.n)}><b>${X.W.slot(x)}</b>${x.x.trim() && html`<span class="body" dir="auto">${x.x}</span>`}${x.p && html`<span class="pics">${x.p.map((id) => html`<img key=${id} src=${X.pic(id)} alt="صورة مرفقة" />`)}</span>`}</button>`)}</div>
-    <div class="act"><button type="button" class="btn or" onClick=${D.send}>إرسال كل الملاحظات (${n})</button><button type="button" class="btn gh" onClick=${close}>متابعة الكتابة</button></div>
+    <div class="act"><button type="button" class="btn or" onClick=${() => { M.quit(); D.send(); }}>إرسال كل الملاحظات (${n})</button><button type="button" class="btn gh" onClick=${close}>متابعة الكتابة</button></div>
   <//>`;
 }
 
@@ -121,7 +122,7 @@ export function View({ X, k }) {
 }
 function Lesson({ X, k, l }) {
   const { W, nav } = X, file = W.fileOf(k), info = useRef([]), [n, setN] = useState(1), [total, setTotal] = useState(file.slides || 1), [gen, setGen] = useState(false), [sure, setSure] = useState(''), [ltr, setLtr] = useState(false);
-  const box = gen ? 0 : n, D = useDrafts(X, k, (i) => Object.assign({ v: file.v || '' }, info.current[i - 1])), others = D.list.filter((x) => x.n !== box);
+  const box = gen ? 0 : n, D = useDrafts(X, k, (i) => Object.assign({ v: file.v || '' }, info.current[i - 1])), others = D.list.filter((x) => x.n !== box), M = useTalk(D, box, !!(nav.zoom || nav.draw || nav.send || nav.pic));
   const z = W.seen(k), notes = W.notesOf(k), open = W.openOf(k), next = waiting(W).filter((x) => x !== k), src = X.fileUrl(file);
   /* الشريط: وقت السحب بيتغيّر الرقم بس، والشريحة بتنفتح لما توقف أو تترك. فتح كل شريحة عالطريق بيعلّق الصفحة */
   const [drag, setDrag] = useState(0), tm = useRef(0), at = drag || n, slide = (i, ms) => { setDrag(i); clearTimeout(tm.current); tm.current = setTimeout(() => { setDrag(0); setN(i); }, ms); };
@@ -164,14 +165,16 @@ function Lesson({ X, k, l }) {
         <div class="row sp"><b>الشريحة ${at} من ${total}</b><button type="button" class="btn gh" onClick=${() => X.go({ zoom: true })}>${I('expand')}تكبير الشريحة</button></div>
       </section>
       <aside aria-label="الملاحظات" class="col near2">
-        <div class=${'okbar' + (D.list.length ? ' un' : '')}><span class="grow" role="status">${hint}</span>${D.list.length > 0 ? html`<button type="button" class="btn or" onClick=${() => X.go({ send: true })}>إرسال كل الملاحظات (${D.list.length})</button>` : z[0] === 'ready' ? html`<button type="button" class="btn or" onClick=${() => X.act('approve', { lesson: l.id }, 'تم اعتماد الملف.')}>اعتماد الملف</button>` : next.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: next[0] }, 'same')}>الملف التالي</button>`}</div>
+        <div class=${'okbar' + (D.list.length ? ' un' : '')}><span class="grow" role="status">${hint}</span>${D.list.length > 0 ? html`<button type="button" class="btn or" onClick=${() => X.go({ send: true })}>إرسال كل الملاحظات (${D.list.length})</button>` : z[0] === 'ready' ? html`<button type="button" class="btn or" onClick=${() => { M.quit(); X.act('approve', { lesson: l.id }, 'تم اعتماد الملف.'); }}>اعتماد الملف</button>` : next.length > 0 && html`<button type="button" class="btn" onClick=${() => X.go({ view: next[0] }, 'same')}>الملف التالي</button>`}</div>
         <div class="card nbox"><label for="note">اكتب ملاحظاتك</label>
           <ol class="steps"><li>اكتب ملاحظاتك على كل الشرائح.</li><li>ثم أرسلها كلها معاً بضغطة واحدة.</li></ol>
           ${Seg([{ t: 'الشريحة ' + n, on: !gen, go: () => setGen(false) }, { t: 'العرض كاملاً', on: gen, go: () => setGen(true) }], 'على ماذا الملاحظة؟')}
-          <textarea key=${box} id="note" class="in" rows="3" maxlength="2000" placeholder=${mine.length ? 'ما التعديل المطلوب في هذه الصورة؟' : gen ? 'ملاحظة عامة على العرض كله' : 'ما التعديل المطلوب في هذه الشريحة؟'} value=${D.text(box)} onInput=${(e) => D.write(box, e.target.value)} onPaste=${(e) => { const f = Array.from(e.clipboardData ? e.clipboardData.files : []).find((x) => /^image\//.test(x.type)); if (f && mine.length < MOST) { e.preventDefault(); draw(X, f); } }}></textarea>
+          ${M.tip && html`<p class="tip" role="status">${I('mic')}<span>${M.tip}</span></p>`}
+          <textarea key=${box} id="note" class=${'in' + (M.on ? ' hear' : '')} rows="3" maxlength="2000" readonly=${!!M.on} onClick=${() => { if (M.on === 'on') M.press(); }} placeholder=${M.on === 'on' ? 'تكلّم الآن، وسيُكتب كلامك هنا.' : M.on ? '' : mine.length ? 'ما التعديل المطلوب في هذه الصورة؟' : gen ? 'ملاحظة عامة على العرض كله' : 'ما التعديل المطلوب في هذه الشريحة؟'} value=${D.text(box)} onInput=${(e) => { M.typed(); D.write(box, e.target.value); }} onPaste=${(e) => { const f = Array.from(e.clipboardData ? e.clipboardData.files : []).find((x) => /^image\//.test(x.type)); if (f && mine.length < MOST) { e.preventDefault(); draw(X, f); } }}></textarea>
+          ${Mic(M)}
           ${Pics(X, mine)}
           ${mine.length < MOST && html`<div class="act add">${!gen && html`<button type="button" class="btn gh" disabled=${shot} onClick=${shoot}>${I('edit')}${shot ? 'جارٍ التحضير…' : 'الرسم على الشريحة'}</button>`}<button type="button" class="btn gh" onClick=${() => inp.current.click()}>${I('pic')}إرفاق صورة</button><input type="file" accept="image/*" hidden aria-label="إرفاق صورة" ref=${inp} onChange=${(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) draw(X, f); }} /></div>`}
-          <small class=${D.bad ? 'late' : 'mut'} role="status">${D.bad ? (D.bad === 'net' || D.bad === 'server' ? 'لا يوجد اتصال الآن. ملاحظتك محفوظة على هذا الجهاز.' : X.err(D.bad)) : full ? 'ملاحظتك محفوظة، ولم تُرسل بعد.' : ''}</small>
+          <small class=${D.bad ? 'late' : 'mut'} role="status">${D.bad ? (D.bad === 'net' || D.bad === 'server' ? 'لا يوجد اتصال الآن. ملاحظتك محفوظة على هذا الجهاز.' : X.err(D.bad)) : M.on === 'on' ? 'اضغط «إيقاف» عندما تنتهي.' : full ? (M.said ? 'راجع ما كُتب، وصحّح ما يلزم. ' : '') + 'ملاحظتك محفوظة، ولم تُرسل بعد.' : ''}</small>
           ${full && !gen && n < total && html`<button type="button" class="btn" onClick=${onward}>الشريحة التالية${I('go')}</button>`}</div>
         ${others.length > 0 && html`<h2 class="nh">ملاحظات أخرى لم تُرسل</h2>`}
         ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.drop(x.n)))}
@@ -181,6 +184,6 @@ function Lesson({ X, k, l }) {
       </aside>
     </div>
     ${nav.draw && html`<${Draw} X=${X} save=${(data) => D.pic(box, data)} />`}
-    ${nav.send && html`<${Send} X=${X} D=${D} pick=${(i) => { want.current = i; X.back({ send: false }); }} />`}
+    ${nav.send && html`<${Send} X=${X} D=${D} M=${M} pick=${(i) => { want.current = i; X.back({ send: false }); }} />`}
   </main>`;
 }
