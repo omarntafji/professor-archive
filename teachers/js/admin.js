@@ -238,6 +238,8 @@ export function Accounts(X) {
   const { W, nav } = X, free = (W.S.names || []).filter((n) => !n.t), [f, setF] = useState({ n: '', u: '', p: pass() }), [msg, setMsg] = useState(''), [pw, setPw] = useState(null), [made, setMade] = useState(null), [sure, setSure] = useState('');
   /* كلمات سر الأساتذة: بتنطلب لحالها وبتضل بهالصفحة بس، وما بتنحفظ على الجهاز مع باقي الحالة. null لسا ما وصلت، false ما قدرنا نجيبها */
   const load = () => X.call('passwords').then(setPw, () => setPw((o) => o || false)); useEffect(() => { load(); }, [W]);
+  /* «تأكيد …» بيرجع لحالو إذا ما انكبس. والموقوفين بآخر القائمة، بس يلي انوقف هلأ بيضل مكانو لحد ما تنفتح الصفحة من جديد */
+  useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(''), 8000); return () => clearTimeout(t); }, [sure]); const low = useRef(null); if (!low.current) low.current = new Set(W.S.people.filter((p) => p.on === false).map((p) => p.id));
   const ed = nav.edit ? W.S.people.find((p) => p.id === nav.edit) : null, picks = nav.picks || [], sec = (W.secs.find((x) => x[0] === nav.asec) || W.secs[0] || [''])[0], shown = W.all.filter((x) => x.sec === sec), set = (o) => { setMsg(''); setMade(null); setF(Object.assign({}, f, o)); };
   const byG = (ids) => uniq(ids.filter((k) => W.SUB[k]).map((k) => W.SUB[k].g)).map((g) => ids.filter((k) => W.SUB[k] && W.SUB[k].g === g).map((k) => W.SUB[k].n).join('، ') + ' · ' + g).join('، ') || (ids.length ? 'مواد مخفية حالياً (البكالوريا)' : 'بلا مواد');
   const top = () => { const e = document.getElementById('acc'); if (e && e.getBoundingClientRect().top < 0) e.scrollIntoView({ behavior: 'smooth' }); };
@@ -253,9 +255,14 @@ export function Accounts(X) {
   };
   const reset = async (p) => { if (sure !== 'pw' + p.id) { setSure('pw' + p.id); return; } setSure(''); const x = pass(); if (await X.act('person_password', { id: p.id, password: x }, 'أُنشئت كلمة مرور جديدة. أرسلها إلى الأستاذ.')) setPw((o) => Object.assign({}, o, { [p.id]: x })); };
   const send = async (p) => { X.say(await copy('هذا حسابك على موقع متابعة تصوير المنهاج التفاعلي:\n' + X.home + '\nاسم المستخدم: ' + p.username + '\nكلمة المرور: ' + pw[p.id] + HOW) ? 'نُسخت بيانات الدخول. أرسلها إلى الأستاذ.' : 'تعذّر النسخ. انسخها يدوياً.'); };
-  const stop = async (p, value) => { if (!value && sure !== p.id) { setSure(p.id); return; } setSure(''); if (await X.act('person_on', { teacher: p.id, value }, value ? 'أُعيد تفعيل الحساب.' : 'أُوقف الحساب، وبياناته كلها محفوظة.')) X.go({ edit: '', picks: [] }, 'same'); };
+  const stop = async (p, value) => { if (!value && sure !== p.id) { setSure(p.id); return; } setSure(''); if (await X.act('person_on', { teacher: p.id, value }, value ? 'أُعيد تفعيل الحساب.' : 'أُوقف الحساب، وبياناته كلها محفوظة.') && nav.edit === p.id) X.go({ edit: '', picks: [] }, 'same'); };
   const secret = (p) => (pw === null ? html`<span class="cred mut">كلمة المرور: …</span>` : pw === false ? html`<span class="cred mut">تعذّر تحميل كلمة المرور. <button type="button" class="lnk" onClick=${load}>إعادة المحاولة</button></span>`
     : html`<span class="cred">${pw[p.id] ? html`كلمة المرور <span class="tag ltr">${pw[p.id]}</span>` : html`<span class="mut">كلمة المرور غير محفوظة.</span>`}<button type="button" class="lnk" aria-label=${(sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة') + ': كلمة مرور ' + p.name} onClick=${() => reset(p)}>${sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة'}</button></span>`);
+  const Row = (p) => { const on = p.on !== false, s = sure === p.id; return html`<div class="lr two2 ac" key=${p.id}>
+    <div class="row sp"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${on ? html`<button type="button" class=${'lnk nw' + (s ? ' red' : '')} aria-label=${(s ? 'تأكيد الإيقاف: ' : 'إيقاف الحساب: ') + p.name} onClick=${() => stop(p, false)}>${s ? 'تأكيد الإيقاف' : 'إيقاف الحساب'}</button>` : html`<span class="tag gy">موقوف</span>`}</div>
+    <div class="row wrapy sp"><span class="nm acn">${on && secret(p)}<small>${byG(p.subjects.map((x) => x.s))}</small>${!on ? html`<small>لا يستطيع الدخول الآن، وبياناته كلها محفوظة.</small>` : typeof p.phone === 'boolean' && html`<small class=${p.phone ? '' : 'late'}>${p.phone ? 'التطبيق مفعّل على هاتفه' : NOAPP}</small>`}</span>
+      <div class="act">${on ? html`${pw && pw[p.id] && html`<button type="button" class="btn gh" aria-label=${'نسخ بيانات الدخول: ' + p.name} onClick=${() => send(p)}>${I('copy')}نسخ بيانات الدخول</button>`}<button type="button" class="btn gh" aria-label=${'تعديل مواد ' + p.name} onClick=${() => { setMsg(''); setMade(null); X.go({ edit: p.id, picks: p.subjects.map((x) => x.s), asec: (p.subjects.map((x) => W.SUB[x.s]).find(Boolean) || {}).sec }, 'same'); setTimeout(top, 30); }}>المواد</button>`
+        : html`<button type="button" class="btn gh" aria-label=${'إعادة التفعيل: ' + p.name} onClick=${() => stop(p, true)}>إعادة التفعيل</button>`}</div></div></div>`; };
   return html`<main class="wrap"><h1>الحسابات</h1><div class="cols acc">
     <section class="card form" id="acc"><h2>${ed ? 'مواد ' + ed.name : 'حساب جديد لأستاذ'}</h2>
       ${!ed && html`<div class="f"><label for="an">الاسم</label><input id="an" class="in" type="text" autocomplete="off" placeholder="أ. ..." maxlength="60" list=${free.length ? 'wh' : undefined} value=${f.n} onInput=${(e) => set({ n: e.target.value })} />${free.length > 0 && html`<datalist id="wh">${free.map((n) => html`<option value=${n.w}></option>`)}</datalist><small class="mut">اكتبه كما يُكتب في سجل المصوّرين، ليعرف الموقع كم درساً جاهزاً بقي لديه.</small>`}</div>
@@ -266,17 +273,27 @@ export function Accounts(X) {
       <div class="act"><button type="button" class="btn grow2" onClick=${save}>${ed ? 'حفظ المواد' : 'إنشاء الحساب'}</button>${ed && html`<button type="button" class="btn gh" onClick=${() => X.go({ edit: '', picks: [] }, 'same')}>إلغاء</button>`}</div>
       <p role="status" class="mut">${msg || (picks.length ? 'المواد المختارة: ' + byG(picks) + '.' + (ed ? '' : ' إذا كان للأستاذ حساب، فاضغط «المواد» بجانب اسمه.') : 'لا يرى الأستاذ إلا دروس موادّه.')}</p>
       ${made && html`<div class="act"><button type="button" class="btn" onClick=${() => send(made)}>${I('copy')}نسخ بيانات الدخول</button></div>`}
-      ${ed && html`<div class="danger"><button type="button" class=${'lnk' + (sure === ed.id ? ' late' : '')} onClick=${() => stop(ed, false)}>${sure === ed.id ? 'تأكيد إيقاف حساب ' + ed.name : 'إيقاف هذا الحساب'}</button></div>`}
     </section>
     <section class="blk"><div><h2>كل الحسابات</h2>${W.S.people.length > 0 && html`<p class="mut">تظهر كلمات المرور لك وحدك.</p>`}</div>
       ${!W.S.people.length && html`<p class="card pc mut">لا توجد حسابات بعد.</p>`}
-      ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || (b.on !== false) - (a.on !== false)).map((p) => html`<div class="lr wrapy" key=${p.id}><span class="nm acn"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${p.on !== false && secret(p)}<small>${byG(p.subjects.map((s) => s.s))}</small>${p.on !== false && typeof p.phone === 'boolean' && html`<small class=${p.phone ? '' : 'late'}>${p.phone ? 'التطبيق مفعّل على هاتفه' : NOAPP}</small>`}</span>
-        ${p.on === false ? html`<span class="tag no">موقوف</span><button type="button" class="btn gh" onClick=${() => stop(p, true)}>إعادة التفعيل</button>` : html`${pw && pw[p.id] && html`<button type="button" class="btn gh" aria-label=${'نسخ بيانات الدخول: ' + p.name} onClick=${() => send(p)}>${I('copy')}نسخ بيانات الدخول</button>`}<button type="button" class="btn gh" aria-label=${'تعديل مواد ' + p.name} onClick=${() => { setMsg(''); setMade(null); X.go({ edit: p.id, picks: p.subjects.map((s) => s.s), asec: (p.subjects.map((s) => W.SUB[s.s]).find(Boolean) || {}).sec }, 'same'); setTimeout(top, 30); }}>المواد</button>`}</div>`)}</div>`}
+      ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || low.current.has(a.id) - low.current.has(b.id)).map(Row)}</div>`}
       <div class="src wrapy"><span class="grow1"><b>التعديل التلقائي: ${W.S.auto ? 'يعمل' : 'متوقف'}</b><br /><span class="mut">${W.S.auto ? 'يعدّل كلود الدروس وفق ملاحظات الأساتذة فور إرسالها، ويسألك عن الملاحظة غير الواضحة فقط.' : 'تنتظر ملاحظات الأساتذة حتى تسحبها وتعطيها لكلود.'}</span></span><button type="button" class="btn gh" onClick=${() => X.act('auto_set', { value: !W.S.auto }, W.S.auto ? 'أُوقف التعديل التلقائي.' : 'بدأ التعديل التلقائي.')}>${W.S.auto ? 'إيقاف' : 'تشغيل'}</button></div>
       <div class="src wrapy"><span class="grow1"><b>نسخة احتياطية</b><br /><span class="mut">ملف إكسل يضم كل الحسابات والاعتمادات والملاحظات والمواعيد. نزّله من حين إلى آخر.</span></span><button type="button" class="btn gh" onClick=${() => backup(W)}>${I('save')}تنزيل نسخة</button></div>
       <${Names} X=${X} />
     </section>
   </div></main>`;
+}
+
+/* حذف حساب موقوف: شو بيروح معو بالأرقام، وبعدها كبسة وحدة. ما في رجعة، لهيك السؤال بنافذة لحالو */
+export function Gone({ X, id }) {
+  const { S } = X.W, p = S.people.find((x) => x.id === id), close = () => X.back({ gone: '' }), n = (a, c) => { const k = a.filter((x) => x.t === id).length; return k ? [count(k, c)] : []; };
+  const has = [...n(S.work.filter((x) => x.ok), 'a'), ...n(S.notes, 'n'), ...n(S.sessions, 'm')];
+  return html`<${Dialog} cls="modal gone" label=${'حذف حساب ' + p.name} onClose=${close}>
+    <h2>حذف حساب ${T(p.name)}؟</h2>
+    <p>${has.length ? html`يُحذف الحساب وكل ما يخصه: ${has.map((x, i) => html`${i > 0 && ' '}<span class="nw">${i > 0 && 'و'}${x}</span>`)}.` : 'يُحذف الحساب نهائياً. ليس فيه اعتمادات ولا ملاحظات ولا مواعيد.'}</p>
+    <p><b>لا يمكن التراجع عن الحذف.</b> أما ملفات الدروس في الأرشيف فلا تتأثر.</p>
+    <div class="act"><button type="button" class="btn red" onClick=${async () => { if (await X.act('person_delete', { teacher: id }, 'حُذف حساب ' + p.name + '.')) close(); }}>حذف الحساب نهائياً</button><button type="button" class="btn gh" onClick=${close}>إلغاء</button></div>
+  <//>`;
 }
 
 /* بطاقة الدرس عند الأدمن: الملف وملاحظاتو، والاعتماد */

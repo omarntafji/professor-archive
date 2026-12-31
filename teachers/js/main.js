@@ -9,10 +9,10 @@ import { demo } from './demo.js';
 import { sync, disable, badge, Ask } from './device.js';
 import { Home, MyDates, View, mine } from './teacher.js';
 import { Look } from './pic.js';
-import { People, Person, Lessons, Dates, Slot, Accounts, Card, Pull, mineN } from './admin.js';
+import { People, Person, Lessons, Dates, Slot, Accounts, Gone, Card, Pull, mineN } from './admin.js';
 
 const Q = new URLSearchParams(location.search), DEMO = Q.has('demo') || !API, api = DEMO ? demo : live, SETUP = /^#setup=([\w-]{16,})$/.exec(location.hash), KEEP = 'pt-last';
-const ERR = { net: 'تعذّر الاتصال بالخادم. تأكد من الإنترنت، ثم أعد المحاولة.', server: 'لم يستجب الخادم. أعد المحاولة بعد قليل.', auth: 'انتهت جلستك. سجّل الدخول من جديد.', off: 'هذا الحساب موقوف. تواصل مع الإدارة.', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.', slow: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.', taken: 'اسم المستخدم مستعمل. اختر اسماً آخر.', 'open-notes': 'توجد ملاحظات لم تُعدَّل بعد.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'استُعمل هذا الرابط من قبل. سجّل الدخول بحسابك.', gone: 'تغيّرت هذه البيانات، وقد حُدّثت الصفحة.', weak: 'كلمة المرور ضعيفة. اختر كلمة أطول.', bad: 'البيانات المدخلة غير صحيحة. راجعها، ثم أعد المحاولة.', full: 'ملاحظات كثيرة بانتظار التعديل. تابع بعد تعديلها.', pics: 'يمكن إرفاق أربع صور كحد أقصى مع الملاحظة الواحدة.', space: 'امتلأت مساحة الصور. اكتب ملاحظتك من دون صورة، وأخبر الإدارة.', denied: 'هذا الإجراء متاح للإدارة فقط.' };
+const ERR = { net: 'تعذّر الاتصال بالخادم. تأكد من الإنترنت، ثم أعد المحاولة.', server: 'لم يستجب الخادم. أعد المحاولة بعد قليل.', auth: 'انتهت جلستك. سجّل الدخول من جديد.', off: 'هذا الحساب موقوف. تواصل مع الإدارة.', wrong: 'اسم المستخدم أو كلمة المرور غير صحيحة.', slow: 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.', taken: 'اسم المستخدم مستعمل. اختر اسماً آخر.', 'still-on': 'أوقف الحساب أولاً، ثم احذفه.', 'open-notes': 'توجد ملاحظات لم تُعدَّل بعد.', unsent: 'لديك ملاحظات لم تُرسل. أرسلها أو امسحها أولاً.', used: 'استُعمل هذا الرابط من قبل. سجّل الدخول بحسابك.', gone: 'تغيّرت هذه البيانات، وقد حُدّثت الصفحة.', weak: 'كلمة المرور ضعيفة. اختر كلمة أطول.', bad: 'البيانات المدخلة غير صحيحة. راجعها، ثم أعد المحاولة.', full: 'ملاحظات كثيرة بانتظار التعديل. تابع بعد تعديلها.', pics: 'يمكن إرفاق أربع صور كحد أقصى مع الملاحظة الواحدة.', space: 'امتلأت مساحة الصور. اكتب ملاحظتك من دون صورة، وأخبر الإدارة.', denied: 'هذا الإجراء متاح للإدارة فقط.' };
 const tagOf = (x) => (x || '').replace(/^W\//, '');      // بصمة ملف الدروس (ETag)
 const say = (e) => ERR[e && e.code] || 'حدث خطأ، ولم يُحفظ أي شيء. أعد المحاولة.';
 const LS = { get: () => { try { return JSON.parse(localStorage.getItem(KEEP)); } catch (e) { return null; } }, set: (x) => { try { if (x) localStorage.setItem(KEEP, JSON.stringify(x)); else localStorage.removeItem(KEEP); } catch (e) { /* التخزين ممنوع أو مليان */ } } };
@@ -70,7 +70,7 @@ class App extends Component {
   /* حفظ بالخلفية (الملاحظة وهي عم تنكتب): بلا انتظار وبلا رسالة، وواحد ورا واحد فما بيسبق القديم الجديد. بيرجّع كلمة الخطأ، أو ولا شي إذا انحفظ */
   save(name, args) { return (this.line = this.line.then(async () => { this.acts++; try { const S = await api.call(name, args); this.acts++; this.put(S); return ''; } catch (e) { if (e.code === 'auth' || e.code === 'off') this.fail(e); return e.code || 'server'; } })); }
   start(hash) { const S = this.state.S; if (!S) return null; const n = toNav(hash || '', S.me.role === 'admin'); if (n.view) n.view = S.me.id + '|' + n.view; return n; }
-  jump(hash) { const n = this.start(hash); if (n) this.go(Object.assign({ person: '', view: '', card: '', pull: null, side: false, zoom: false, stage: null, build: false, week: '', slot: null, pic: '', draw: 0, send: false, ask: false }, n)); }
+  jump(hash) { const n = this.start(hash); if (n) this.go(Object.assign({ person: '', view: '', card: '', pull: null, side: false, zoom: false, stage: null, build: false, week: '', slot: null, pic: '', draw: 0, send: false, ask: false, gone: '' }, n)); }
   /* same: تغيير بنفس الصفحة (فلتر أو مادة)، ما بينحسب خطوة لزر الرجوع */
   go(patch, same) {
     const old = this.state.nav, nav = Object.assign({}, old, patch), st = history.state || {}, place = (n) => [n.tab, n.person, n.view, n.tab === 'lessons' ? n.sub : ''].join('|');
@@ -91,11 +91,11 @@ class App extends Component {
     const W = this.W, nav = s.nav, admin = S.me.role === 'admin', phone = w < 900, narrow = w < 1080;
     const X = this.X = Object.assign({ W, nav, phone, pic: (id) => (DEMO ? demo.pic(id) : API + '/functions/v1/office?pic=' + id), narrow, admin, busy: !!s.busy, demo: DEMO, go: (p, o) => this.go(p, o), back: (p) => this.back(p), act: (a, b, c) => this.act(a, b, c), save: (a, b) => this.save(a, b), err: (code) => say({ code }), call: (a, b) => api.call(a, b), fresh: () => { this.at = 0; return this.fresh(0); }, say: (t) => this.toast(t), fileUrl: (f) => ARCHIVE + f.f + (f.v ? '?v=' + encodeURIComponent(f.v) : ''), home: location.origin + location.pathname });
     const n = admin ? mineN(W.cells()) : mine(W).length; badge(n);
-    const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false, build: false, week: '', slot: null, pic: '', draw: 0, send: false, ask: false };
+    const tab = admin ? nav.tab : nav.tab === 'dates' ? 'dates' : 'home', clean = { person: '', view: '', card: '', pull: null, zoom: false, stage: null, side: false, sub: '', whom: '', edit: '', picks: [], free: false, build: false, week: '', slot: null, pic: '', draw: 0, send: false, ask: false, gone: '' };
     const menu = (admin ? [['people', 'الأساتذة'], ['lessons', 'الدروس', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير'], ['accounts', 'الحسابات']] : [['home', 'دروسي', n], ['dates', phone ? 'المواعيد' : 'مواعيد التصوير']]).map(([id, t, b]) => ({ id, t, b, cur: tab === id ? 'page' : undefined, go: () => { if (tab === id && !nav.person && !nav.view && !nav.sub && nav.stage == null && !nav.week) scrollTo({ top: 0, behavior: 'smooth' }); else this.go(Object.assign({ tab: id }, clean)); } }));
     const screen = admin ? { people: nav.person ? Person : People, lessons: Lessons, dates: Dates, accounts: Accounts }[tab] || People : tab === 'dates' ? MyDates : Home, view = !admin && nav.view;
     /* بطاقة درس أو موعد انحذف أو انخفى: ما في شي ينفتح */
-    const q = admin && nav.card ? W.parts(nav.card) : {}, card = q.l && q.p ? nav.card : '', slot = admin && nav.slot && (!nav.slot.id || W.ses.some((x) => x.id === nav.slot.id)) ? nav.slot : null, over = card || (admin && (nav.pull || (narrow && nav.side))) || slot || nav.pic || (!admin && nav.ask) || (view && (nav.zoom || nav.draw || nav.send));
+    const q = admin && nav.card ? W.parts(nav.card) : {}, card = q.l && q.p ? nav.card : '', slot = admin && nav.slot && (!nav.slot.id || W.ses.some((x) => x.id === nav.slot.id)) ? nav.slot : null, gone = admin && S.people.some((x) => x.id === nav.gone && x.on === false) ? nav.gone : '', over = card || gone || (admin && (nav.pull || (narrow && nav.side))) || slot || nav.pic || (!admin && nav.ask) || (view && (nav.zoom || nav.draw || nav.send));
     document.documentElement.classList.toggle('lock', !!over);
     const bdg = (b) => b > 0 && html`<span class="bdg" title="بانتظارك">${b}</span>`;
     return html`<div class=${'app' + (phone ? ' is-ph' : '') + (view ? ' in-view' : '') + (s.busy ? ' is-busy' : '')}>
@@ -109,6 +109,7 @@ class App extends Component {
       ${view ? html`<${View} key=${nav.view} X=${X} k=${nav.view} />` : h(screen, X)}
       ${card && !nav.pull && html`<${Card} key=${card} X=${X} k=${card} />`}
       ${slot && html`<${Slot} key=${slot.id || slot.day || slot.t || 'new'} X=${X} slot=${slot} />`}
+      ${gone && html`<${Gone} key=${gone} X=${X} id=${gone} />`}
       ${admin && nav.pull && html`<${Pull} key=${nav.pull.join()} X=${X} ks=${nav.pull} />`}
       ${nav.pic && html`<${Look} key=${nav.pic} X=${X} id=${nav.pic} />`}
       ${!admin && nav.ask && html`<${Ask} X=${X} />`}

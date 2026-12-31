@@ -172,7 +172,7 @@ textarea.in{display:block;line-height:1.6;resize:vertical}
 .se li{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--soft)}
 .se li:last-child{padding-bottom:0}
 .tag{display:inline-flex;align-items:center;padding:2px 11px;border-radius:30px;font-size:16px;font-weight:700;line-height:1.5;background:var(--nt);color:var(--navy);white-space:nowrap}
-.tag.rd{background:var(--rdt);color:var(--rd)}.tag.or{background:var(--ort);color:#8F3500}.tag.gr{background:var(--grt);color:var(--gr)}.tag.no{background:#F1ECE1;color:#5A5650}
+.tag.rd{background:var(--rdt);color:var(--rd)}.tag.or{background:var(--ort);color:#8F3500}.tag.gr{background:var(--grt);color:var(--gr)}.tag.gy{background:#F1ECE1;color:#5A5650}
 .src{display:flex;align-items:center;gap:14px;padding:14px 20px;background:#fff;border:1.5px dashed var(--nl);border-radius:14px}
 
 /* الأستاذ */
@@ -307,6 +307,9 @@ bdi{unicode-bidi:isolate}
 .form{padding:22px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}.form .row{gap:12px}
 .picks{display:flex;flex-direction:column;gap:8px;padding-top:8px}.chip.small{min-height:44px;padding:4px 14px}
 .nm.acn{flex:1 1 260px}.app .un{font-weight:500;font-size:16px}
+.lr.ac{gap:4px}.lr.ac>.row:first-child{align-items:center}.ac>.row:first-child .lnk{min-height:36px}.is-ph .ac>.row:first-child .lnk{min-height:44px}
+/* حذف حساب: سؤال قصير، فعالموبايل بطاقة بالنص مو صفحة كاملة */
+.app .lnk.red,.app .btn.gh.red{color:var(--rd)}.modal.gone{width:480px}.is-ph .modal.gone{width:calc(100% - 32px);height:auto;margin:auto;border-radius:18px;padding:20px}.gone .act .btn{flex:1 1 auto}
 .danger{border-top:1px solid var(--soft);padding-top:8px}
 .app .danger .lnk{color:var(--rd)}
 .in.ro{background:#FBF8F2}
@@ -357,7 +360,7 @@ bdi{unicode-bidi:isolate}
 .is-ph .modal.slot{gap:16px}
 
 /* الكتابة بالصوت: أحمر وعم ينبض طول ما الميكروفون شغّال */
-.nbox>.btn.mic{align-self:stretch}.app .btn.rec{background:var(--rd);color:#fff}.app .btn.rec:hover,.app .btn.rec:disabled:hover{background:#B34437}
+.nbox>.btn.mic{align-self:stretch}.app .btn.rec,.app .btn.red:not(.gh){background:var(--rd);color:#fff}.app .btn.red:not(.gh):hover,.app .btn.rec:hover,.app .btn.rec:disabled:hover{background:#B34437}
 .btn.rec i{width:12px;height:12px;border-radius:50%;background:#fff;animation:bt 1.2s ease-in-out infinite}@keyframes bt{50%{opacity:.35;transform:scale(.7)}}
 .app .in.hear{border-color:var(--rd);box-shadow:0 0 0 3px var(--rdt)}
 .tip{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:12px;background:var(--nt)}.tip svg{flex:none;margin-top:3px;color:var(--navy2)}

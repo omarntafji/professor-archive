@@ -28,7 +28,7 @@ function seed() {
   return { people, work: Object.values(work), jobs, auto: true, notes, sessions: ses, films, names: heard };
 }
 
-const DB = seed(); let who = null; const ab = (i) => 'bdfhkmnrst'[i % 10], PW = {}; DB.people.forEach((p, i) => { PW[p.id] = `${ab(i)}a${ab(i + 3)}${2 + (i % 8)}-${ab(i + 5)}o${ab(i + 7)}-${234 + i * 37}`; });     // كلمات سر أمثلة
+const DB = seed(); let who = null, made = 0; const ab = (i) => 'bdfhkmnrst'[i % 10], PW = {}; DB.people.forEach((p, i) => { PW[p.id] = `${ab(i)}a${ab(i + 3)}${2 + (i % 8)}-${ab(i + 5)}o${ab(i + 7)}-${234 + i * 37}`; });     // كلمات سر أمثلة
 const J = (x) => JSON.parse(JSON.stringify(x));
 const row = (t, l) => { let w = DB.work.find((x) => x.t === t && x.l === l); if (!w) DB.work.push(w = { t, l, ready: null, ok: null, film: 0 }); return w; };
 function state() {
@@ -59,7 +59,8 @@ const DO = {
   subjects_set: ({ teacher, subjects }) => { const p = DB.people.find((x) => x.id === teacher), old = p.subjects; p.subjects = subjects.map((s) => old.find((o) => o.s === s) || { s, slot: Math.max(0, ...DB.people.flatMap((x) => x.subjects.filter((z) => z.s === s).map((z) => z.slot))) + 1, due: null, since: today() }); },
   device_on: ({ phone }) => { const p = DB.people.find((x) => x.id === who); if (p && phone) p.phone = true; },
   person_on: ({ teacher, value }) => { DB.people.find((p) => p.id === teacher).on = value; },
-  person_new: ({ name, username, password, subjects }) => { if (DB.people.some((p) => p.username === username)) throw { code: 'taken' }; const id = 'n' + DB.people.length; DB.people.push({ id, name, username, on: true, phone: false, subjects: [] }); DO.subjects_set({ teacher: id, subjects }); PW[id] = password; return { id }; },
+  person_delete: ({ teacher }) => { const p = DB.people.find((x) => x.id === teacher); if (!p) throw { code: 'gone' }; if (p.on) throw { code: 'still-on' }; ['work', 'notes', 'sessions', 'films', 'jobs'].forEach((k) => { DB[k] = DB[k].filter((x) => x.t !== teacher); }); DB.people = DB.people.filter((x) => x !== p); delete PW[teacher]; },
+  person_new: ({ name, username, password, subjects }) => { if (DB.people.some((p) => p.username === username)) throw { code: 'taken' }; const id = 'n' + ++made; DB.people.push({ id, name, username, on: true, phone: false, subjects: [] }); DO.subjects_set({ teacher: id, subjects }); PW[id] = password; return { id }; },
   person_password: ({ id, password }) => { PW[id] = password; },
   session_put: ({ id, teacher, day, start_at, end_at, room, came }) => { const x = { t: teacher, d: day, a: start_at, b: end_at, r: room, came }, old = DB.sessions.find((s) => s.id === id); if (id && !old) throw { code: 'gone' }; if (old) Object.assign(old, x); else DB.sessions.push(Object.assign({ id: Math.max(0, ...DB.sessions.map((s) => s.id)) + 1, note: '' }, x)); },
   session_delete: ({ id }) => { DB.sessions = DB.sessions.filter((s) => s.id !== id); },
