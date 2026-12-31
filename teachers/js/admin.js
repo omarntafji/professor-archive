@@ -1,7 +1,7 @@
 /* شاشات الأدمن: الأساتذة، صفحة الأستاذ، الدروس، المواعيد، الحسابات، وبطاقة الدرس وسحب الملاحظات */
 import { html, useEffect, useRef, useState } from './lib.js';
 import { I, T, St, Book, Bar, Seg, Dialog, copy, count } from './ui.js';
-import { cnt, obl, C, time, hours, room, h12, plus, sat } from './words.js';
+import { cnt, obl, C, time, hours, room, h12, plus, sat, letter } from './words.js';
 import { nb, uniq, STN } from './model.js';
 import { Pics } from './pic.js';
 import { Setup, PushLine } from './device.js';
@@ -225,7 +225,6 @@ export function Slot({ X, slot }) {
 
 const pass = () => { const r = (s, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => s[x % s.length]).join(''); return r('bdfhkmnrst', 1) + r('aeou', 1) + r('bdfhkmnrst', 1) + r('23456789', 1) + '-' + r('bdfhkmnrst', 1) + r('aeou', 1) + r('bdfhkmnrst', 1) + '-' + r('23456789', 3); };
 /* بتروح مع بيانات الدخول: التطبيق أول، وكيف بيبعت ملاحظاتو */
-const HOW = '\n\nافتح الرابط من هاتفك وسجّل الدخول، ثم ثبّت التطبيق وفعّل الإشعارات كما يظهر لك. من دون ذلك لا يصلك إشعار بالدروس الجديدة ولا بمواعيد التصوير.\nعند مراجعة أي درس، اكتب ملاحظاتك على كل الشرائح أولاً، أو قلها بصوتك لتُكتب، ثم أرسلها كلها بضغطة واحدة.';
 /* أسماء مكتوبة بسجل المصوّرين وما إلها حساب بنفس الاسم. الموقع بيعرف منو مين حضر، وكم درس بقي لكل أستاذ */
 function Names({ X }) {
   const { W } = X, all = W.S.names || [], free = all.filter((n) => !n.t).length; if (!all.length) return null;
@@ -254,10 +253,12 @@ export function Accounts(X) {
     setPw((o) => Object.assign({}, o, { [S.id]: p })); setF({ n: '', u: '', p: pass() }); setMade({ id: S.id, username: u }); setMsg('أُنشئ حساب ' + n + '. أرسل إليه الرابط وكلمة المرور:'); X.go({ picks: [] }, 'same');
   };
   const reset = async (p) => { if (sure !== 'pw' + p.id) { setSure('pw' + p.id); return; } setSure(''); const x = pass(); if (await X.act('person_password', { id: p.id, password: x }, 'أُنشئت كلمة مرور جديدة. أرسلها إلى الأستاذ.')) setPw((o) => Object.assign({}, o, { [p.id]: x })); };
-  const send = async (p) => { X.say(await copy('هذا حسابك على موقع متابعة تصوير المنهاج التفاعلي:\n' + X.home + '\nاسم المستخدم: ' + p.username + '\nكلمة المرور: ' + pw[p.id] + HOW) ? 'نُسخت بيانات الدخول. أرسلها إلى الأستاذ.' : 'تعذّر النسخ. انسخها يدوياً.'); };
+  const send = async (p) => { X.say(await copy(letter(X.home, p.username, pw[p.id])) ? 'نُسخت بيانات الدخول. أرسلها إلى الأستاذ.' : 'تعذّر النسخ. انسخها يدوياً.'); };
+  /* كلمة السر لحالها، بلا ولا حرف معها: صعب عالأستاذ ينسخها من جوّا الرسالة (طلب الأدمن 31/12/2026) */
+  const only = async (p) => { X.say(await copy(pw[p.id]) ? 'نُسخت كلمة المرور وحدها. أرسلها في رسالة منفصلة.' : 'تعذّر النسخ. انسخها يدوياً.'); };
   const stop = async (p, value) => { if (!value && sure !== p.id) { setSure(p.id); return; } setSure(''); if (await X.act('person_on', { teacher: p.id, value }, value ? 'أُعيد تفعيل الحساب.' : 'أُوقف الحساب، وبياناته كلها محفوظة.') && nav.edit === p.id) X.go({ edit: '', picks: [] }, 'same'); };
   const secret = (p) => (pw === null ? html`<span class="cred mut">كلمة المرور: …</span>` : pw === false ? html`<span class="cred mut">تعذّر تحميل كلمة المرور. <button type="button" class="lnk" onClick=${load}>إعادة المحاولة</button></span>`
-    : html`<span class="cred">${pw[p.id] ? html`كلمة المرور <span class="tag ltr">${pw[p.id]}</span>` : html`<span class="mut">كلمة المرور غير محفوظة.</span>`}<button type="button" class="lnk" aria-label=${(sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة') + ': كلمة مرور ' + p.name} onClick=${() => reset(p)}>${sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة'}</button></span>`);
+    : html`<span class="cred">${pw[p.id] ? html`كلمة المرور <span class="tag ltr">${pw[p.id]}</span>${sure !== 'pw' + p.id && html`<button type="button" class="lnk" aria-label=${'نسخ كلمة المرور: ' + p.name} onClick=${() => only(p)}>${I('copy')}نسخ</button>`}` : html`<span class="mut">كلمة المرور غير محفوظة.</span>`}<button type="button" class="lnk" aria-label=${(sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة') + ': كلمة مرور ' + p.name} onClick=${() => reset(p)}>${sure === 'pw' + p.id ? 'تأكيد التغيير' : pw[p.id] ? 'تغيير' : 'إنشاء كلمة جديدة'}</button></span>`);
   const Row = (p) => { const on = p.on !== false, s = sure === p.id; return html`<div class="lr two2 ac" key=${p.id}>
     <div class="row sp"><b class="big">${T(p.name)} <span class="mut ltr un">${p.username}</span></b>${on ? html`<button type="button" class=${'lnk nw' + (s ? ' red' : '')} aria-label=${(s ? 'تأكيد الإيقاف: ' : 'إيقاف الحساب: ') + p.name} onClick=${() => stop(p, false)}>${s ? 'تأكيد الإيقاف' : 'إيقاف الحساب'}</button>` : html`<span class="tag gy">موقوف</span>`}</div>
     <div class="row wrapy sp"><span class="nm acn">${on && secret(p)}<small>${byG(p.subjects.map((x) => x.s))}</small>${!on ? html`<small>لا يستطيع الدخول الآن، وبياناته كلها محفوظة.</small>` : typeof p.phone === 'boolean' && html`<small class=${p.phone ? '' : 'late'}>${p.phone ? 'التطبيق مفعّل على هاتفه' : NOAPP}</small>`}</span>
@@ -272,7 +273,7 @@ export function Accounts(X) {
         ${uniq(shown.map((x) => x.g)).map((g) => html`<div class="picks"><span class="mut">${g}</span><div class="chips">${shown.filter((x) => x.g === g).map((x) => { const on = picks.includes(x.id); return html`<button type="button" class="chip small" key=${x.id} aria-pressed=${on ? 'true' : 'false'} onClick=${() => { setMsg(''); setMade(null); X.go({ picks: on ? picks.filter((y) => y !== x.id) : picks.concat([x.id]) }, 'same'); }}>${Book(nb(x), 'sm')}${x.n}</button>`; })}</div></div>`)}</div>
       <div class="act"><button type="button" class="btn grow2" onClick=${save}>${ed ? 'حفظ المواد' : 'إنشاء الحساب'}</button>${ed && html`<button type="button" class="btn gh" onClick=${() => X.go({ edit: '', picks: [] }, 'same')}>إلغاء</button>`}</div>
       <p role="status" class="mut">${msg || (picks.length ? 'المواد المختارة: ' + byG(picks) + '.' + (ed ? '' : ' إذا كان للأستاذ حساب، فاضغط «المواد» بجانب اسمه.') : 'لا يرى الأستاذ إلا دروس موادّه.')}</p>
-      ${made && html`<div class="act"><button type="button" class="btn" onClick=${() => send(made)}>${I('copy')}نسخ بيانات الدخول</button></div>`}
+      ${made && html`<div class="act"><button type="button" class="btn" onClick=${() => send(made)}>${I('copy')}نسخ بيانات الدخول</button><button type="button" class="btn gh" onClick=${() => only(made)}>${I('copy')}نسخ كلمة المرور</button></div>`}
     </section>
     <section class="blk"><div><h2>كل الحسابات</h2>${W.S.people.length > 0 && html`<p class="mut">تظهر كلمات المرور لك وحدك.</p>`}</div>
       ${!W.S.people.length && html`<p class="card pc mut">لا توجد حسابات بعد.</p>`}

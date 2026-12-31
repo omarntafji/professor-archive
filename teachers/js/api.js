@@ -32,11 +32,13 @@ async function withToken(f) {
 /* أخطاء السيرفر: التابع بيرمي كلمة وحدة (off, open-notes, taken…) والموقع بيترجمها */
 const word = (e) => { const m = e.body && (e.body.message || e.body.error || e.body.msg); return e.code === 'refused' && /^[a-z-]{2,20}$/.test(m || '') ? err(m) : e; };
 
+/* النسخ من واتساب أحياناً بيجيب معو علامات اتجاه ما بتبيّن: بتنشال من الطرفين متل الفراغ */
+const bare = (s) => s.replace(/^[\s\u200b-\u200f\u202a-\u202e\u2060-\u2069]+|[\s\u200b-\u200f\u202a-\u202e\u2060-\u2069]+$/g, '');
 const VIA = { person_new: 1, person_password: 1, setup: 1, device_hello: 1 };
 export const live = {
   kind: 'live', has: () => !!read(),
   async login(u, p) {
-    try { keepSession(await ask('/auth/v1/token?grant_type=password', { body: { email: u.trim().toLowerCase() + '@' + DOMAIN, password: p.trim() } })); }
+    try { keepSession(await ask('/auth/v1/token?grant_type=password', { body: { email: bare(u).toLowerCase() + '@' + DOMAIN, password: bare(p) } })); }
     catch (e) { throw e.code === 'refused' ? err(e.status === 429 ? 'slow' : 'wrong') : e; }
   },
   async logout() { const s = read(); save(null); if (s) try { await ask('/auth/v1/logout?scope=local', { token: s.a, ms: 6000 }); } catch (e) { /* خرج من هالجهاز، وهاد المهم */ } },

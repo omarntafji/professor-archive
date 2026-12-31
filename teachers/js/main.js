@@ -1,7 +1,7 @@
 /* التشغيل: البيانات، التنقّل (وزر الرجوع بالموبايل)، والراس والقائمة */
 import { html, render, Component, h } from './lib.js';
 import { I, count } from './ui.js';
-import { today } from './words.js';
+import { today, fromLetter } from './words.js';
 import { library, world, COL } from './model.js';
 import { ARCHIVE, API } from './config.js';
 import { live } from './api.js';
@@ -124,12 +124,13 @@ class Login extends Component {
   constructor() { super(); this.state = { u: '', p: '', eye: false }; }
   render({ app, msg, busy }, { u, p, eye }) {
     const go = (e) => { e.preventDefault(); if (!DEMO && (!u.trim() || !p.trim())) { app.setState({ msg: 'أدخل اسم المستخدم وكلمة المرور.' }); return; } app.login(u || 'phys.a', p); };
+    const put = (k) => (e) => this.setState(fromLetter(e.target.value) || { [k]: e.target.value });      // لزق رسالة بيانات الدخول كلها: الخانتين بينعبّو سوا
     const as = (x) => async () => { demo.enter(x); app.put(await demo.call('my_state')); app.setState({}, () => app.enter()); };
     return html`<div class="app"><main class="login">${Shelf()}<form class="card lc" onSubmit=${go}>
       <img src="icons/face.png" alt="بروفيسور" height="104" />
       <h1>متابعة تصوير المنهاج التفاعلي</h1>
-      <div class="f"><label for="u">اسم المستخدم</label><input id="u" name="username" class="in ltr" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value=${u} onInput=${(e) => this.setState({ u: e.target.value })} /></div>
-      <div class="f"><label for="p">كلمة المرور</label><div class="pw"><input id="p" name="password" class="in ltr" type=${eye ? 'text' : 'password'} autocomplete="current-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${(e) => this.setState({ p: e.target.value })} /><button type="button" class="ic flat" aria-label=${eye ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed=${eye ? 'true' : 'false'} onClick=${() => this.setState({ eye: !eye })}>${I('eye')}</button></div></div>
+      <div class="f"><label for="u">اسم المستخدم</label><input id="u" name="username" class="in ltr" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value=${u} onInput=${put('u')} /></div>
+      <div class="f"><label for="p">كلمة المرور</label><div class="pw"><input id="p" name="password" class="in ltr" type=${eye ? 'text' : 'password'} autocomplete="current-password" autocapitalize="none" spellcheck="false" value=${p} onInput=${put('p')} /><button type="button" class="ic flat" aria-label=${eye ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed=${eye ? 'true' : 'false'} onClick=${() => this.setState({ eye: !eye })}>${I('eye')}</button></div></div>
       <button type="submit" class="btn wide" disabled=${!!busy}>${busy ? 'جارٍ الدخول…' : 'دخول'}</button>
       <p role="alert" class="late">${msg}</p>
       ${DEMO && html`<div class="try"><span class="mut">للتجربة:</span><button type="button" class="lnk" onClick=${as('L')}>الدخول بحساب أستاذ</button><button type="button" class="lnk" onClick=${as('admin')}>الدخول بحساب الإدارة</button></div>`}

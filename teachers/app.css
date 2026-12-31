@@ -399,7 +399,7 @@ bdi{unicode-bidi:isolate}
 @media (max-height:700px){.login{justify-content:flex-start;padding-top:24px}.lc>img{height:76px}}
 @media (prefers-reduced-motion:reduce){.spin,.load{animation-duration:2.4s}.btn.rec i{animation:none}}
 @media print{.top,.tabs,.toast,.strip,.deck{display:none}}
-.cred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.cred .tag{font-size:17px;letter-spacing:.02em;user-select:all}.app .cred .lnk{min-height:36px}.is-ph .cred .lnk{min-height:44px}
+.cred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.cred .tag{font-size:17px;letter-spacing:.02em;user-select:all}.app .cred .lnk{min-height:36px}.is-ph .cred .lnk{min-height:44px}.is-ph .cred{gap:2px 4px}.is-ph .cred svg{display:none}.is-ph .cred .tag{font-size:16px;padding-inline:8px}.is-ph .cred .lnk{padding-inline:3px}.is-ph .ac .act{gap:8px}.is-ph .ac .act .btn{padding-inline:15px}
 
 /* سجل المصوّرين: الأسماء بلا حساب */
 .in.pk{flex:0 1 270px;width:auto;min-width:0;max-width:100%;padding-inline:12px;cursor:pointer}
