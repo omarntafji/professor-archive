@@ -389,6 +389,8 @@ body{
 .sl[data-lab="dist"] .katex-display{font-size:.86em}
 /* خط الجذر بقدّ الرقم اللي تحتو بالرسمات الصغيرة */
 .figp .katex svg{position:absolute;height:inherit}
+/* عمود معبّى: نقطتين ياء «النهائي» ما بيوصلو لسطر الدورة تحت */
+.col[data-tight] .ttl:has(~.tagx){margin-bottom:18px}
 </style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
    انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
    هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
@@ -1012,12 +1014,13 @@ body{
 window.V3 = (() => {
   'use strict';
   const { el, mx, LABS, tween, ease } = K;
-  const CALM = !!window.__V3calm;                                                                                    // مادة الأشعة: ألوان «مقدمة الوحدة الأولى» (12s-math-0). نفسهن بـ space3d.py
-  const COL = CALM ? { or: '#A7CBF2', ye: '#A8D5BF', gr: '#EFC985', cy: '#F0BFAF', la: '#C9BDF0', wh: '#F6F2E8', re: '#F4747E', bl: '#A9B5DA' }
-    : { cy: '#6FC9F7', ye: '#FFD23F', or: '#FF7A1F', gr: '#4FE39A', la: '#CDB4FF', wh: '#EAF0FF', re: '#FF6B7E', bl: '#8FB4FF' }, MK = CALM ? 'gr' : 'ye';      // MK: علامات التساوي والزوايا
+  /* ألوان «مقدمة الوحدة الأولى» (12s-math-0) الهادية، والرقم من build.py: 1 مادة الأشعة (الحرف دور) · 2 الجبر والتحليل (كل حرف بلونو، بس أهدى، والرسم كلو بلا لمعة). نفسهن بـ space3d.py */
+  const CALM = +window.__V3calm || 0, COL = CALM === 1 ? { or: '#A7CBF2', ye: '#A8D5BF', gr: '#EFC985', cy: '#F0BFAF', la: '#C9BDF0', wh: '#F6F2E8', re: '#F4747E', bl: '#A9B5DA' }
+    : CALM ? { cy: '#A7CBF2', ye: '#EFC985', or: '#F0BFAF', gr: '#A8D5BF', la: '#C9BDF0', wh: '#F6F2E8', re: '#F4747E', bl: '#A9B5DA' }
+    : { cy: '#6FC9F7', ye: '#FFD23F', or: '#FF7A1F', gr: '#4FE39A', la: '#CDB4FF', wh: '#EAF0FF', re: '#FF6B7E', bl: '#8FB4FF' }, MK = CALM === 1 ? 'gr' : 'ye';      // MK: علامات التساوي والزوايا
   const LET = { o: 'or', y: 'ye', c: 'cy', g: 'gr', v: 'la', r: 're', w: 'wh', b: 'bl' };
   /* 'o:AB + ½ y:BF = g:AF' ← LaTeX ملوّن. حرفين كبار: شعاع بسهم طويل. حرف صغير بعد لون: شعاع بسهم قصير */
-  const LT = CALM ? { o: '#2B63AE', y: '#3F7A5E', g: '#94691A', c: '#A3614C', v: '#6550A3', r: '#C9304B', b: '#6C7394' } : { o: '#D9530B', y: '#A06F00', c: '#1577B5', g: '#0B8A4C', v: '#6A45B0', r: '#C9304B', b: '#2F5FD0' };      // نفس الألوان أغمق، للكتابة عالورق (w)
+  const LT = CALM === 1 ? { o: '#2B63AE', y: '#3F7A5E', g: '#94691A', c: '#A3614C', v: '#6550A3', r: '#C9304B', b: '#6C7394' } : CALM ? { c: '#2B63AE', y: '#94691A', o: '#A3614C', g: '#3F7A5E', v: '#6550A3', r: '#C9304B', b: '#6C7394' } : { o: '#D9530B', y: '#A06F00', c: '#1577B5', g: '#0B8A4C', v: '#6A45B0', r: '#C9304B', b: '#2F5FD0' };      // نفس الألوان أغمق، للكتابة عالورق (w)
   const f0 = (s, pal) => s.replace(/½/g, '\\tfrac12').replace(/(?:([oycgvrwb]):)?([A-Z]\d?'?)([A-Z]\d?'?)(?![A-Za-z}])|([oycgvrwb]):([a-z])(?![a-z])/g, (m, c, a, b, c2, u) => { const sub1 = (z) => z.replace(/(\d)/, '_$1'), t = u ? `\\vec{${u === 'i' ? '\\imath' : u === 'j' ? '\\jmath' : u}}` : `\\overrightarrow{${sub1(a)}${sub1(b)}}`, k = c || c2; return k && k !== 'w' ? `\\textcolor{${pal ? pal[k] : COL[LET[k]]}}{${t}}` : t; }), f = (s, pal) => s.split(/(\\textcolor\{#\w{6}\}|[oycgvrwb]?«[^»]*»)/).map((z, i) => { const m = i % 2 && /^([oycgvrwb]?)«([^»]*)»$/.exec(z); return !(i % 2) ? f0(z, pal) : !m ? z : m[1] && m[1] !== 'w' ? `\\textcolor{${pal ? pal[m[1]] : COL[LET[m[1]]]}}{${m[2]}}` : m[2]; }).join(''), w = (s) => f(s, LT);
   const col = (c) => COL[c] || COL[LET[c]] || c || COL.wh, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], mid3 = (p, q, t = .5) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)];
@@ -1181,7 +1184,7 @@ window.V3 = (() => {
     };
     /* خط قياس موازي للقطعة، ببعد off بكسل عنها (سالب: للطرف التاني)، وبنصو صيغة t أو كلمة w */
     S.span = (p, r, x = {}) => {
-      const a = P(p), b = P(r), g = el('g', {}, G.ln), C = col(x.c || (CALM ? MK : 'cy')), k = fig ? .75 : 1, l = [0, 1, 2].map(() => seg(g, C, 3.6 * k)), t = el('g', {}, G.lab), off = x.off || 46, fs = x.size || (fig ? 40 : 44); let tw = 0;
+      const a = P(p), b = P(r), g = el('g', {}, G.ln), C = col(x.c || (CALM === 1 ? MK : 'cy')), k = fig ? .75 : 1, l = [0, 1, 2].map(() => seg(g, C, 3.6 * k)), t = el('g', {}, G.lab), off = x.off || 46, fs = x.size || (fig ? 40 : 44); let tw = 0;
       if (x.t) { tw = (x.lw || 2.6) * fs; const z = mx(t, 0, 0, f(x.t), { size: fs, w: 520, h: 130 }); z.querySelectorAll('.katex').forEach((q2) => { q2.style.color = C; }); } else if (x.w) { tw = x.w.length * .47 * fs; el('text', { x: 0, y: f1(fs * .34), 'text-anchor': 'middle', class: 'ar v3n', style: `font:700 ${fs * .86}px Taj;fill:${C};paint-order:stroke;stroke:#101A55;stroke-width:9px;stroke-linejoin:round` }, t).textContent = x.w; }
       const h = H0({ els: [g, t], c: C, dur: 1, paint(m) {
         if (!vis(h)) return; const A = prj(m, a), B = prj(m, b), d = [B[0] - A[0], B[1] - A[1]], z = Math.hypot(...d) || 1, u = [d[0] / z, d[1] / z], n = [-u[1] * off, u[0] * off], M = [(A[0] + B[0]) / 2 + n[0], (A[1] + B[1]) / 2 + n[1]], q2 = z / 2 * h.e, X = [M[0] - u[0] * q2, M[1] - u[1] * q2], Y = [M[0] + u[0] * q2, M[1] + u[1] * q2], w = [-u[1] * 13 * k, u[0] * 13 * k];
@@ -1205,7 +1208,7 @@ window.V3 = (() => {
     /* ---------- كرة، ودائرة بالفراغ، ومربّع على ضلع ---------- */
     /* كرة مركزها p ونصف قطرها r: جسم شفّاف مضوّى ومحيطو وخط استواها (اللي من ورا مقطّع). eq: false بلا استواء، op: خفّتها، r0: بتكبر من نصف قطر تاني، from: بتمشي من مركز تاني */
     S.ball = (p, r, x = {}) => {
-      const a = P(p), fr = x.from && P(x.from), c = x.c || (CALM ? 'or' : 'cy'), C = col(c), k = fig ? .75 : 1, id = 'v3o-' + c.replace('#', ''), D = document.querySelector('#gdefs defs'), op = x.op == null ? 1 : x.op;
+      const a = P(p), fr = x.from && P(x.from), c = x.c || (CALM === 1 ? 'or' : 'cy'), C = col(c), k = fig ? .75 : 1, id = 'v3o-' + c.replace('#', ''), D = document.querySelector('#gdefs defs'), op = x.op == null ? 1 : x.op;
       if (D && !document.getElementById(id)) { const g = el('radialGradient', { id, cx: .36, cy: .3, r: .8 }, D); [[0, '#FFFFFF', .5], [.28, tint(C, '#FFFFFF', .3), .26], [.76, tint(C, '#16206B', .55), .26], [1, tint(C, '#0A1138', .45), .6]].forEach(([o2, s, q]) => el('stop', { offset: o2, 'stop-color': s, 'stop-opacity': q }, g)); }
       const gB = el('g', {}, G.bk), gE = el('g', {}, G.ln), b = el('circle', { fill: `url(#${id})` }, gB), rim = el('circle', { fill: 'none', stroke: C, 'stroke-width': (x.w || 3.4) * k, 'stroke-opacity': .9 }, gE);
       const cen = (e) => (fr ? mid3(fr, a, e) : a), rad = (e) => (fr && x.r0 == null ? r : lerp(x.r0 == null ? r * .4 : x.r0, r, e)), h = H0({ els: [gB, gE], c: C, dur: x.dur || 1.1, a, paint(m) { if (!vis(h)) return; const q2 = prj(m, cen(h.e)), R2 = f1(rad(h.e) * m.s), v = (fr || x.r0 != null ? 1 : clamp(h.e * 1.6)) * h.k * op; [b, rim].forEach((z) => at(z, { cx: f1(q2[0]), cy: f1(q2[1]), r: R2 })); gB.style.opacity = gE.style.opacity = v; } });
@@ -1393,7 +1396,7 @@ window.V3 = (() => {
     };
   }
 
-  return { scene, panel, space, f, w, num, tri, arrow, COL, INK: LT, tint };
+  return { scene, panel, space, f, w, num, tri, arrow, COL, INK: LT, tint, CALM };
 })();
 
 /* رسمات «المسافة في الفراغ». كلها من V3 بالإحداثيات الحقيقية: a أزرق، b مريمي، c وردي، ON خزامي، والطول المطلوب دهبي.
