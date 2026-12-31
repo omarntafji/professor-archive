@@ -19,7 +19,7 @@ const TIP = {
   none: PHONE ? 'تعذّرت الكتابة بالصوت على هذا الهاتف. اضغط داخل المربع، ثم اضغط زر الميكروفون في لوحة المفاتيح، وتكلّم.' : 'تعذّرت الكتابة بالصوت في هذا المتصفّح. افتح الموقع في «كروم».',
   ask: 'لتكتب بصوتك، اضغط الزر من جديد، ثم اسمح باستعمال الميكروفون.',
   denied: 'الميكروفون محظور لهذا الموقع. اسمح به من إعدادات المتصفّح' + (PHONE ? '، أو استعمل زر الميكروفون في لوحة المفاتيح.' : '، ثم أعد المحاولة.'),
-  mic: 'تعذّر الوصول إلى الميكروفون. تأكد من أن تطبيقاً آخر لا يستعمله، ثم أعد المحاولة.',
+  mic: 'تعذّر الوصول إلى الميكروفون. تأكد من ' + (PHONE ? 'أن تطبيقاً آخر لا يستعمله' : 'أنه موصول بالجهاز') + '، ثم أعد المحاولة.',
   net: 'تحتاج الكتابة بالصوت إلى الإنترنت. تأكد من الاتصال، ثم أعد المحاولة.',
   quiet: 'لم يُسمع أي كلام. اضغط الزر، ثم تكلّم قرب الميكروفون.',
   full: 'بلغت الملاحظة أقصى طول لها.'
@@ -51,8 +51,8 @@ function listen(text, put, state) {
       clearTimeout(tm); quiet = cur ? 0 : quiet + 1; base = add(base, cur); cur = '';
       if (end || err === 'aborted' || document.hidden) quit(); else if (err === 'network') quit('net'); else if (err === 'language-not-supported') next();
       else if (err === 'audio-capture') { if (again++) quit('mic'); else after(700, go); }
-      /* كروم بيقول «ممنوع» كمان إذا الخدمة مشغولة، فمنسأل عن الإذن نفسو */
-      else if (/not-allowed$/.test(err)) allowed().then((p) => { if (dead) return; if (p === 'denied') quit('denied'); else if (p === 'prompt') quit('ask'); else if (again++) quit('none'); else after(700, go); });
+      /* كروم بيقول «ممنوع» كمان إذا الخدمة مشغولة، أو إذا اللابتوب بلا ميكروفون. فمنسأل عن الإذن نفسو */
+      else if (/not-allowed$/.test(err)) allowed().then((p) => { if (dead) return; if (p === 'denied') quit('denied'); else if (p === 'prompt') quit('ask'); else if (again++) quit(PHONE ? 'none' : 'mic'); else after(700, go); });
       else if (quiet > 1) quit(base === text ? 'quiet' : ''); else go();
     };
     after(ASK, () => quit('ask')); try { r.start(); } catch (e) { quit('none'); }      // أول مرة بيطلع سؤال الإذن، فمننطر جوابو
