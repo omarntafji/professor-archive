@@ -18,8 +18,11 @@ S = {s['id']: s for s in load('subjects')}; used = set()
 for s in S.values():
     for k in ('name', 'grade', 'c', 'order', 'sec'):
         if k not in s: bad.append(f"المادة {s['id']}: ناقص {k}")
-for l in load('lessons'):
-    if l.get('subject') not in S: bad.append(f"الدرس {l['id']}: المادة {l.get('subject')} مو موجودة")
+X = load('files') if os.path.exists(os.path.join(ROOT, 'data', 'files.json')) else []                          # ملفات بلا مادة: بتبيّن بـ «آخر الدروس» بس
+for l in X:
+    if l.get('sec') not in ('bac', 'trans') or not l.get('c') or 'subject' in l: bad.append(f"الملف {l['id']}: بدّو sec وc، وبلا subject")
+for l in load('lessons') + X:
+    if l not in X and l.get('subject') not in S: bad.append(f"الدرس {l['id']}: المادة {l.get('subject')} مو موجودة")
     F = [l['f']] if l.get('f') else [x['u'] for x in (((l.get('p') or {}).get('slides') or {}).get('files') or []) if x.get('u')]                     # السجل القديم (قبل 23/12 المسا) إلو p
     if not F: bad.append(f"الدرس {l['id']}: بلا ملف")
     for f in F:
