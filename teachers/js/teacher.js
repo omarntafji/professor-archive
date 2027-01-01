@@ -132,7 +132,7 @@ function Lesson({ X, k, l }) {
   /* نافذة الإرسال بتتسكّر أول، وبعدها منروح عالشريحة: الرجوع بيرجّع الصفحة لمكانها القديم */
   const want = useRef(null); useEffect(() => { if (!nav.send && want.current !== null) { const i = want.current; want.current = null; jump(i); } }, [nav.send]);
   const onward = () => { jump(n + 1); if (!X.phone) setTimeout(() => { const e = document.getElementById('note'); if (e) e.focus(); }, 30); };
-  const hint = D.list.length ? 'أكمل كل ملاحظاتك، ثم أرسلها معاً.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.';
+  const hint = D.list.length ? 'أكمل كل ملاحظاتك، ثم أرسلها معاً.' : z[0] === 'ready' ? (notes.some((x) => x.fixed) ? { kept: 'راجعت الإدارة ملاحظاتك، وبقي الملف كما هو.', some: 'عُدّل الملف، وبقي بعض ملاحظاتك بلا تعديل. راجعه ثم اعتمده.' }[W.howOf(k)] || 'عُدّل الملف وفق ملاحظاتك. راجعه ثم اعتمده.' : 'إذا كان الملف مناسباً فاعتمده.') : z[0] === 'fix' ? 'ملاحظاتك قيد التعديل. بعد تعديلها يمكنك اعتماد الملف.' : 'اعتمدت هذا الملف. إرسال ملاحظة جديدة يعيده إلى التعديل.';
   const del = async (id, f) => { if (sure !== id) { setSure(id); return; } setSure(''); await f(); };
   /* own: الدرس متل وقت التصوير، بكل الشاشة وبأزرارو هو */
   const zoom = !!nav.zoom, own = nav.zoom === 'own', small = () => X.back({ zoom: false }), view = useRef(null);
@@ -179,7 +179,7 @@ function Lesson({ X, k, l }) {
         ${others.length > 0 && html`<h2 class="nh">ملاحظات أخرى لم تُرسل</h2>`}
         ${others.map((x) => Note(x, 'd' + x.n, 'dr', '', () => D.drop(x.n)))}
         ${notes.length > 0 && html`<h2 class="nh">ملاحظات أرسلتها</h2>`}
-        ${notes.slice().sort((a, b) => !!a.fixed - !!b.fixed || W.byslide(a, b)).map((x) => Note(x, x.id, x.fixed ? 'ok' : '', x.fixed ? html`<span class="tag gr">عُدّلت</span>` : html`<span class="tag">قيد التعديل</span>`, x.fixed ? null : () => X.act('note_delete', { note: x.id }, 'حُذفت الملاحظة.')))}
+        ${notes.slice().sort((a, b) => !!a.fixed - !!b.fixed || W.byslide(a, b)).map((x) => Note(x, x.id, x.fixed ? 'ok' : '', x.kept ? html`<span class="tag gy">بلا تعديل</span>` : x.fixed ? html`<span class="tag gr">عُدّلت</span>` : html`<span class="tag">قيد التعديل</span>`, x.fixed ? null : () => X.act('note_delete', { note: x.id }, 'حُذفت الملاحظة.')))}
         <button type="button" class="lnk start" onClick=${() => X.go({ zoom: 'own' })}>${I('expand')}تجربة الدرس كما في التصوير</button>
       </aside>
     </div>

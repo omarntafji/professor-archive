@@ -61,7 +61,7 @@ export function world(lib, S, TODAY) {
   const jobOf = (k) => (openOf(k).length ? jobs[k] : null) || null, busy = (k) => { const j = jobOf(k); return !!j && (j.s === 'run' || j.s === 'wait'); };
   /* شو تصوّر من الدرس: 0 ولا شي، 1 بلّش، 2 خلص (الأستاذ بلّش بعدو بدرس تاني من نفس المادة) */
   const moved = (k) => { const z = shot[k][shot[k].length - 1], l = k.slice(k.indexOf('|') + 1); return films.some((x) => x.t === z.t && x.l && x.l !== l && sub(x.l) === sub(l) && (x.d === z.d ? x.n > z.n : x.d > z.d)); };
-  const filmOf = (k) => Math.max((work[k] && work[k].film) || 0, shot[k] ? (moved(k) ? 2 : 1) : 0), okOf = (k) => (work[k] ? work[k].ok : null) || null;
+  const filmOf = (k) => Math.max((work[k] && work[k].film) || 0, shot[k] ? (moved(k) ? 2 : 1) : 0), okOf = (k) => (work[k] ? work[k].ok : null) || null, howOf = (k) => (work[k] && work[k].how) || '';      // howOf: آخر ملاحظات تسكّرت كلها بلا تعديل (kept)، أو بعضها (some)
   const sesOf = (p) => ses.filter((x) => x.t === p.id), nextSes = (p) => sesOf(p).filter((x) => !past(x))[0], sorryN = (p) => sesOf(p).filter(sorry).length;
   /* من إيمتا الملف ناطر اعتمادو */
   const waitFrom = (k) => { const q = parts(k), l = link(q.p, q.l.s.id), w = work[k]; return (w && w.ready) || [q.l.at, l && l.since].filter(Boolean).sort().pop() || TODAY; };
@@ -145,5 +145,5 @@ export function world(lib, S, TODAY) {
       })).join('\n\n');
   };
 
-  return Object.assign(W, { jobOf, busy, S, SUB, LES, all, secs, away, people, P, ses, weekOf, blank, everything: () => (hid.length ? world(lib, Object.assign({}, S, { hide: '' }), TODAY) : W), came, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, toFilm, toBuild, copyId, fileOf, where, seen, late, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
+  return Object.assign(W, { jobOf, busy, S, SUB, LES, all, secs, away, people, P, ses, weekOf, blank, everything: () => (hid.length ? world(lib, Object.assign({}, S, { hide: '' }), TODAY) : W), came, past, sorry, teachersOf, parts, link, notesOf: (k) => notes[k] || [], draftsOf: (k) => drafts[k] || [], openOf, filmOf, okOf, howOf, toFilm, toBuild, copyId, fileOf, where, seen, late, extra, cells, statsOf, idsOf, sesOf, nextSes, sorryN, slot, byslide, pullText, pulled });
 }

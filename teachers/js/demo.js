@@ -24,7 +24,7 @@ function seed() {
   const films = ses.flatMap((s) => { let n = 0; return s.ls.map((l) => ({ t: s.t, l: l[0].replace('|', '-'), d: s.d, v: l[1], n: (n += l[1]), x: false })); }); ses.forEach((s) => delete s.ls);
   films.push({ t: 'L', l: null, d: on('2026-12-22'), v: 1, n: 4, x: true });
   const heard = [{ k: 'n1', w: 'أستاذة الكيمياء', t: null }, { k: 'n2', w: 'أستاذ العربية', t: null }];
-  const jobs = [{ t: 'RM', l: '11s-en-2', s: 'ask', say: 'أي حجم تريد للأمثلة: الأكبر أم الأصغر؟', url: 'https://claude.ai/code' }];      // التعديل التلقائي: درس كلود ناطر فيه جواب
+  const jobs = [{ t: 'RM', l: '11s-en-2', s: 'ask', say: '', url: 'https://claude.ai/code', asks: [{ n: 0, q: 'إن كُبّرت الأمثلة كلها، ضاق مكان الشرح تحتها في ثلاث شرائح. كيف تريد التعديل؟', o: ['تكبيرها كلها كما طلب الأستاذ، مع تصغير خط الشرح قليلاً.', 'جعلها كلها بالحجم الأصغر.', 'إبقاء الأمثلة كما هي.'] }] }];      // التعديل التلقائي: درس كلود ناطر فيه تأكيد الأدمن
   return { people, work: Object.values(work), jobs, auto: true, notes, sessions: ses, films, names: heard };
 }
 
@@ -42,6 +42,7 @@ const box = (lesson, x) => {
   if (!x.pic && !(old && old.p) && (!t || DB.notes.some((o) => o.t === who && o.l === lesson && o.n === n && o.x === t && o.sent && !o.fixed))) DB.notes = DB.notes.filter((o) => o !== old);
   else if (old) old.x = t; else DB.notes.push({ id: Math.max(0, ...DB.notes.map((o) => o.id)) + 1, t: who, l: lesson, n, x: t, at: today(), fixed: null, sent: false, h: x.h || '', lab: x.lab || '', v: x.v || '' });
 };
+const shut = (ids, kept) => DB.notes.forEach((n) => { if (ids.includes(n.id) && !n.fixed) { n.fixed = today(); if (kept) n.kept = true; delete n.nv; Object.assign(row(n.t, n.l), { ready: today(), how: kept ? 'kept' : null }); } });
 /* نفس أسماء توابع السيرفر ونفس قواعدها (server/schema.sql) */
 const DO = {
   my_state: () => {},
@@ -54,7 +55,9 @@ const DO = {
   notes_pulled: ({ list }) => { DB.notes.forEach((n) => { if (n.sent && !n.fixed && list.some((x) => x.ids.includes(n.id))) n.pulled = true; }); },
   auto_set: ({ value }) => { DB.auto = value; if (!value) DB.jobs = DB.jobs.filter((j) => j.s !== 'wait'); },
   auto_again: ({ teacher, lesson }) => { DB.jobs.forEach((j) => { if (j.t === teacher && j.l === lesson) Object.assign(j, { s: 'run', say: '' }); }); },
-  notes_fixed: ({ ids }) => { DB.notes.forEach((n) => { if (ids.includes(n.id) && !n.fixed) { n.fixed = today(); row(n.t, n.l).ready = today(); } }); },
+  auto_answer: ({ teacher, lesson }) => { const j = DB.jobs.find((x) => x.t === teacher && x.l === lesson && x.s === 'ask'); if (!j) throw { code: 'gone' }; if (!DB.auto) throw { code: 'auto-off' }; j.s = 'run'; delete j.asks; },
+  notes_fixed: ({ ids }) => { if (DB.notes.some((n) => ids.includes(n.id) && !n.fixed && !n.nv)) throw { code: 'same-file' }; shut(ids); },
+  notes_kept: ({ ids }) => shut(ids, true),
   due_set: ({ teacher, subject, due }) => { DB.people.find((p) => p.id === teacher).subjects.find((s) => s.s === subject).due = due || null; },
   subjects_set: ({ teacher, subjects }) => { const p = DB.people.find((x) => x.id === teacher), old = p.subjects; p.subjects = subjects.map((s) => old.find((o) => o.s === s) || { s, slot: Math.max(0, ...DB.people.flatMap((x) => x.subjects.filter((z) => z.s === s).map((z) => z.slot))) + 1, due: null, since: today() }); },
   device_on: ({ phone }) => { const p = DB.people.find((x) => x.id === who); if (p && phone) p.phone = true; },

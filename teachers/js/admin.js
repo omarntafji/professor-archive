@@ -20,7 +20,7 @@ const gname = (s) => s.n + (s.sec === 'trans' ? ' (' + s.g + ')' : '');
 /* سطر درس: حالتو، وشو صاير فيه ومن إيمتا، والزر المناسب */
 function rowOf(X, k, o) {
   const { W, phone } = X, q = W.parts(k), g = W.where(k), off = !(q.l.ready && q.p);
-  const a = g.k === 'edit' && !W.jobOf(k) ? [phone ? 'سحب' : 'سحب الملاحظات', 'btn', () => X.go({ pull: [k] })] : off ? ['', '', null] : ['فتح', fixes({ g }) ? 'btn' : 'btn gh', open(X, k)];
+  const a = g.k === 'edit' && !W.jobOf(k) ? [phone ? 'سحب' : 'سحب الملاحظات', 'btn', () => X.go({ pull: [k] })] : off ? ['', '', null] : [g.k === 'ask' ? 'الإجابة' : 'فتح', fixes({ g }) ? 'btn' : 'btn gh', open(X, k)];
   return Object.assign({ t: q.l.t, off, go: off ? undefined : open(X, k), cls: g.c, st: g.t, x: W.extra(g), xc: g.c === 'me' || W.late(g) ? 'late' : 'mut', act: a[0], ac: a[1], do: a[2], aa: a[0] + ': ' + q.l.t }, o);
 }
 
@@ -34,7 +34,7 @@ function Shoot({ X }) {
 export function People(X) {
   const { W, phone } = X, ed = kindN(X, 'edit'), ak = kindN(X, 'ask'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), bl = W.toBuild(), one = (n) => n === 1, hid = W.S.people.some(W.away);
   const todo = [
-    [ak.length, one(ak.length) ? 'درس ينتظر فيه كلود جوابك' : 'دروس ينتظر فيها كلود جوابك', { stage: null, free: false }],
+    [ak.length, one(ak.length) ? 'درس ينتظر فيه كلود جوابك' : 'دروس ينتظر فيها كلود جوابك', Object.assign({ stage: null, free: false }, one(ak.length) && { card: ak[0].k })],      // واحد: دغري على السؤال
     [ed.length, one(ed.length) ? 'درس فيه ملاحظات للتعديل' : 'دروس فيها ملاحظات للتعديل', { stage: null, free: false }],
     [bl.length, one(bl.length) ? 'مادة يلزمها دروس جديدة' : 'مواد يلزمها دروس جديدة', { stage: 0, build: true }],
     [W.people.length ? fs.length : 0, one(fs.length) ? 'مادة ملفاتها جاهزة بلا أستاذ' : 'مواد ملفاتها جاهزة بلا أستاذ', { stage: 1, free: true }]
@@ -278,7 +278,7 @@ export function Accounts(X) {
     <section class="blk"><div><h2>كل الحسابات</h2>${W.S.people.length > 0 && html`<p class="mut">تظهر كلمات المرور لك وحدك.</p>`}</div>
       ${!W.S.people.length && html`<p class="card pc mut">لا توجد حسابات بعد.</p>`}
       ${W.S.people.length > 0 && html`<div class="card ul">${W.S.people.slice().sort((a, b) => (made && (b.id === made.id) - (a.id === made.id)) || low.current.has(a.id) - low.current.has(b.id)).map(Row)}</div>`}
-      <div class="src wrapy"><span class="grow1"><b>التعديل التلقائي: ${W.S.auto ? 'يعمل' : 'متوقف'}</b><br /><span class="mut">${W.S.auto ? 'يعدّل كلود الدروس وفق ملاحظات الأساتذة فور إرسالها، ويسألك عن الملاحظة غير الواضحة فقط.' : 'تنتظر ملاحظات الأساتذة حتى تسحبها وتعطيها لكلود.'}</span></span><button type="button" class="btn gh" onClick=${() => X.act('auto_set', { value: !W.S.auto }, W.S.auto ? 'أُوقف التعديل التلقائي.' : 'بدأ التعديل التلقائي.')}>${W.S.auto ? 'إيقاف' : 'تشغيل'}</button></div>
+      <div class="src wrapy"><span class="grow1"><b>التعديل التلقائي: ${W.S.auto ? 'يعمل' : 'متوقف'}</b><br /><span class="mut">${W.S.auto ? 'يعدّل كلود الدروس وفق ملاحظات الأساتذة فور إرسالها، ويسألك هنا عن أي ملاحظة تحتاج إلى تأكيدك.' : 'تنتظر ملاحظات الأساتذة حتى تسحبها وتعطيها لكلود.'}</span></span><button type="button" class="btn gh" onClick=${() => X.act('auto_set', { value: !W.S.auto }, W.S.auto ? 'أُوقف التعديل التلقائي.' : 'بدأ التعديل التلقائي.')}>${W.S.auto ? 'إيقاف' : 'تشغيل'}</button></div>
       <div class="src wrapy"><span class="grow1"><b>نسخة احتياطية</b><br /><span class="mut">ملف إكسل يضم كل الحسابات والاعتمادات والملاحظات والمواعيد. نزّله من حين إلى آخر.</span></span><button type="button" class="btn gh" onClick=${() => backup(W)}>${I('save')}تنزيل نسخة</button></div>
       <${Names} X=${X} />
     </section>
@@ -297,23 +297,50 @@ export function Gone({ X, id }) {
   <//>`;
 }
 
-/* بطاقة الدرس عند الأدمن: الملف وملاحظاتو، والاعتماد */
+/* ملاحظة ممكن يكون فيها مشكلة: كلود بيسأل قبل ما يعدّل، والأدمن بيأكّد من الموقع نفسو (ومن الموبايل، بلا حساب كلود). بيختار جواب أو بيكتب غيرو، وجوابو بيشغّل كلود من جديد.
+   asks: [{n الشريحة، q السؤال، o الخيارات، nt ملاحظة الأستاذ عليها}] */
+function Reply({ X, who, asks, url, note, chat }) {
+  const [a, setA] = useState({}), jump = useRef(false), at = (i) => a[i] || {}, set = (i, p) => setA(Object.assign({}, a, { [i]: Object.assign({}, a[i], p) }));
+  const val = (q, i) => ((q.o.length && at(i).o !== -1 ? q.o[at(i).o] : at(i).x) || '').trim(), many = asks.length > 1;
+  const opt = (i, j, t) => html`<label class=${'opt' + (at(i).o === j ? ' on' : '')}><input type="radio" name=${'qa' + i} checked=${at(i).o === j} onChange=${() => { jump.current = j < 0; set(i, { o: j }); }} /><span dir="auto">${t}</span></label>`;
+  return html`<section class="qa" aria-label="سؤال من كلود">
+    <h3>${many ? 'أسئلة من كلود قبل التعديل' : 'سؤال من كلود قبل التعديل'}</h3>
+    ${asks.map((q, i) => html`<div class="q1" key=${i}>
+      ${q.nt.length ? html`<span class="mut">ملاحظة الأستاذ:</span>${q.nt.map(note)}` : q.n > 0 && html`<a class="lnk" href=${url + '#' + q.n} target="_blank" rel="noopener">${X.W.slot(q)}</a>`}
+      <p id=${'qa' + i} dir="auto"><b>${q.q}</b></p>
+      ${q.o.length > 0 && html`<div class="opts" role="radiogroup" aria-labelledby=${'qa' + i}>${q.o.map((t, j) => opt(i, j, t))}${opt(i, -1, 'جواب آخر')}</div>`}
+      ${(!q.o.length || at(i).o === -1) && html`<textarea class="in" rows="2" maxlength="1000" aria-label="جوابك" placeholder="اكتب جوابك" value=${at(i).x || ''} onInput=${(e) => set(i, { x: e.target.value })} ref=${(e) => { if (e && jump.current) { jump.current = false; e.focus(); } }}></textarea>`}</div>`)}
+    <button type="button" class="btn or" disabled=${!asks.every(val)} onClick=${() => X.act('auto_answer', Object.assign({ answers: asks.map((q, i) => ({ q: q.q, a: val(q, i) })) }, who), 'وصل جوابك إلى كلود.')}>${many ? 'تأكيد الأجوبة' : 'تأكيد الجواب'}</button>
+    <p class="mut">يعدّل كلود الملف وفق جوابك، ولا يصل إلى الأستاذ إشعار قبل نشر التعديل.</p>${chat}</section>`;
+}
+/* تسكير الملاحظات بلا تعديل (شكر مثلاً، أو طلب ما رح ينعمل): الأستاذ بيوصلو إنو الملف بقي متل ما هو، مو إنو تعدّل */
+function Keep({ X, ids }) {
+  const [sure, setSure] = useState(false); if (!sure) return html`<button type="button" class="lnk" onClick=${() => setSure(true)}>إغلاق بلا تعديل</button>`;
+  return html`<div class="keep"><p>يبقى الملف كما هو، ويصل ذلك إلى الأستاذ.</p><div class="act"><button type="button" class="btn gh" onClick=${() => X.act('notes_kept', { ids }, 'أصبح الملف بانتظار اعتماد الأستاذ.')}>تأكيد الإغلاق</button><button type="button" class="lnk" onClick=${() => setSure(false)}>إلغاء</button></div></div>`;
+}
+
+/* بطاقة الدرس عند الأدمن: الملف وملاحظاتو، والاعتماد. «تعدّل» ما بتنقال للأستاذ إلا إذا نزلت نسخة جديدة بعد ملاحظاتو (nv)، والسيرفر بيرفضها غير هيك */
 export function Card({ X, k }) {
   const { W } = X, q = W.parts(k), close = () => X.back({ card: '' }); if (!q.l || !q.p) return null;
   const g = W.where(k), nt = W.openOf(k).slice().sort(W.byslide), done = W.notesOf(k).filter((n) => n.fixed).sort(W.byslide), ok = W.okOf(k), url = X.fileUrl(W.fileOf(k)), v = (i) => 'vs ' + (i < g.s ? 'p' : i === g.s ? 'c ' + g.c : ''), ids = nt.map((n) => n.id), who = { teacher: q.p.id, lesson: q.l.id };
-  const out = nt.length > 0 && nt.every((n) => n.pulled), job = W.jobOf(k), fix = html`<button type="button" class="btn gh" onClick=${() => X.act('notes_fixed', { ids }, 'أصبح الملف بانتظار اعتماد الأستاذ.')}>تأكيد التعديل</button>`;
-  const Note = (n) => html`<div class=${'nt' + (n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.fixed ? ' · عُدّلت' : ''}</b>${n.h && html`<small class="mut">${T(n.h)}</small>`}${n.x ? html`<span class="body" dir="auto">${n.x}</span>` : html`<span class="mut">ملاحظة بلا نص، والمطلوب مرسوم على الصورة.</span>`}${Pics(X, n.p)}</div>`;
+  const out = nt.every((n) => n.pulled), job = W.jobOf(k), s = job ? job.s : '', busy = W.busy(k), nv = busy ? [] : nt.filter((n) => n.nv).map((n) => n.id), asks = ((s === 'ask' && job.asks) || []).map((q, i, all) => Object.assign({ nt: all.findIndex((x) => x.n === q.n) === i ? nt.filter((n) => n.n === q.n) : [] }, q));
+  const Note = (n) => html`<div class=${'nt' + (n.kept ? ' ok kept' : n.fixed ? ' ok' : '')} key=${n.id}><b>${n.n ? html`<a href=${url + '#' + n.n} target="_blank" rel="noopener">${W.slot(n)}</a>` : W.slot(n)}${n.kept ? ' · بلا تعديل' : n.fixed ? ' · عُدّلت' : ''}</b>${n.h && html`<small class="mut">${T(n.h)}</small>`}${n.x ? html`<span class="body" dir="auto">${n.x}</span>` : html`<span class="mut">ملاحظة بلا نص، والمطلوب مرسوم على الصورة.</span>`}${Pics(X, n.p)}</div>`;
+  /* بالموبايل بلا رابط المحادثة: ما في حساب كلود عليه */
+  const chat = job && job.url && !X.phone && html`<a class="lnk" href=${job.url} target="_blank" rel="noopener">محادثة كلود</a>`;
+  const line = s === 'run' ? 'يعدّل كلود الملف الآن. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.' : s === 'wait' ? job.say || 'يبدأ كلود بالتعديل خلال دقائق.' : nv.length ? 'نُشرت نسخة جديدة من الملف بعد هذه الملاحظات. هل عُدّل الملف وفقها؟' : job ? (s === 'ask' ? 'سؤال من كلود: ' : 'لم يكتمل التعديل: ') + job.say : out ? 'سُحبت الملاحظات. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.' : '';
+  const steps = nt.length > 0 && !asks.length && html`${line && html`<p class=${busy || (!job && out && !nv.length) ? 'mut' : 'late'} role="status">${line}</p>`}<div class="act">
+    ${nv.length > 0 && html`<button type="button" class="btn or" onClick=${() => X.act('notes_fixed', { ids: nv }, 'أصبح الملف بانتظار اعتماد الأستاذ.')}>نعم، عُدّل الملف</button>`}
+    ${s === 'stop' && html`<button type="button" class=${nv.length ? 'btn gh' : 'btn or'} onClick=${() => X.act('auto_again', who, 'أُعيد إرسال الملاحظات إلى كلود.')}>إعادة المحاولة</button>`}
+    ${!job && html`<button type="button" class=${out || nv.length ? 'btn gh' : 'btn or'} onClick=${() => X.go({ pull: [k] })}>${I('copy')}${out ? 'سحبها من جديد' : 'سحب الملاحظات'}</button>`}
+    ${chat}${!busy && html`<${Keep} X=${X} ids=${ids} />`}</div>`;
   return html`<${Dialog} cls="drawer" label=${'بطاقة درس ' + q.l.t} onClose=${close}>
     <div class="dh"><div><h2>${T(q.l.t)}</h2><span class="row mut gap8">${Book(nb(q.l.s), 'sm')}${q.l.s.n} · ${q.p.name}</span></div><button type="button" class="ic" aria-label="إغلاق" onClick=${close}>${I('x')}</button></div>
     <div class=${'now ' + g.c}><b>${g.t}</b>${W.extra(g) && html`<span>${W.extra(g)}</span>`}</div>
+    ${asks.length > 0 && html`<${Reply} key=${asks.map((x) => x.q).join('|')} X=${X} who=${who} asks=${asks} url=${url} note=${Note} chat=${chat} />`}
     <ol class="vr">
       <li class=${v(1)}><i>${I('ok')}</i><h3>${STN[1]}</h3><p>الملف في الأرشيف (${count(W.fileOf(k).slides, 'p')}). <a class="lnk in1" href=${url} target="_blank" rel="noopener">فتح الملف</a></p>
         ${W.copyId(k) && html`<p class="mut">لهذا الأستاذ نسخة خاصة، فلا تغيّر ملاحظاته ملف الأستاذ الآخر.</p>`}
-        ${job && html`<p class=${W.busy(k) ? 'mut' : 'late'} role="status">${job.s === 'run' ? 'يعدّل كلود الملف الآن. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.' : job.s === 'wait' ? job.say || 'يبدأ كلود بالتعديل خلال دقائق.' : (job.s === 'ask' ? 'سؤال من كلود: ' : 'لم يكتمل التعديل: ') + job.say}</p>
-          <div class="act">${job.s === 'stop' && html`<button type="button" class="btn or" onClick=${() => X.act('auto_again', who, 'أُعيد إرسال الملاحظات إلى كلود.')}>إعادة المحاولة</button>`}${job.url && html`<a class=${'btn ' + (job.s === 'ask' ? 'or' : 'gh')} href=${job.url} target="_blank" rel="noopener">${job.s === 'ask' ? 'الرد على كلود' : 'محادثة كلود'}</a>`}${!W.busy(k) && fix}</div>`}
-        ${nt.concat(done).map(Note)}
-        ${job ? null : out ? html`<p class="mut">سُحبت الملاحظات. عند رفع النسخة الجديدة يصل إشعار إلى الأستاذ تلقائياً.</p>` : nt.some((n) => n.v && n.v !== W.fileOf(k).v) && html`<p class="late">نُشرت نسخة جديدة من الملف بعد هذه الملاحظات. إذا عُدّل الملف وفقها، فاضغط «تأكيد التعديل» ليصل الخبر إلى الأستاذ.</p>`}
-        ${nt.length > 0 && !job && html`<div class="act"><button type="button" class=${out ? 'btn gh' : 'btn or'} onClick=${() => X.go({ pull: [k] })}>${I('copy')}${out ? 'سحبها من جديد' : 'سحب الملاحظات'}</button>${fix}</div>`}</li>
+        ${job && steps}${nt.filter((n) => !asks.some((x) => x.n === n.n)).concat(done).map(Note)}${!job && steps}</li>
       <li class=${v(2)}><i>${I('ok')}</i><h3>${STN[2]}</h3><p>${nt.length ? 'أرسل الأستاذ ' + obl(count(nt.length, 'n')) + '، ويعتمد الملف بعد التعديل.' : ok ? 'اعتمده الأستاذ يوم ' + W.dname(ok) + '.' : 'لم يعتمده الأستاذ بعد.'}</p></li>
     </ol><//>`;
 }
