@@ -22,7 +22,7 @@ body[data-lay="w"]{--split:1382px}
 .st{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .st.vis{opacity:1;transform:none;pointer-events:auto}
 .sl.jump,.sl.jump *{transition:none !important}   /* لحظة دخول الشريحة: القطع بتاخد حالتها فوراً */
-b,strong{font-weight:800}
+b,strong{font-weight:600}
 .nb{white-space:nowrap}   /* الباني بيلزق الفاصلة والنقطة وواو العطف بالرمز اللي جنبها */
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 svg text{direction:ltr}svg text.ar{direction:rtl}
@@ -65,16 +65,16 @@ svg text{direction:ltr}svg text.ar{direction:rtl}
 
 /* ===== العمود (v7، 22/12/2026): الرأس فيه رقم الفكرة واسمها جنب اللوغو، والنص حجم واحد وسط 36 بكل الشرائح ===== */
 .kick{display:flex;align-items:center;gap:16px;font:700 32px/1.26 Taj;color:var(--c-acc)}
-.kick i{width:72px;height:72px;border-radius:50%;background:var(--c-kick);color:#fff;font:800 40px/74px Alx;text-align:center;font-style:normal;flex-shrink:0}
-.k2{display:flex;flex-direction:column}.k2 s{display:none}.k2 u{text-decoration:none}.k2 b{font-weight:800;color:var(--c-title);white-space:nowrap}.k2 b:only-child{color:inherit}
+.kick i{width:72px;height:72px;border-radius:50%;background:var(--c-kick);color:#fff;font:600 40px/74px Alx;text-align:center;font-style:normal;flex-shrink:0}
+.k2{display:flex;flex-direction:column}.k2 s{display:none}.k2 u{text-decoration:none}.k2 b{font-weight:600;color:var(--c-title);white-space:nowrap}.k2 b:only-child{color:inherit}
 .col>.kick{position:absolute;top:32px;inset-inline-start:58px;height:80px;width:378px}.col>.kick .k2{flex:1;min-width:0}
 .k2.two u{display:none}.k2.two b{white-space:normal;color:var(--c-acc);line-height:1.16;text-wrap:balance}   /* اسم فكرة طويل: عسطرين، والمحرّك بيقرّر */
-.ttl{margin:0 0 4px;font:800 64px/1.2 Alx,Taj;color:var(--c-title);text-wrap:balance}      /* المحرّك بيصغّرو ليصير بسطر واحد (لحد 46) */
+.ttl{margin:0 0 4px;font:600 64px/1.2 Alx,Taj;color:var(--c-title);text-wrap:balance}      /* المحرّك بيصغّرو ليصير بسطر واحد (لحد 46) */
 .ttl em{font-style:normal;color:var(--c-acc)}
 .col>.dash{display:none}
 .col p,.col li,.warn,.law{margin:0;font:500 36px/1.5 Taj;text-wrap:pretty}
 .col p,.col li{color:var(--c-title)}
-.col .em{color:var(--c-acc);font-weight:800;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--c-acc) 22%,transparent) 56% 94%,transparent 94%);border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.col .em{color:var(--c-acc);font-weight:600;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--c-acc) 22%,transparent) 56% 94%,transparent 94%);border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .col .tie{background:linear-gradient(transparent 56%,rgba(var(--k,255,190,50),.55) 56% 94%,transparent 94%);border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .col .bul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}.col .bul li{position:relative;padding-inline-start:28px}
 .col .bul li::before{content:'';position:absolute;inset-inline-start:0;top:.6em;width:13px;height:13px;border-radius:3px;transform:rotate(45deg);background:var(--c-acc)}
@@ -83,7 +83,7 @@ svg text{direction:ltr}svg text.ar{direction:rtl}
 .law .em,.warn .em{color:inherit;background:none}
 /* انتبه */
 .warn{background:#FFE8D4;color:var(--c-title);border-inline-start:12px solid #F86800;border-radius:20px;padding:16px 26px 18px}
-.warn b{display:flex;align-items:center;gap:12px;color:#B94700;font-weight:800;font-size:38px;line-height:1.35}
+.warn b{display:flex;align-items:center;gap:12px;color:#B94700;font-weight:600;font-size:38px;line-height:1.35}
 .warn>b::before{content:'';flex:none;width:42px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23F86800' d='M12 .6c.9 0 1.700.5 2.100 1.200l9 16.400c.9 1.600-.3 3.500-2.100 3.500H3c-1.800 0-3-1.900-2.100-3.500l9-16.400C10.300 1.100 11.100.6 12 .6z'/%3E%3Cpath fill='%23fff' d='M10.700 7.200h2.600l-.35 7.200h-1.900zM12 16a1.450 1.450 0 110 2.900 1.450 1.450 0 010-2.900z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* آية وحديث */
 .vb{text-align:center;color:var(--c-title);background:color-mix(in srgb,var(--c-acc) 8%,#FFFBEF);border:3px solid color-mix(in srgb,var(--c-acc) 38%,transparent);outline:2px solid color-mix(in srgb,var(--c-acc) 22%,transparent);outline-offset:-13px;border-radius:20px;padding:24px 24px 20px}
@@ -93,7 +93,7 @@ svg text{direction:ltr}svg text.ar{direction:rtl}
 .ro b,.ro .v{color:var(--ro-strong)}
 .ro .row{display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px dashed var(--ro-rule)}
 .ro .row:last-child{border-bottom:0}
-.ro .v{font-weight:800;direction:ltr;unicode-bidi:isolate}.ro .v.ar{direction:rtl}
+.ro .v{font-weight:600;direction:ltr;unicode-bidi:isolate}.ro .v.ar{direction:rtl}
 .ro .say{margin-top:8px;font-weight:700;color:var(--ro-say)}
 .ro .warnc{color:#C24E00}
 .ro .eqbig{font-size:42px;display:flex;justify-content:center;padding:6px 0 12px;color:var(--ro-strong)}
@@ -115,7 +115,7 @@ body:not(.lit) .col:has(>.st.now,>ul>.st.now)>:is(p:not(.qt),.law,.warn,.vb):not
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .ctl .lbl{font:700 34px/1.1 Taj;color:var(--c-title);margin-inline-end:6px;min-width:110px}
 button{font-family:Taj;cursor:pointer}
-.ctl.nw{flex-wrap:nowrap}.ctl.nw input{direction:ltr}.ctl.nw .lbl{white-space:nowrap;min-width:0}.ctl.nw input{min-width:110px}.ctl .val{font:800 36px/1 Taj;color:var(--ro-strong);direction:ltr;unicode-bidi:isolate;min-width:62px;text-align:left;white-space:nowrap}
+.ctl.nw{flex-wrap:nowrap}.ctl.nw input{direction:ltr}.ctl.nw .lbl{white-space:nowrap;min-width:0}.ctl.nw input{min-width:110px}.ctl .val{font:600 36px/1 Taj;color:var(--ro-strong);direction:ltr;unicode-bidi:isolate;min-width:62px;text-align:left;white-space:nowrap}
 .chip{font:700 34px/1 Taj;padding:14px 20px;border-radius:40px;border:0;background:var(--chip-bg);color:var(--chip-text);box-shadow:var(--chip-bd);min-width:64px}
 .chip.on{background:var(--chip-on);color:#fff;box-shadow:none}
 .chip .nu{font-size:1em}
@@ -152,15 +152,15 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 
 /* ===== الشرائح الكاملة: مسألة، جدول، كتابة ===== */
 .fhd{position:absolute;inset-inline-start:70px;top:38px;display:flex;align-items:center;gap:24px}
-.fhd .kick i{width:56px;height:56px;font:800 30px/58px Alx}.fhd .k2{flex-direction:row}.fhd .k2 s{display:inline;text-decoration:none;white-space:pre}.fhd .k2 b,.fhd .k2 u{color:inherit;font-weight:700}
+.fhd .kick i{width:56px;height:56px;font:600 30px/58px Alx}.fhd .k2{flex-direction:row}.fhd .k2 s{display:inline;text-decoration:none;white-space:pre}.fhd .k2 b,.fhd .k2 u{color:inherit;font-weight:700}
 .full:not(.paper) .kick{color:var(--f-acc)}.full:not(.paper) .kick i{background:var(--f-acc);color:#0E1650}
 .fhd.brief .k2 u,.fhd.brief .k2 s{display:none}
-.fhd h1{margin:0;font:800 54px/1.3 Alx,Taj;color:var(--txt)}
+.fhd h1{margin:0;font:600 54px/1.3 Alx,Taj;color:var(--txt)}
 .fhd h1 em{font-style:normal;color:var(--f-acc)}
 .qcard{position:absolute;left:70px;right:70px;top:150px;background:var(--q-bg);color:var(--q-text);border-inline-start:9px solid var(--q-line);border-radius:14px;padding:24px 34px;
   font:500 36px/1.6 Taj;box-shadow:var(--q-sh)}
 .qcard .tag{display:inline-block;font:700 32px/1 Taj;padding:10px 20px;border-radius:30px;background:var(--q-tag-bg);color:var(--q-tag);margin-bottom:12px}
-.qcard h2{margin:0 0 6px;font:800 40px/1.4 Alx,Taj;color:var(--q-title)}
+.qcard h2{margin:0 0 6px;font:600 40px/1.4 Alx,Taj;color:var(--q-title)}
 .qeq{font-size:46px;display:flex;justify-content:center;margin:12px 0;color:var(--q-title)}
 .qp{margin:4px 0;font:500 36px/1.6 Taj}
 /* مساحة كتابة فاضية */
@@ -173,10 +173,10 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
   font:500 35px/1.5 Taj;color:var(--q-text);counter-increment:sol}
 .solstep.now{background:var(--sol-now);box-shadow:inset 0 0 0 2px var(--sol-line)}
 .solstep .seq{display:block;direction:ltr;text-align:center;font-size:1.22em;margin:2px 0 0;color:var(--q-title)}
-.solstep>i{font:800 26px/44px Alx;width:44px;height:44px;border-radius:50%;background:var(--sol-line);color:var(--sol-num);font-style:normal;text-align:center;flex-shrink:0;margin-top:5px}
+.solstep>i{font:600 26px/44px Alx;width:44px;height:44px;border-radius:50%;background:var(--sol-line);color:var(--sol-num);font-style:normal;text-align:center;flex-shrink:0;margin-top:5px}
 .solstep>i::before{content:counter(sol)}
 .solstep>div{flex:1;min-width:0}
-.solstep .lb{color:var(--f-acc);font-weight:800;margin-inline-end:10px}
+.solstep .lb{color:var(--f-acc);font-weight:600;margin-inline-end:10px}
 .solstep.fin{border-color:#F86800;background:var(--sol-fin);font-weight:700}
 .solstep.fin>i{background:#F86800;color:#fff}.solstep.fin>i::before{content:'✓'}
 .solve.compact .solstep{font-size:32px;padding:7px 18px}.solve.compact .solbox{gap:8px}
@@ -184,7 +184,7 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 .qcard.hasfig{display:flex;gap:34px;align-items:center}.qcard .qtxt{flex:1;min-width:0}.qcard .qfig{flex:none;display:flex}.qcard .qfig svg{display:block}
 .tpad{inset-inline-end:70px;width:680px}
 /* رسمة حيّة بتمشي مع خطوات الحل، فوق تعقيبات الأستاذ */
-.figp{position:absolute;inset-inline-end:70px;width:680px;height:380px;border-radius:18px;background:radial-gradient(420px 300px at 50% 46%,rgba(70,96,190,.34),rgba(9,13,46,.42));box-shadow:inset 0 0 0 1.5px rgba(159,227,238,.26);overflow:hidden}.figp svg{position:static;display:block;width:100%;height:100%}
+.figp{position:absolute;inset-inline-end:70px;width:680px;height:380px;border-radius:18px;background:none;box-shadow:inset 0 0 0 1.5px rgba(159,227,238,.26);overflow:hidden}.figp svg{position:static;display:block;width:100%;height:100%}
 /* نسخة الورق: شاشة كتابة كاملة بلا مسرح */
 .full.paper{background:var(--col-bg);color:var(--c-text);--txt:var(--c-title);--f-acc:var(--c-acc);--q-bg:#fff;--q-text:var(--c-text);--q-title:var(--c-title);
   --q-sh:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1px rgba(30,36,82,.12);--q-tag-bg:var(--ro-bg);--q-tag:var(--ro-strong);--pad-bd:rgba(30,36,82,.3);--pad-lbl:rgba(30,36,82,.5);
@@ -194,15 +194,15 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 /* جدول */
 .tbl{position:absolute;left:70px;width:1780px;top:150px;border-collapse:separate;border-spacing:0;font:500 36px/1.4 Taj;color:var(--t-text);background:var(--t-bg);border-radius:14px;overflow:hidden;box-shadow:var(--t-sh)}
 .tbl th,.tbl td{padding:16px 22px;text-align:center;border-bottom:1.5px solid var(--t-rule)}
-.tbl thead th{background:var(--t-head);color:var(--t-head-text);font:800 36px/1.3 Alx,Taj}
-.tbl tbody th{text-align:start;font:800 35px Taj;color:var(--t-key);background:var(--t-key-bg);width:230px}
+.tbl thead th{background:var(--t-head);color:var(--t-head-text);font:600 36px/1.3 Alx,Taj}
+.tbl tbody th{text-align:start;font:600 35px Taj;color:var(--t-key);background:var(--t-key-bg);width:230px}
 .tbl tr:last-child td,.tbl tr:last-child th{border-bottom:0}
-.tbl td.k{color:var(--t-acc);font-weight:800}
+.tbl td.k{color:var(--t-acc);font-weight:600}
 
 /* اختيار من متعدّد (بس إذا موجود بالمصدر أو انطلب) */
 .opts{display:flex;flex-direction:column;gap:14px}
 .opt{display:flex;align-items:center;gap:16px;text-align:start;font:600 35px/1.35 Taj;padding:14px 20px;border-radius:16px;border:0;background:var(--chip-bg);color:var(--chip-text);box-shadow:var(--chip-bd)}
-.opt i{font:800 26px/44px Alx;width:44px;height:44px;border-radius:50%;flex-shrink:0;font-style:normal;text-align:center;background:var(--opt-i);color:var(--opt-i-text)}
+.opt i{font:600 26px/44px Alx;width:44px;height:44px;border-radius:50%;flex-shrink:0;font-style:normal;text-align:center;background:var(--opt-i);color:var(--opt-i-text)}
 .opt span{flex:1}
 .opt.ok{background:#1F8A4C;color:#fff;box-shadow:none}.opt.ok i{background:#fff;color:#1F8A4C}
 .opt.no{background:#B3263A;color:#fff;box-shadow:none}.opt.no i{background:#fff;color:#B3263A}
@@ -217,58 +217,58 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 .wl.fl{justify-content:center;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.15);padding:18px 14px;min-height:160px;font-size:41px;white-space:nowrap}.wl .boxed{border:3px dashed rgba(30,36,82,.45)!important;border-radius:8px}
 .wl2{display:grid;grid-template-columns:1fr 1fr;gap:30px;direction:ltr}
 .qh{display:flex;align-items:center;justify-content:space-between;gap:16px;border-inline-start:8px solid var(--c-acc);border-radius:14px;background:var(--ro-bg);padding:8px 18px 8px 22px;color:var(--c-title)}
-.qh b{font:800 35px/1.3 Taj;color:var(--c-acc);white-space:nowrap}.qh .tex{font-size:39px}
+.qh b{font:600 35px/1.3 Taj;color:var(--c-acc);white-space:nowrap}.qh .tex{font-size:39px}
 .xask{position:absolute;right:70px;left:70px;top:136px;margin:0;font:700 38px/1.4 Taj;color:var(--c-title)}html[dir="ltr"] .xask{direction:ltr}
 .drill{position:absolute;left:70px;right:70px;top:150px;bottom:92px;display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}.drill.ak{top:214px}
 .drill.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.drill.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.xq{display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:22px 30px 30px;touch-action:none;cursor:crosshair}
+.xq{display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.13);padding:22px 30px 30px;touch-action:none;cursor:crosshair}
 .xq .xt{margin:0 0 12px;min-height:2.84em;font:700 36px/1.42 Taj;color:var(--c-title);text-wrap:balance}
 .xq .xh{direction:ltr;display:flex;gap:26px;align-items:center;color:var(--c-title)}html[dir="rtl"] .xq .xh{flex-direction:row-reverse;justify-content:space-between}
-.xq .xh i{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c-acc);color:#fff;font:800 33px/64px Alx;text-align:center;font-style:normal}
+.xq .xh i{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c-acc);color:#fff;font:600 33px/64px Alx;text-align:center;font-style:normal}
 .xq .xf{flex:1;font-size:50px;line-height:1.2;text-align:left}
 .xq .ls{flex:1;display:grid;grid-auto-rows:1fr}.xq .ls i{border-bottom:3px dashed rgba(30,36,82,.34)}
 
 /* ===== خطوات مرقّمة وورقة تمارين (متل سلايدات «الجمع والطرح» v1.5): رقم الخطوة، نصّها، وتحتو بداية الصيغة وسطر للقلم ===== */
-.law.dfn>b{display:block;font:800 40px/1.35 Alx,Taj;margin-bottom:4px}.law.dfn>span{font-weight:500}
+.law.dfn>b{display:block;font:600 40px/1.35 Alx,Taj;margin-bottom:4px}.law.dfn>span{font-weight:500}
 .giv{border-inline-start:8px solid var(--c-acc);border-radius:14px;background:var(--ro-bg);padding:11px 24px;font:700 36px/1.5 Taj;color:var(--c-title)}
-.fbx{direction:ltr;display:flex;justify-content:space-around;align-items:center;background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:14px 8px;font-size:43px;line-height:1.2;color:var(--c-title)}
-.nst{display:flex;gap:16px;align-items:flex-start}.nst>i{flex:none;width:46px;height:46px;margin-top:3px;border-radius:50%;background:var(--c-acc);color:#fff;font:800 26px/48px Alx;text-align:center;font-style:normal}
+.fbx{direction:ltr;display:flex;justify-content:space-around;align-items:center;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.13);padding:14px 8px;font-size:43px;line-height:1.2;color:var(--c-title)}
+.nst{display:flex;gap:16px;align-items:flex-start}.nst>i{flex:none;width:46px;height:46px;margin-top:3px;border-radius:50%;background:var(--c-acc);color:#fff;font:600 26px/48px Alx;text-align:center;font-style:normal}
 .nst>div{flex:1;min-width:0;display:flex;flex-direction:column}.nst p{margin:0;font:600 36px/1.45 Taj;color:var(--c-title)}.col .nst p{font-weight:500}
 .nst .fm{direction:ltr;font-size:42px;white-space:nowrap;line-height:1.2;color:var(--c-title);padding:6px 0 2px}.nst .row{display:flex;align-items:center;gap:20px}.nst .row>p{flex:none}.col .nst .fm{font-size:38px}.nst .row>.fm{margin-inline-start:auto}.col .nst .row>.fm{font-size:35px}.nst .row>.wl{flex:1}
 /* خطوة بلا نص: الرقم قبال الصيغة */
 .col .nst.nt>i{margin-top:24px}.wcard .nst.nt>i{align-self:flex-end;margin-bottom:30px}
 /* قاعدة بتنكتب على أسطر: السؤال، سطرين بيطلع عليهن الجواب، ومثال */
-.rmb{background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:16px 24px 14px}.rmb>p{margin:0;font:600 35px/1.42 Taj;color:var(--c-title)}.rmb>p b{color:var(--c-acc)}
+.rmb{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.13);padding:16px 24px 14px}.rmb>p{margin:0;font:600 35px/1.42 Taj;color:var(--c-title)}.rmb>p b{color:var(--c-acc)}
 .rmf{min-height:104px;margin-top:2px;background:repeating-linear-gradient(transparent 0 49px,rgba(34,48,127,.26) 49px 52px);font:700 34px/52px Taj;color:var(--c-acc);touch-action:none;cursor:crosshair}
-.rme{display:flex;align-items:center;gap:20px;color:var(--c-title)}.rme>b{flex:none;font:800 36px/1.3 Taj;color:var(--c-acc)}.rme .wl{flex:1}.rmb .rme .wl{min-height:72px;font-size:36px;gap:9px}.rmb .rme .wl>i{margin-bottom:10px}
+.rme{display:flex;align-items:center;gap:20px;color:var(--c-title)}.rme>b{flex:none;font:600 36px/1.3 Taj;color:var(--c-acc)}.rme .wl{flex:1}.rmb .rme .wl{min-height:72px;font-size:36px;gap:9px}.rmb .rme .wl>i{margin-bottom:10px}
 .ib{display:inline-block;vertical-align:middle;width:180px;height:62px;margin:0 12px 8px;border-bottom:4px dashed currentColor;opacity:.75;touch-action:none;cursor:crosshair}
 /* الورقة: فوق نص السؤال (ومعو «تذكّر» أو النتيجة)، وتحتو بطاقة لكل سؤال */
 .sheet{position:absolute;left:70px;right:70px;top:140px;bottom:62px;display:flex;flex-direction:column;gap:22px}
 .wtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:center}.wtop>:only-child{grid-column:1/-1}.wtop .law,.wtop .warn{padding:12px 26px 13px;font-size:35px;line-height:1.42}
 .wtop .warn{display:flex;align-items:center;gap:22px}.wtop .warn b{flex:none}.wtop .warn>span{flex:1}
 .wg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}.wg.n1{grid-template-columns:minmax(0,1fr)}
-.wcard{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:22px 32px 40px;touch-action:none;cursor:crosshair}
+.wcard{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.13);padding:22px 32px 40px;touch-action:none;cursor:crosshair}
 .wcard .wl{flex:1;min-height:0;align-items:flex-end}.wcard .wl .tex{font-size:48px;margin-bottom:-6px}.wcard .wl>i{margin-bottom:0;align-self:flex-end}.wcard>.wl,.wcard>.nst{flex:1 1 0}.wcard>.nst+.nst{margin-top:16px}.wcard.sp::after{content:'';flex:.5 1 0}.wcard.sp>.nst{flex-grow:1.7}.wcard .nst>div{align-self:stretch}
-.wh{display:flex;align-items:center;gap:28px;margin-bottom:14px;color:var(--c-title)}.wh>b{flex:none;background:var(--c-acc);color:#fff;border-radius:40px;padding:9px 28px 6px;font:800 34px/1.4 Taj}.wh .tex{font-size:50px}
-.wx{display:flex;gap:18px;align-items:flex-start;min-height:106px}.wx>i{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c-acc);color:#fff;font:800 33px/64px Alx;text-align:center;font-style:normal}.wx>p{margin:0;padding-top:4px;font:700 36px/1.42 Taj;color:var(--c-title)}
+.wh{display:flex;align-items:center;gap:28px;margin-bottom:14px;color:var(--c-title)}.wh>b{flex:none;background:var(--c-acc);color:#fff;border-radius:40px;padding:9px 28px 6px;font:600 34px/1.4 Taj}.wh .tex{font-size:50px}
+.wx{display:flex;gap:18px;align-items:flex-start;min-height:106px}.wx>i{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c-acc);color:#fff;font:600 33px/64px Alx;text-align:center;font-style:normal}.wx>p{margin:0;padding-top:4px;font:700 36px/1.42 Taj;color:var(--c-title)}
 .wf{display:flex;justify-content:center;font-size:62px;line-height:1.2;color:var(--c-title);padding:4px 0 0}
 .wf.sent{display:block;text-align:center;font:700 46px/1.5 Taj}.wf.sent .tex{font-size:1.12em}   /* تمرين بجملة: «7/12 من العدد 18» */
 /* نص عاليمين، وعاليسار مساحة مسطّرة كاملة للأستاذ */
 .brd{position:absolute;left:70px;right:70px;top:140px;bottom:62px;display:grid;grid-template-columns:minmax(0,var(--bw,760px)) minmax(0,1fr);gap:44px}
 .rcol{min-width:0;display:flex;flex-direction:column;gap:18px}.rcol>p{margin:0;font:500 36px/1.5 Taj;color:var(--c-title)}.brd>.wcard{padding:16px 40px 40px}
-.stu{background:#fff;border-radius:20px;box-shadow:0 2px 10px rgba(30,36,82,.08),inset 0 0 0 1.5px rgba(30,36,82,.13);padding:14px 26px 20px}.stu>b{display:block;font:700 33px/1.4 Taj;color:#5F6C88;margin-bottom:8px}
+.stu{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 1.5px rgba(30,36,82,.13);padding:14px 26px 20px}.stu>b{display:block;font:700 33px/1.4 Taj;color:#5F6C88;margin-bottom:8px}
 .stu>div{direction:ltr;display:flex;justify-content:center;font-size:52px;line-height:1.2;color:var(--c-title);padding:12px 14px;border-radius:16px;transition:box-shadow .4s,background .4s}.sl.s1 .stu>div{box-shadow:0 0 0 5px #F86800;background:rgba(248,104,0,.1)}
 /* سؤال الاختيار: نصّو، خيارات عمودين، و«صحيح.» و«ليس هذا.» قدّام التعليل */
 .qt{margin:0;font:700 38px/1.5 Taj!important;color:var(--c-title)}.qt .tex{font-size:1.1em}.qt:has(.mfrac){line-height:1.72!important}.qt .tex:has(.mfrac){padding-block:.15em .3em}.opts.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.opts.g2 .opt{font-size:36px;padding:12px 10px;gap:8px}.opts.g2.sm .opt{font-size:32px}.opts.g2 .opt i{width:42px;height:42px;font-size:25px;line-height:42px}
 .qt .tex:has(.mfrac),.giv .tex:has(.mfrac),.why .tex:has(.mfrac),.opt .tex:has(.mfrac),.sumc .tex:has(.mfrac),.sumw .tex:has(.mfrac){padding-block:.15em}
-.why>b{font-weight:800}.why>b.y{color:#1F8A4C}.why>b.n{color:#B3263A}
+.why>b{font-weight:600}.why>b.y{color:#1F8A4C}.why>b.n{color:#B3263A}
 .wst{position:absolute;inset:0;touch-action:none;cursor:crosshair}   /* مسرح فاضي للكتابة: أول لمسة بتشغّل القلم */
 
 /* ===== الخلاصة: بطاقات مرقّمة، «الخطأ الأهمّ»، والدرس القادم (متل درس المغناطيسية) ===== */
 .sumg{position:absolute;left:70px;right:70px;top:150px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .sumc{position:relative;background:var(--card);box-shadow:inset 0 0 0 2px var(--cardb);border-radius:20px;padding:16px 92px 14px 26px;min-height:150px;box-sizing:content-box;color:var(--txt);font:500 38px/1.5 Taj}
-.sumc i{position:absolute;right:22px;top:20px;width:52px;height:52px;border-radius:50%;background:var(--f-acc);color:#0E1650;font:800 28px/54px Alx;text-align:center;font-style:normal}
-.sumc h3{margin:0 0 4px;font:800 36px/1.4 Alx,Taj;color:var(--f-acc)}
+.sumc i{position:absolute;right:22px;top:20px;width:52px;height:52px;border-radius:50%;background:var(--f-acc);color:#0E1650;font:600 28px/54px Alx;text-align:center;font-style:normal}
+.sumc h3{margin:0 0 4px;font:600 36px/1.4 Alx,Taj;color:var(--f-acc)}
 .sumw{position:absolute;left:70px;right:70px;bottom:104px;background:rgba(248,104,0,.16);border-inline-start:9px solid #F86800;border-radius:14px;padding:18px 28px;font:600 36px/1.5 Taj;color:var(--txt);display:flex;align-items:center;gap:30px}.sumw>b{flex:none;color:#FF9A4D}.sumw>span{flex:1;min-width:0}
 /* أربع بطاقات أو أقل: أكبر، بلا فراغ تحتهن */
 .sumg.few{top:170px;gap:28px}.sumg.few .sumc{min-height:220px;padding-top:26px;font-size:43px}.sumg.few .sumc h3{font-size:42px;margin-bottom:14px}.sumg.few .sumc i{top:30px}
@@ -277,10 +277,10 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 /* ===== بطاقات عالمسرح ===== */
 .pcards{position:absolute;inset:70px 50px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:28px}
 .pcard{width:322px;box-sizing:border-box;background:var(--card);box-shadow:inset 0 0 0 2px var(--cardb);border-radius:22px;padding:22px 16px;text-align:center;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:8px}
-.pcard svg{width:180px;height:132px;overflow:visible}.pcard b{font:800 34px Alx,Taj}.pcard .sy{font:700 46px Taj}
+.pcard svg{width:180px;height:132px;overflow:visible}.pcard b{font:600 34px Alx,Taj}.pcard .sy{font:700 46px Taj}
 .rules{position:absolute;inset:44px 46px;display:flex;flex-direction:column;gap:26px;justify-content:center}
 .rule{background:var(--card);box-shadow:inset 0 0 0 2px var(--cardb);border-radius:22px;padding:20px 34px;color:var(--txt)}
-.rule h3{margin:0 0 2px;font:800 36px Alx,Taj;color:var(--acc-st)}
+.rule h3{margin:0 0 2px;font:600 36px Alx,Taj;color:var(--acc-st)}
 .rule .big{font-size:54px;display:flex;justify-content:center;margin:0 0 12px}
 .rule .gen{font-size:40px;display:flex;justify-content:center;padding-top:14px;border-top:2px dashed var(--ink3)}
 .rule p{margin:8px 0 0;font:500 35px/1.5 Taj}
@@ -347,9 +347,9 @@ body[data-full="1"] #flogo,body[data-full="p"] #plogo{display:flex}
 
 #nav .tocb{width:auto;display:inline-flex;align-items:center;gap:10px;padding:0 18px;margin-inline-start:6px;font:700 25px/1 Taj;background:rgba(255,255,255,.14);direction:rtl}html[dir="ltr"] #nav .tocb{direction:ltr}#nav .tocb span{padding-top:4px}#nav .tocb:hover{background:#F86800}
 #toc{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;padding:44px 64px 40px;box-sizing:border-box;background:radial-gradient(1500px circle at 62% 40%,#1D3478 0%,#141E5A 48%,#0A0F34 100%);color:#fff;font-family:Taj}#toc.on{display:flex;animation:tocin .22s ease both}@keyframes tocin{from{opacity:0;transform:translateY(14px)}}
-.toch{display:flex;align-items:center;gap:24px;padding-bottom:20px;margin-bottom:22px;border-bottom:2px solid rgba(255,255,255,.16)}.toch b{font:800 50px/1.2 Alx,Taj}.toch span{font:700 36px/1.3 Taj;color:var(--acc-st,#FFCB62)}.toch em,.tocl em{font-style:normal;color:inherit}.toch .tocx{margin-inline-start:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 32px/1 Taj}.toch .tocx:hover{background:#F86800}
-.tocl{flex:1;min-height:0;column-gap:34px;column-fill:balance;font-size:32px}.tocg{break-inside:avoid;padding-bottom:.62em}.tocg.lg{break-inside:auto}.tocn{display:flex;align-items:center;break-after:avoid;gap:.42em;font:800 1em/1.25 Taj;color:var(--acc-st,#FFCB62);padding:.1em 0 .28em}.tocn i{flex:none;min-width:1.5em;height:1.5em;border-radius:50%;background:var(--acc-st,#FFCB62);color:#0E1650;font:800 .84em/1.66em Alx,Taj;text-align:center;font-style:normal}.tocn i.q{min-width:.5em;width:.5em;height:.5em}
-.tocr{display:flex;align-items:flex-start;break-inside:avoid;gap:.24em;border-radius:12px}.tocr button{border:0;background:transparent;color:#fff;font:inherit;line-height:1.3;border-radius:12px;cursor:pointer}.tocr button:not(.tx){flex:none;margin-top:.06em;min-width:1.86em;padding:.18em .2em .1em;font-weight:700;font-size:.86em;color:#9FB4EA;background:rgba(255,255,255,.07)}.tocr .tx{flex:1;min-width:0;text-align:start;font-weight:500;padding:.2em .3em .12em;text-wrap:balance}.tocr:hover{background:rgba(255,255,255,.1)}.tocr button.cur{background:#F86800;color:#fff}.tocr.cur .tx{font-weight:800;color:#FFB27A}
+.toch{display:flex;align-items:center;gap:24px;padding-bottom:20px;margin-bottom:22px;border-bottom:2px solid rgba(255,255,255,.16)}.toch b{font:600 50px/1.2 Alx,Taj}.toch span{font:700 36px/1.3 Taj;color:var(--acc-st,#FFCB62)}.toch em,.tocl em{font-style:normal;color:inherit}.toch .tocx{margin-inline-start:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 32px/1 Taj}.toch .tocx:hover{background:#F86800}
+.tocl{flex:1;min-height:0;column-gap:34px;column-fill:balance;font-size:32px}.tocg{break-inside:avoid;padding-bottom:.62em}.tocg.lg{break-inside:auto}.tocn{display:flex;align-items:center;break-after:avoid;gap:.42em;font:600 1em/1.25 Taj;color:var(--acc-st,#FFCB62);padding:.1em 0 .28em}.tocn i{flex:none;min-width:1.5em;height:1.5em;border-radius:50%;background:var(--acc-st,#FFCB62);color:#0E1650;font:600 .84em/1.66em Alx,Taj;text-align:center;font-style:normal}.tocn i.q{min-width:.5em;width:.5em;height:.5em}
+.tocr{display:flex;align-items:flex-start;break-inside:avoid;gap:.24em;border-radius:12px}.tocr button{border:0;background:transparent;color:#fff;font:inherit;line-height:1.3;border-radius:12px;cursor:pointer}.tocr button:not(.tx){flex:none;margin-top:.06em;min-width:1.86em;padding:.18em .2em .1em;font-weight:700;font-size:.86em;color:#9FB4EA;background:rgba(255,255,255,.07)}.tocr .tx{flex:1;min-width:0;text-align:start;font-weight:500;padding:.2em .3em .12em;text-wrap:balance}.tocr:hover{background:rgba(255,255,255,.1)}.tocr button.cur{background:#F86800;color:#fff}.tocr.cur .tx{font-weight:600;color:#FFB27A}
 
 body{
   --m:#1398AA;--letter:#05081C;
@@ -389,7 +389,7 @@ body{
 .mtlk{fill:var(--metal1);stroke:var(--ball-edge);stroke-width:1.5}
 .rulb{fill:rgba(185,195,255,.15);stroke:rgba(200,210,255,.6);stroke-width:2}.rult{stroke:#DCE4FF;stroke-width:2}.ruln{fill:#DCE4FF;font:700 20px Taj}
 .hook{fill:none;stroke:#E6ECF9;stroke-width:4;stroke-linecap:round}
-.brs{fill:url(#gBrass);stroke:rgba(0,0,0,.42);stroke-width:1.5}.brsh{fill:#fff;opacity:.34}.wlab{fill:#33240A;font:800 21px Taj}
+.brs{fill:url(#gBrass);stroke:rgba(0,0,0,.42);stroke-width:1.5}.brsh{fill:#fff;opacity:.34}.wlab{fill:#33240A;font:600 21px Taj}
 .blkb{fill:url(#gBlk);stroke:rgba(0,0,0,.45);stroke-width:1.5}.blkh{fill:#fff;opacity:.3}
 .blkt{fill:#1B2450;font-family:KaTeX_Math,Taj;font-style:italic;font-weight:400}
 .blk.b2 .blkb{fill:url(#gBlk2)}
@@ -459,6 +459,23 @@ body{
 /* كل أسطر البطاقة بنفس الخط والارتفاع (32/50): ارتفاعها بيطلع رقم صحيح، فما بتختلف مطارح الحل بكسل بين الوضعين */
 .qcard{font-size:32px;line-height:50px}.qcard .tag{vertical-align:top;margin:0;margin-inline-end:14px;padding:7px 18px;line-height:36px}.qcard .qs .qp{margin:0}
 .qcard .qtab{float:left;margin:2px 0 6px 28px}
+
+/* ════ الستايل الهادي (2/1/2027): أشكال مسطّحة بلون واحد وخطوط رفيعة، بلا لمعة ولا ظل ولا صناديق. السهم من AF ════ */
+.stage,.figp,.fig{--yc:#F0D48C;--ec:#8FD3E4;--pc:#EFA0B4}.stage .c-or,.figp .c-or,.stage .c-ac,.figp .c-ac{--c:#F0A982}.stage .c-gr,.figp .c-gr{--c:#A8D5BF}.stage .c-la,.figp .c-la{--c:#C9BDF0}
+.spr path{stroke-width:max(2.6px,calc(var(--sw,5)*.8px))}.spb{stroke:#7480B4}.spf{stroke:#F6F2E8}.spr.cu .spf{stroke:#F0BFA0}.spr.cu .spb{stroke:#9A7466}.spr.cy .spf{stroke:#8FD3E4}.spr.cy .spb{stroke:#4C7EA4}.spr.hot .spf{stroke:#F0A982}.spr.hot .spb{stroke:#9A6A58}
+.mtl,.mtlv{fill:#A9B5DA;stroke:none}.mtlk{fill:#16246B;stroke:#F6F2E8;stroke-width:3}.hook{stroke:#F6F2E8;stroke-width:3.5}.brs{fill:#DCC7A3;stroke:none}.wlab{fill:#1B2450;font-weight:700}
+.rulb{fill:rgba(246,242,232,.05);stroke:rgba(246,242,232,.5);stroke-width:2}.rult{stroke:#F6F2E8;stroke-opacity:.75}.ruln{fill:#F6F2E8;font-weight:500}
+.blkb{fill:#CBD3EC;stroke:none}.blk.b2 .blkb{fill:#C9BDF0}.flrb{fill:#F6F2E8;fill-opacity:.08;stroke:none}.flrt{fill:#F6F2E8;opacity:.9}
+.pt{stroke:none}.atm{fill:#F0B3B0}.atb{stroke:#A9B5DA;stroke-width:3}.atb.brk{stroke:#F0A982}.orig{stroke:#F0D48C;stroke-width:2.5}.orig.hot{stroke:#F0A982;stroke-width:3}
+.plot{fill:rgba(246,242,232,.03);stroke:none}.cgrid{stroke:rgba(246,242,232,.14)}.ctick{stroke:#F6F2E8;stroke-opacity:.8}.ctk{font-weight:500}.gl{stroke-width:4}
+.area{fill:#F0A982;fill-opacity:.24}.areab{fill:#8FD3E4;fill-opacity:.2}.rct{fill:#F0A982;fill-opacity:.24;stroke:#F0A982;stroke-width:1.5}
+.lblbg,.tagbg{fill:none;stroke:none}.ebar{opacity:.85}.ebox{fill:rgba(246,242,232,.06);stroke:rgba(246,242,232,.35)}
+.road{fill:rgba(246,242,232,.06)}.roadl{stroke:#F6F2E8}.bump{fill:#DCC7A3;opacity:1}.carb{fill:#8CC7CE;fill-opacity:.34;stroke:#8CC7CE;stroke-width:3}.carw{fill:#16246B;stroke:#8CC7CE;stroke-width:2}.carl{fill:#F0E2B4}.well{fill:#16246B}
+.tire{fill:#16246B;stroke:#F6F2E8;stroke-width:5}.rim{fill:none;stroke:#A9B5DA;stroke-width:2.5}.spoke{stroke:#A9B5DA;stroke-width:2.5}.leaf{fill:#A9B5DA;stroke:#16246B;stroke-width:2}.pist{fill:#CBD3EC;stroke:none}.person{fill:#CBD3EC;stroke:none}
+.inc{fill:#DCC7A3;fill-opacity:.14;stroke:#DCC7A3;stroke-opacity:.5;stroke-width:2.5}.fod.bg .mxw{background:none;box-shadow:none;border-radius:0;border-bottom:2.5px solid currentColor;padding:2px 8px 6px}.fo.or .fod,.fo.ac .fod{color:#F0A982}.fo.cy .fod{color:#8FD3E4}.fo.ye .fod{color:#F0D48C}.fo.la .fod{color:#C9BDF0}.fo.gr .fod{color:#A8D5BF}.fo.re .fod{color:#F0B3B0}
+.zring{fill:#16246B;stroke:#F6F2E8;stroke-width:3}.zoomln{stroke:#F6F2E8;stroke-opacity:.6}
+.col .ctl{margin-block:-3px}
+.fcard{background:none;box-shadow:none;border-radius:0;border-bottom:3px solid #8FD3E4;padding:4px 20px 12px}
 </style><script>/* خفّة الانتقال على الشاشات: شاشات التصوير أندرويد بدقة 4K (طلب المستخدم 24/12/2026: «عاللابتوب ما علقت أبداً، بس عالشاشة علقت»).
    انتقال المورف بيمسك حوالي 33 طبقة، يعني 9.5 شاشات 4K، وبيركّبهن مع كل إطار. اللابتوب بيلحّق لأن دقتو ربع هالدقة، والشاشة لأ.
    هون، وبس على أندرويد: القديمة بتتلاشى فوق الجديدة، والقطع بتطلع وحدة ورا التانية متل قبل، بلا تصوير طبقات · رسمات الشرائح بتنبنى من قبل، والأستاذ لسا على أول شريحة · لوحات Canvas و3D بدقة 1.25 بدل 2 · ولوحة القلم الفاضية ما بتتركّب.
@@ -513,7 +530,7 @@ body{
     Promise.all([...(D.fonts || [])].map((f) => f.load().catch(() => 0))).then(() => D.fonts && D.fonts.ready).then(() => setTimeout(warm, 300));      // كل الخطوط أول: كتابة Canvas بتنرسم فيها من أول مرة
   });
 })();
-</script></head>
+</script><style id="flat-css">#deck use[href^="#apMon"]{display:none}#deck use[href^="#apMon"]+text{paint-order:stroke;stroke:#1B2566;stroke-width:7px;stroke-linejoin:round}#deck .col .ttl{font-weight:600}#deck :is(.hw1,.prt,.hli,.mtr h3) b,#deck .mtr h3{font-weight:600}#deck [style*="font:800"],#deck [style*="font:900"],#deck [style*="font: 800"],#deck [style*="font: 900"],#deck [style*="font-weight:800"],#deck [style*="font-weight:900"],#deck [style*="font-weight: 800"],#deck [style*="font-weight: 900"],#deck [font-weight="800"],#deck [font-weight="900"]{font-weight:600!important}</style></head>
 <body data-full="0" data-lay="n"><svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="gP" cx=".36" cy=".32" r=".74"><stop offset="0" style="stop-color:var(--p-hi)"/><stop offset=".5" style="stop-color:var(--pc)"/><stop offset="1" style="stop-color:var(--p-lo)"/></radialGradient>
 <radialGradient id="gN" cx=".36" cy=".32" r=".74"><stop offset="0" style="stop-color:var(--n-hi)"/><stop offset=".5" style="stop-color:var(--nc)"/><stop offset="1" style="stop-color:var(--n-lo)"/></radialGradient>
@@ -590,7 +607,7 @@ body{
 <section class="sl " data-lab="p3b" data-lay="f"><div class="full solve compact"><div class="fhd"><div class="kick"><i>3</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الثالثة</em></h1></div><div class="qcard"><span class="tag">المسألة الثالثة</span><div class="qs"><p class="qp">يوضّح الشكل المجاور جسماً <span class="tex">A</span> كتلته <span class="tex">m=100\ \mathrm{g}</span> مرتبطاً بنابض مرن ثابت صلابته <span class="tex">k=10\ \mathrm{N.m^{-1}}</span> مثبّت في أعلى المستوي المائل الأملس بافتراض <span class="nb"><span class="tex">g=10\ \mathrm{m.s^{-2}}</span>.</span></p><p class="qp">3. مقدار التغيّر في الطاقة الكامنة الثقالية للجسم. &nbsp; 4. وازن بين الطاقة الكامنة الثقالية للجسم والطاقة الكامنة المرونيّة للنابض بعد الاستطالة وماذا تستنتج؟</p></div></div><div class="figp"><svg class="art " id="p3b" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 3"><div class="solstep st" data-s="1"><i></i><div><span class="lb">الانخفاض</span>&zwnj;ينزل الجسم على المستوي المائل مسافة <span class="tex">x</span> فينخفض شاقولياً: <span class="tex d">h=x\sin\theta=0.05\times0.5=0.025\ \mathrm{m}</span></div></div><div class="solstep st" data-s="2"><i></i><div><span class="lb">الطاقة الثقالية</span>&zwnj;تنقص طاقته الكامنة الثقالية: <span class="tex d">\Delta E_P=-mgh=-0.1\times10\times0.025=-0.025\ \mathrm{J}</span></div></div><div class="solstep st" data-s="3"><i></i><div><span class="lb">الموازنة</span>&zwnj;نقصت الطاقة الكامنة الثقالية للجسم <span class="tex">0.025\ \mathrm{J}</span> واختزن النابض <span class="nb"><span class="tex">0.0125\ \mathrm{J}</span>:</span> نستنتج أنّ النابض اختزن نصف ما خسره الجسم من طاقة كامنة ثقالية.</div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
 <section class="sl " data-lab="p4a" data-lay="f"><div class="full solve compact"><div class="fhd"><div class="kick"><i>4</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الرابعة</em></h1></div><div class="qcard"><span class="tag">المسألة الرابعة</span><div class="qs"><p class="qp">يوضّح الشكل المجاور جسماً <span class="tex">A</span> كتلته <span class="tex">m=200\ \mathrm{g}</span> موضوع أمام حلقات نابض مرن مهمل الكتلة ثابت صلابته <span class="tex">k=50\ \mathrm{N.m^{-1}}</span> مثبّت في النقطة <span class="nb"><span class="tex">B</span>،</span> نضغط على الجسم <span class="tex">A</span> وفق محور النابض بحيث يسبّب انضغاطاً في النابض مقداره <span class="tex">x=2\ \mathrm{cm}</span> وتُترك الجملة دون سرعة ابتدائية (باعتبار سطح المستوي الأفقي أملس).</p><p class="qp"><b>المطلوب:</b> 1. حساب الطاقة الكامنة المرونية التي اختزنها النابض. &nbsp; 2. حساب السرعة الابتدائية التي ينطلق بها الجسم لحظة عودة النابض لطوله الأصلي.</p></div></div><div class="figp"><svg class="art " id="p4a" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 0"><div class="solstep st" data-s="1"><i></i><div><span class="lb">الطاقة الكامنة المرونيّة</span><span class="tex d">E_P=\tfrac{1}{2}\,k\,x^2=\tfrac{1}{2}\times50\times(0.02)^2=0.01\ \mathrm{J}</span></div></div><div class="solstep st" data-s="2"><i></i><div><span class="lb">سرعة الانطلاق</span>&zwnj;تتحوّل طاقة النابض الكامنة المرونيّة إلى طاقة حركيّة: <span class="tex d">\tfrac{1}{2}\,mv^2=E_P</span> <span class="tex d">v=\sqrt{\frac{2E_P}{m}}=\sqrt{\frac{2\times0.01}{0.2}}=\sqrt{0.1}\simeq0.316\ \mathrm{m.s^{-1}}</span></div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
 <section class="sl " data-lab="p4b" data-lay="f"><div class="full solve"><div class="fhd"><div class="kick"><i>4</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الرابعة</em></h1></div><div class="qcard"><span class="tag">المسألة الرابعة</span><div class="qs"><p class="qp">يوضّح الشكل المجاور جسماً <span class="tex">A</span> كتلته <span class="tex">m=200\ \mathrm{g}</span> موضوع أمام حلقات نابض مرن مهمل الكتلة ثابت صلابته <span class="tex">k=50\ \mathrm{N.m^{-1}}</span> مثبّت في النقطة <span class="nb"><span class="tex">B</span>،</span> نضغط على الجسم <span class="tex">A</span> وفق محور النابض بحيث يسبّب انضغاطاً في النابض مقداره <span class="tex">x=2\ \mathrm{cm}</span> وتُترك الجملة دون سرعة ابتدائية (باعتبار سطح المستوي الأفقي أملس).</p><p class="qp">3. ما طبيعة حركة الجسم <span class="tex">A</span> على المستوي بعد انفصاله عن النابض؟ ما المبدأ الذي اعتمدته في الإجابة؟</p></div></div><div class="figp"><svg class="art " id="p4b" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 2"><div class="solstep st" data-s="1"><i></i><div><span class="lb">طبيعة الحركة</span>&zwnj;بعد انفصاله عن النابض يتحرّك الجسم حركة مستقيمة منتظمة بالسرعة التي انطلق بها.</div></div><div class="solstep st" data-s="2"><i></i><div><span class="lb">المبدأ</span>&zwnj;مبدأ العطالة: محصّلة القوى الخارجيّة المؤثّرة في الجسم معدومة (ثقله وردّ فعل المستوي متعاكسان، ولا احتكاك) فيحافظ على سرعته.</div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
-<section class="sl " data-lab="p5a" data-lay="f"><div class="full solve"><div class="fhd"><div class="kick"><i>5</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الخامسة</em></h1></div><div class="qcard"><span class="tag">المسألة الخامسة</span><div class="qs"><p class="qp">يتوضّع نابض على مستوي مائل عن الأفق بزاوية <span class="tex">30^\circ</span> بحيث يكون طرفه السفلي ثابت، ومحور النابض يقع في مستوي شاقولي ويبلغ طول النابض في وضع الاسترخاء <span class="nb"><span class="tex">40\ \mathrm{cm}</span>،</span> وثابت صلابته <span class="nb"><span class="tex">k=200\ \mathrm{N.m^{-1}}</span>.</span></p><p class="qp">نترك جسم كتلته <span class="tex">m=1\ \mathrm{kg}</span> ينزلق دون احتكاك على السطح المائل من مسافة <span class="tex">x_0=100\ \mathrm{cm}</span> عن طرف النابض الأعلى.</p><p class="qp">ما مقدار الانضغاط الأعظمي للنابض بعد صدمه من قبل الجسم؟</p></div></div><div class="figp"><svg class="art " id="p5a" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 0"><div class="solstep st" data-s="1"><i></i><div><span class="lb">مصونية الطاقة</span>&zwnj;السرعة معدومة لحظة الترك ولحظة الانضغاط الأعظمي <span class="nb"><span class="tex">x</span>،</span> وقد انخفض الجسم شاقولياً <span class="nb"><span class="tex">h=(x_0+x)\sin\theta</span>،</span> فتتحوّل طاقته الكامنة الثقالية إلى طاقة كامنة مرونيّة: <span class="tex d">mg\,(x_0+x)\sin\theta=\tfrac{1}{2}\,k\,x^2</span></div></div><div class="solstep st" data-s="2"><i></i><div><span class="lb">التعويض</span>&zwnj;باعتبار <span class="nb"><span class="tex">g=10\ \mathrm{m.s^{-2}}</span>:</span> <span class="tex d">1\times10\times(1+x)\times0.5=\tfrac{1}{2}\times200\,x^2\quad\Rightarrow\quad5+5x=100\,x^2</span></div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
+<section class="sl " data-lab="p5a" data-lay="f"><div class="full solve"><div class="fhd"><div class="kick"><i>5</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الخامسة</em></h1></div><div class="qcard"><span class="tag">المسألة الخامسة</span><div class="qs"><p class="qp">يتوضّع نابض على مستوي مائل عن الأفق بزاوية <span class="tex">30^\circ</span> بحيث يكون طرفه السفلي ثابت، ومحور النابض يقع في مستوي شاقولي ويبلغ طول النابض في وضع الاسترخاء <span class="nb"><span class="tex">40\ \mathrm{cm}</span>،</span> وثابت صلابته <span class="nb"><span class="tex">k=200\ \mathrm{N.m^{-1}}</span>.</span></p><p class="qp">نترك جسم كتلته <span class="tex">m=1\ \mathrm{kg}</span> ينزلق دون احتكاك على السطح المائل من مسافة <span class="tex">x_0=100\ \mathrm{cm}</span> عن طرف النابض الأعلى.</p><p class="qp">ما مقدار الانضغاط الأعظمي للنابض بعد صدمه من قبل الجسم؟</p></div></div><div class="figp"><svg class="art " id="p5a" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 0"><div class="solstep st" data-s="1"><i></i><div><span class="lb">مصونية الطاقة</span>&zwnj;السرعة معدومة لحظة الترك ولحظة الانضغاط الأعظمي <span class="nb"><span class="tex">x</span>،</span> وقد انخفض الجسم شاقولياً <span class="nb"><span class="tex">h=(x_0+x)\sin\theta</span>،</span> فتتحوّل طاقته الكامنة الثقالية إلى طاقة كامنة مرونيّة: <span class="tex d">mg\,(x_0+x)\sin\theta=\tfrac{1}{2}\,k\,x^2</span></div></div><div class="solstep st" data-s="2"><i></i><div><span class="lb">التعويض</span>&zwnj;باعتبار <span class="nb"><span class="tex">g=10\ \mathrm{m.s^{-2}}</span>:</span> <span class="tex d">1\times10\times(1+x)\times0.5=\tfrac{1}{2}\times200\,x^2</span> <span class="tex d">\Rightarrow\ \ 5+5x=100\,x^2</span></div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
 <section class="sl " data-lab="p5b" data-lay="f"><div class="full solve"><div class="fhd"><div class="kick"><i>5</i><span class="k2"><u>أختبر نفسي</u><s> · </s><b>ثانياً: حلّ المسائل الآتية</b></span></div><h1>المسألة <em>الخامسة</em></h1></div><div class="qcard"><span class="tag">المسألة الخامسة</span><div class="qs"><p class="qp">يتوضّع نابض على مستوي مائل عن الأفق بزاوية <span class="tex">30^\circ</span> بحيث يكون طرفه السفلي ثابت، ومحور النابض يقع في مستوي شاقولي ويبلغ طول النابض في وضع الاسترخاء <span class="nb"><span class="tex">40\ \mathrm{cm}</span>،</span> وثابت صلابته <span class="nb"><span class="tex">k=200\ \mathrm{N.m^{-1}}</span>.</span></p><p class="qp">نترك جسم كتلته <span class="tex">m=1\ \mathrm{kg}</span> ينزلق دون احتكاك على السطح المائل من مسافة <span class="tex">x_0=100\ \mathrm{cm}</span> عن طرف النابض الأعلى.</p><p class="qp">ما مقدار الانضغاط الأعظمي للنابض بعد صدمه من قبل الجسم؟</p></div></div><div class="figp"><svg class="art " id="p5b" viewBox="0 0 680 380"></svg></div><div class="solbox" style="counter-reset:sol 2"><div class="solstep st" data-s="1"><i></i><div><span class="lb">معادلة من الدرجة الثانية</span><span class="tex d">20\,x^2-x-1=0\quad\Rightarrow\quad(4x-1)(5x+1)=0</span></div></div><div class="solstep fin st" data-s="2"><i></i><div>نأخذ الحلّ الموجب: <span class="nb"><span class="tex">x=0.25\ \mathrm{m}</span>،</span> فيصبح طول النابض عندئذٍ <span class="tex">0.40-0.25=0.15\ \mathrm{m}</span></div></div></div><div class="tpad"><span>✎ تعقيبات الأستاذ</span></div></div></section>
 <section class="sl " data-lab="crit" data-lay="n"><div class="stage"><svg class="art " id="crit" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>؟</i><span class="k2"><b>تفكير ناقد</b></span></div><h1 class="ttl">تفكير <em>ناقد</em></h1><div class="dash"></div><p class="sm">تُزوّد السيّارات بنوابض أو صفائح فولاذية مختلفة الأطوال تُثبّت على المحاور الأمامية والخلفية للسيّارات حيث تعمل على امتصاص الصدمات والاهتزازات الميكانيكية للسيّارة نتيجة السير على الطرقات كما هو موضّح بالصورة جانباً.</p><p class=""><b>ما الفرق بين النوعين من حيث الاستخدام؟</b></p></div></section>
 <section class="sl " data-lab="more" data-lay="n"><div class="stage"><svg class="art " id="more" viewBox="0 0 1152 1080"></svg></div><div class="col"><div class="kick"><i>؟</i><span class="k2"><b>أبحث أكثر</b></span></div><h1 class="ttl">أبحث <em>أكثر</em></h1><div class="dash"></div><p class="">لدينا نابضان كما هو موضّح بالشكل حيث عدد حلقات كلٍّ منهما 10.</p><p class=""><b>أيّ النابضين يتحمّل قوّة ضاغطة أكثر؟</b> ابحث عبر الشابكة عن ذلك واستخدام كلٍّ منهما.</p></div></section>
@@ -968,7 +985,7 @@ body{
     const SW = ['#F86800', '#FFD23F', '#FFFFFF', '#5FD3F0', '#182050'];   // برتقالي، أصفر، أبيض، سماوي للمسرح؛ والكحلي للورق
     function init() { [...bar.querySelectorAll('.sw')].forEach((b, i) => { b.style.background = SW[i]; b.dataset.c = SW[i]; }); pick(SW[0]); }
     function pick(c) { col = c; bar.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.c === c)); }
-    const strokes = () => (ink[cur] = ink[cur] || []); window.__ink = strokes;
+    const strokes = () => (ink[cur] = ink[cur] || []); window.__ink = strokes;      // خطوط الشريحة الحالية: المحّاية (kit/pen.js) بتحط مسحتها بنفس القايمة
     function line(s) {
       const p = s.p; if (!p.length) return;
       cx.strokeStyle = s.c; cx.lineWidth = s.w; cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -1085,12 +1102,36 @@ body{
   window.__deck = { show, go, next, prev, setStep, maxOf: (i) => maxOf(slides[i]), get cur() { return cur; }, get step() { return step; }, slides,
     get motion() { return MO.on; }, set motion(v) { MO.on = v; }, get trans() { return MO.job; }, get last() { return MO.last; }, freeze: MO.freeze, thaw: MO.thaw, morph: MO.can };
 })();
-</script><script>/* لوحات درس «قوّة توتّر النابض» (فيزياء الحادي عشر العلمي، الدرس الخامس) · v6
+</script><script>/* @draw AF · الأسهم والألوان الهادية للفيزيا (قرار المستخدم 31/12/2026: سهم مسطّح رفيع متل «12 علمي أشعة مقدمة الوحدة الأولى»). مجرّد ما ينذكر AF بـ labs.js بيصير سهم المحرّك K.arrow (وكل شي بيرسم فيه: F2.ar وdim، C2.ray وvec، O2.tan وcen، M2…) بهالشكل: لون واحد، ساق رفيعة، وراس مشقوق من ورا.
+   path([x, y], [x, y], عرض الساق) ← d لمسار SVG. arc(x, y, r, a0, a1, عرض, k) ← d لسهم دوران (راديان، عكس الساعة، وk ضغط شاقولي). soft(لون) نفس الدرجة وأهدى. الألوان: SC القوس، TC الزاوية وω، VC السرعة، AO الدفع وα، CC نحو المركز، WG الثقل، BL أزرق، SD رملي، GR باهت، WH كريمي، OK صح، NO غلط. المثال: 11s-phys-3 */
+window.AF = (() => {
+  'use strict';
+  const { el } = K, f1 = (v) => (+v).toFixed(1), SC = '#8FD3E4', TC = '#C9BDF0', VC = '#F0D48C', AO = '#F0A982', CC = '#EFA0B4', WG = '#A8D5BF', BL = '#A7CBF2', SD = '#DCC7A3', GR = '#A9B5DA', WH = '#F6F2E8', OK = '#97DDB4', NO = '#F4747E', BG = '#16246B';
+  const path = (A, T, w = 8) => { const l = Math.hypot(T[0] - A[0], T[1] - A[1]) || 1, u = [(T[0] - A[0]) / l, (T[1] - A[1]) / l], h = Math.min(w * 5.25, l * .8), hw = h * .42, s = Math.min(w / 2, hw * .55), k = h * (.72 + .28 * s / hw), q = (z, d, n) => `${f1(z[0] + u[0] * d - u[1] * n)} ${f1(z[1] + u[1] * d + u[0] * n)}`; return `M${q(A, 0, s)}L${q(T, -k, s)}L${q(T, -h, hw)}L${q(T, 0, 0)}L${q(T, -h, -hw)}L${q(T, -k, -s)}L${q(A, 0, -s)}Z`; };
+  /* سهم دوران: شريط رفيع على قوس، وراسو نفس راس السهم */
+  const arc = (x, y, r, a0, a1, w = 6, k = 1) => {
+    const s = Math.sign(a1 - a0) || 1, L = Math.abs(a1 - a0) * r, h = Math.min(w * 5.25, L * .8), hw = h * .42, t = Math.min(w / 2, hw * .55), b = h * (.72 + .28 * t / hw), e = a1 - s * b / r, n = Math.max(2, Math.ceil(Math.abs(e - a0) / .08)), P = (q, a) => `${f1(x + q * Math.cos(a))} ${f1(y - k * q * Math.sin(a))}`, o = [], i0 = [];
+    for (let i = 0; i <= n; i++) { const a = a0 + (e - a0) * i / n; o.push(P(r + t, a)); i0.unshift(P(r - t, a)); }
+    const H = a1 - s * h / r; return `M${o.join('L')}L${P(r + hw, H)}L${P(r, a1)}L${P(r - hw, H)}L${i0.join('L')}Z`;
+  };
+  /* OKLCH: نفس الدرجة وتشبّع أقل (متل flat.py) */
+  const MEM = {}; const soft = (c, k = .66) => {
+    if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const id = c + k; if (MEM[id]) return MEM[id]; const lin = (v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(c.slice(i, i + 2), 16) / 255));
+    let [l, m, s] = [.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b].map(Math.cbrt); const L = Math.max(.36, Math.min(.95, .2104542553 * l + .793617785 * m - .0040720468 * s)), A = k * (1.9779984951 * l - 2.428592205 * m + .4505937099 * s), B = k * (.0259040371 * l + .7827717662 * m - .808675766 * s);
+    [l, m, s] = [L + .3963377774 * A + .2158037573 * B, L - .1055613458 * A - .0638541728 * B, L - .0894841775 * A - 1.291485548 * B].map((v) => v ** 3); const gam = (v) => (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+    return (MEM[id] = '#' + [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map((v) => Math.round(255 * gam(Math.max(0, Math.min(1, v)))).toString(16).padStart(2, '0')).join(''));
+  };
+  /* سهم المحرّك: نفس المدخلات، وراسو بطول head فما بيتغيّر مكان أي اسم جنبو */
+  K.arrow = (g, x1, y1, x2, y2, cls = '', o = {}) => { const k = o.k == null ? 1 : o.k, q = el('g', { class: 'arr ' + cls }, g); el('path', { d: path([x1, y1], [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k], Math.max(2.6, Math.min(8.5, (o.head || 18) / 5.25))) }, q); return q; };
+  return { path, arc, soft, SC, TC, VC, AO, CC, WG, BL, SD, GR, WH, OK, NO, BG };
+})();
+
+/* لوحات درس «قوّة توتّر النابض» (فيزياء الحادي عشر العلمي، الدرس الخامس) · v6
    هالملف بينجمع من parts/*.js بالترتيب (bash lessons/ph11_5/mk.sh)، فعدّل القطع مو labs.js.
    كل لوحة: LABS.<data-lab> = { init(slide), enter(), leave(), step(k) } */
 (() => {
   'use strict';
-  const { el, txt, arrow, label, tex, tween, ease, LABS } = K;
+  const { el, txt, arrow, label, tex, tween, ease, LABS } = K, { WH } = AF;      // AF: السهم المعتمد (2/1/2027)، والأشكال مسطّحة من lesson.css
   const q = (s, sel) => s.querySelector(sel), qa = (s, sel) => [...s.querySelectorAll(sel)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const nf = (v, d = 2) => String(+(+v).toFixed(d));
@@ -1100,7 +1141,7 @@ body{
   const pick = (s, attr, val) => qa(s, `[data-${attr}]`).forEach((b) => b.classList.toggle('on', b.dataset[attr] === String(val)));
   const still = (f) => ({ init(s) { this.s = s; f(s, 0); }, step(k) { if (this.s) f(this.s, k); } });      // رسمة بتنرسم من جديد مع كل نقرة
 
-  /* ---------- نابض حلزوني مجسّم بين نقطتين ---------- */
+  /* ---------- نابض حلزوني بين نقطتين: خط واحد، واللي ورا أهدى ---------- */
   function spring(g, x1, y1, x2, y2, o = {}) {
     const n = o.n || 10, r = o.r || 22, w = o.w || 5, lead = o.lead == null ? 14 : o.lead;
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux;
@@ -1118,7 +1159,7 @@ body{
     const ends = `M${x1.toFixed(1)} ${y1.toFixed(1)}L${(x1 + ux * lead).toFixed(1)} ${(y1 + uy * lead).toFixed(1)}M${(x2 - ux * lead).toFixed(1)} ${(y2 - uy * lead).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
     runs.b.forEach((pts) => el('path', { d: path(pts), class: 'spb' }, G));
     el('path', { d: ends, class: 'spf' }, G);
-    runs.f.forEach((pts) => { const d = path(pts); el('path', { d, class: 'spo' }, G); el('path', { d, class: 'spf' }, G); });
+    runs.f.forEach((pts) => { const d = path(pts); el('path', { d, class: 'spf' }, G); });
     return G;
   }
 
@@ -1146,14 +1187,12 @@ body{
     el('path', { d: `M${cx} ${y}v14`, class: 'hook' }, G);
     el('rect', { x: cx - W * .28, y: y + 12, width: W * .56, height: 13, rx: 4, class: 'brs' }, G);
     el('rect', { x: cx - W / 2, y: y + 23, width: W, height: H, rx: 8, class: 'brs' }, G);
-    el('rect', { x: cx - W / 2 + 6, y: y + 29, width: 7, height: H - 12, rx: 3.5, class: 'brsh' }, G);
     if (lab) txt(G, cx, y + 23 + H / 2 + 8, lab, 'wlab', { 'text-anchor': 'middle' });
     return y + 23 + H;
   }
   function block(g, x, y, w, h, lab, o = {}) {      // جسم: زاويته اليسرى من فوق عند (x, y)
     const G = el('g', { class: 'blk ' + (o.cls || '') }, g);
     el('rect', { x, y, width: w, height: h, rx: 9, class: 'blkb' }, G);
-    el('rect', { x: x + 6, y: y + 6, width: w - 12, height: h * .28, rx: 6, class: 'blkh' }, G);
     if (lab) {
       const t = txt(G, x + w / 2 - (o.sub ? 7 : 0), y + h / 2 + (o.fs || 38) * .3, lab, 'blkt', { 'text-anchor': 'middle', style: `font-size:${o.fs || 38}px` });
       if (o.sub) { const s2 = el('tspan', { dy: 8, style: 'font-size:.62em' }, t); s2.textContent = o.sub; }
@@ -1163,13 +1202,13 @@ body{
   function floor(g, x0, x1, y, h = 30) {      // سطح أفقي أملس: وجهه العلوي عند y
     const G = el('g', { class: 'flr' }, g);
     el('rect', { x: x0, y, width: x1 - x0, height: h, rx: 5, class: 'flrb' }, G);
-    el('rect', { x: x0 + 2, y: y + 2, width: x1 - x0 - 4, height: 6, rx: 3, class: 'flrt' }, G);
+    el('rect', { x: x0, y, width: x1 - x0, height: 4, rx: 2, class: 'flrt' }, G);
     return G;
   }
   function wall(g, x, y, h, fh = 30) {      // جدار تثبيت: وجهه اليمين عند x وقاعدته عند y
     const G = el('g', { class: 'flr' }, g);
-    el('rect', { x: x - 44, y: y - h, width: 44, height: h + fh, rx: 5, class: 'flrb' }, G);
-    el('rect', { x: x - 8, y: y - h + 2, width: 6, height: h - 4, rx: 3, class: 'flrt' }, G);
+    void fh; el('rect', { x: x - 44, y: y - h, width: 44, height: h, class: 'flrb' }, G);
+    el('rect', { x: x - 4, y: y - h, width: 4, height: h + 4, rx: 2, class: 'flrt' }, G);
     return G;
   }
   /* مشهد أفقي: جدار وسطح ونابض وجسم. o: {xw, y, x1, L, bw, bh, lab, sub, n, r, w, cls, bcls, xb, plate} */
@@ -1256,7 +1295,7 @@ body{
     return { X, Y, G };
   }
   const poly = (g, pts, cls) => el('polyline', { points: pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), class: cls }, g);
-  const dot = (g, x, y, r = 9, cls = 'c-or') => { el('circle', { cx: x, cy: y, r: r + 9, class: 'glo ' + cls }, g); return el('circle', { cx: x, cy: y, r, class: 'pt ' + cls }, g); };
+  const dot = (g, x, y, r = 9, cls = 'c-or') => { return el('circle', { cx: x, cy: y, r, class: 'pt ' + cls }, g); };
 
   /* ================= 1: الغلاف — السيارة والمطبّ ================= */
   /* رسم السيارة: x موضعها، GY مستوى الطريق، b ارتفاعا جسمها عند المحورين، wy ارتفاعا العجلتين، a0 دوران العجلات */
@@ -1430,7 +1469,7 @@ body{
         }
         if (j < NR - 1) X.forEach((x) => spring(svg, x, y + RB, x, YR[j + 1] - RB, { n: 4, r: 10, w: 3.6, lead: 3 }));
       });
-      YR.forEach((y) => X.forEach((x) => K.ball(svg, x, y, RB, 'p', false)));
+      YR.forEach((y) => X.forEach((x) => el('circle', { cx: x, cy: y, r: RB, class: 'atm' }, svg)));
       if (pull > .03) {
         const xs0 = X[NC - 1] + RB + 14, len = Math.min(40 + 30 * pull, 1142 - xs0), ym = (YR[0] + YR[NR - 1]) / 2;
         force(svg, xs0, ym, len, 0, 'c-or', 'F', { lx: -len / 2, ly: -20, anchor: 'middle' }); force(svg, X[0] - RB - 14, ym, -len, 0, 'c-or', 'F', { lx: len / 2, ly: -20, anchor: 'middle' });
@@ -2184,7 +2223,7 @@ body{
     dash(svg, 166, 106, 250, 106);
     const D = el('g', { class: 'c-ye' }, svg); arrow(D, 232, 149, 232, 108, '', { width: 2.4, head: 9 }); arrow(D, 232, 149, 232, 190, '', { width: 2.4, head: 9 });
     txt(D, 244, 156, '4 m', 'tx', { 'text-anchor': 'start', style: 'font-size:22px' });
-    txt(svg, 150, 246, '40', 'tx', { 'text-anchor': 'middle', style: 'font-size:20px;paint-order:stroke;stroke:#0A0F34;stroke-width:5px' });
+    txt(svg, 150, 246, '40', 'tx', { 'text-anchor': 'middle', style: 'font-size:20px' });
   });
   LABS.p1a = figP1('p1a'); LABS.p1b = figP1('p1b');
 
@@ -2265,7 +2304,7 @@ body{
     spring(svg, x2, 300, x2, 560, { n: 7, r: 70, w: 15, lead: 6 });
     el('rect', { x: x2 - 100, y: 276, width: 200, height: 26, rx: 10, class: 'mtl' }, svg); el('rect', { x: x2 - 92, y: 556, width: 184, height: 20, rx: 9, class: 'mtl' }, svg);
     el('line', { x1: x2 - 84, y1: 420, x2: x2 - 190, y2: 380, class: 'ln thin c-ac' }, svg); label(svg, x2 - 236, 372, 'نابض', { cls: 'c-ac' });
-    el('line', { x1: x2 + 32, y1: 640, x2: x2 + 120, y2: 600, class: 'ln thin c-ac' }, svg); label(svg, x2 + 150, 560, 'مكبس هيدروليكي', { cls: 'c-ac sm' });
+    el('line', { x1: x2 + 32, y1: 640, x2: x2 + 134, y2: 598, class: 'ln thin c-ac' }, svg); label(svg, x2 + 212, 572, 'مكبس', { cls: 'c-ac sm' }); label(svg, x2 + 212, 614, 'هيدروليكي', { cls: 'c-ac sm' });
   });
 
   /* ================= أبحث أكثر: نابضان بعشر حلقات ================= */
@@ -2306,11 +2345,11 @@ body{
   function slope(g, ox, oy, len, deg) {
     const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), P = (u, v = 0) => [ox + u * c + v * s, oy - u * s + v * c];
     el('line', { x1: ox - 10, y1: oy, x2: ox + len * c + 16, y2: oy, class: 'ln thin c-dim' }, g);
-    el('path', { d: `M${P(len, 14)[0]} ${P(len, 14)[1]}L${ox + len * c} ${oy}L${ox} ${oy}Z`, class: 'flrb', opacity: .35 }, g);
+    el('path', { d: `M${P(len, 4)[0]} ${P(len, 4)[1]}L${ox + len * c} ${oy}L${ox} ${oy}Z`, class: 'inc' }, g);
     el('path', { d: `M${ox + 78} ${oy}A78 78 0 0 0 ${ox + 78 * c} ${oy - 78 * s}`, class: 'ln thin c-gr' }, g);
     MX(g, ox + 132, oy - 24, '\\theta=30^\\circ', { anchor: 'start', cls: 'gr', w: 220, size: 32 });
-    const a = P(0, 0), b = P(len, 0), b2 = P(len, 12), a2 = P(0, 12);
-    el('path', { d: `M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${b2[0]} ${b2[1]}L${a2[0]} ${a2[1]}Z`, class: 'flrb' }, g);
+    const a = P(0, 0), b = P(len, 0), b2 = P(len, 5), a2 = P(0, 5);
+    el('path', { d: `M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${b2[0]} ${b2[1]}L${a2[0]} ${a2[1]}Z`, class: 'flrt' }, g);
     return P;
   }
   /* جسم على المستوي المائل: زاويته السفلى عند u، عرضه w وارتفاعه h */
@@ -2375,8 +2414,8 @@ body{
     const { A, a, b, c } = t3graph(svg, Kk >= 3);
     [['A', a, -26, -10], ['B', b, -4, -30], ['C', c, 26, 8]].forEach(([n, p, dx, dy]) => { el('circle', { cx: p[0], cy: p[1], r: 6, class: 'fl c-wh' }, svg); MX(svg, p[0] + dx, p[1] + dy, n, { w: 80, size: 32 }); });
     const g1 = at(1); guide(g1, A, .02, 2); BX(g1, 400, 258, 'k=\\dfrac{2}{0.02}=100\\,\\mathrm{N.m^{-1}}', 'or', { size: 30 });
-    const g2 = at(2); guide(g2, A, .04, 4, 'c-cy'); BX(g2, 250, 140, 'F=4\\,\\mathrm{N}', 'cy');
-    MX(at(3), 150, 210, 'F=kx', { cls: 'or', w: 200 });
+    const g2 = at(2); guide(g2, A, .04, 4, 'c-cy'); BX(g2, 226, 140, 'F=4\\,\\mathrm{N}', 'cy');
+    MX(at(3), 146, 190, 'F=kx', { cls: 'or', w: 200 });
   });
   LABS.t3b = liveFig('t3b', 4, (svg, Kk, at) => {
     const { a, b, c } = t3graph(svg, false);
@@ -2410,7 +2449,7 @@ body{
 
   /* ---------- تطبيق (5): الوصلان ---------- */
   function t5base(g, hs, hp, labs) {
-    ROUND(g, 60, 52, 220, 220, hs); ROUND(g, 360, 52, 260, 220, hp);
+    if (!labs) { ROUND(g, 60, 52, 220, 220, hs); ROUND(g, 360, 52, 260, 220, hp); }
     MX(g, 170, 26, 'k=15\\,\\mathrm{N.m^{-1}}', { w: 300, size: 32 }); MX(g, 490, 26, 'k=80\\,\\mathrm{N.m^{-1}}', { w: 300, size: 32 });
     el('rect', { x: 110, y: 70, width: 120, height: 12, rx: 6, class: 'mtl' }, g);
     spring(g, 170, 82, 170, 162, { n: 5, r: 16, w: 4 }); spring(g, 170, 162, 170, 242, { n: 5, r: 16, w: 6.5 });
@@ -2471,8 +2510,8 @@ body{
     const xc = Kk >= 9 ? .04 * C6.S : 0, o = c6(svg, { xc });
     bars(svg, [[520, Kk >= 9 ? 0 : 1, 'E_K', 'c-la'], [600, Kk >= 9 ? 1 : 0, 'E_P', 'c-or']]);
     AR(svg, 380, 52, Kk >= 9 ? 'الانضغاط الأعظمي' : 'لحظة الاصطدام', { cls: Kk >= 9 ? 'c-or' : '' });
-    if (Kk === 10) BX(at(10), 415, 112, 'x=\\pm0.04\\,\\mathrm{m}', 'ye');
-    const g11 = at(11); DIM(g11, o.xe, 346, o.x0, 346); BX(g11, 415, 112, 'x=-0.04\\,\\mathrm{m}', 'or');
+    if (Kk === 10) BX(at(10), 426, 112, 'x=\\pm0.04\\,\\mathrm{m}', 'ye', { size: 30 });
+    const g11 = at(11); DIM(g11, o.xe, 346, o.x0, 346); BX(g11, 426, 112, 'x=-0.04\\,\\mathrm{m}', 'or', { size: 30 });
   });
   LABS.t6d = liveFig('t6d', 12, (svg, Kk, at) => {
     const o = c6(svg, { xc: .04 * C6.S });
@@ -2536,7 +2575,7 @@ body{
     const g1 = at(1), r = Math.PI / 6;
     ARR(g1, c[0], c[1], c[0], c[1] + 120, 'c-re'); MX(g1, c[0] - 14, c[1] + 118, '\\vec{w}', { anchor: 'end', cls: 're', w: 90 });
     ARR(g1, c[0], c[1], c[0] - 70 * Math.sin(r), c[1] - 70 * Math.cos(r), 'c-gr'); MX(g1, c[0] - 66, c[1] - 92, '\\vec{R}', { cls: 'gr', w: 90 });
-    ARR(g1, c[0], c[1], c[0] + 104 * Math.cos(r), c[1] - 104 * Math.sin(r), 'c-cy'); MX(g1, c[0] + 112, c[1] - 74, '\\vec{F}_s', { cls: 'cy', w: 100 });
+    ARR(g1, c[0], c[1], c[0] + 104 * Math.cos(r), c[1] - 104 * Math.sin(r), 'c-cy'); MX(g1, c[0] + 132, c[1] - 126, '\\vec{F}_s', { cls: 'cy', w: 100 });
     const g2 = at(2); el('line', { x1: n0[0], y1: n0[1], x2: n1[0], y2: n1[1], class: 'ln dash c-ye' }, g2); el('line', { x1: e0[0], y1: e0[1], x2: e1[0], y2: e1[1], class: 'ln dash c-ye' }, g2);
     const d0 = P(610 - P3.L, -74), d1 = P(end, -74); DIM(g2, d0[0], d0[1], d1[0], d1[1]); BX(g2, 120, 44, 'x=0.05\\,\\mathrm{m}', 'ye');
     BX(at(3), 128, 112, 'E_P=0.0125\\,\\mathrm{J}', 'or');
@@ -2569,8 +2608,8 @@ body{
     const g3 = at(3); [330, 410, 490].forEach((x) => { block(GHOST(g3), x, Y - W, W, W, ''); ARR(g3, x + W / 2 - 30, Y - W - 26, x + W / 2 + 40, Y - W - 26, 'c-la', 4); });
     ARR(g3, 560 + W / 2 - 30, Y - W - 26, 560 + W / 2 + 40, Y - W - 26, 'c-la', 4); AR(g3, 430, 110, 'حركة مستقيمة منتظمة');
     const g4 = at(4), cx = 560 + W / 2, cy = Y - W / 2; ARR(g4, cx, cy, cx, cy + 90, 'c-re'); ARR(g4, cx, cy, cx, cy - 90, 'c-gr');
-    MX(g4, cx + 30, cy + 76, '\\vec{w}', { anchor: 'start', cls: 're', w: 90 }); MX(g4, cx + 30, cy - 76, '\\vec{R}', { anchor: 'start', cls: 'gr', w: 90 });
-    BX(g4, 230, 50, '\\sum\\vec{F}=\\vec{0}', 'gr');
+    MX(g4, cx + 30, cy + 76, '\\vec{w}', { anchor: 'start', cls: 're', w: 90 }); MX(g4, cx + 30, cy - 104, '\\vec{R}', { anchor: 'start', cls: 'gr', w: 90 });
+    BX(g4, 150, 50, '\\sum\\vec{F}=\\vec{0}', 'gr');
   });
 
   /* ---------- المسألة الخامسة: جسم بينزلق على نابض أسفل مستوٍ مائل ---------- */
@@ -2788,11 +2827,13 @@ body{
 })();
 </script><script>/* تصليحات صغيرة لكل الدروس، بلا إعادة بناء (25/12/2026). ملف لحالو بلا أي اعتماد على المحرّك (متل dots.js): الباني بيحطّو بكل درس، وgo.py بيزيدو على الملفات الجاهزة.
    1) رسمة الجواب كاملة: إذا انقلبت الشريحة قبل ما تخلص حركة الجواب الصح، وقت الرجعة بينكشف الجواب من جديد. قبل كانت الرسمة بتضل ناقصة.
-   2) عنوان أسفل الورقة: سماح من فوق. همزة «أ» كانت مقصوصة. */
+   2) عنوان أسفل الورقة: سماح من فوق. همزة «أ» كانت مقصوصة.
+   3) عنوان الشريحة: إذا انقاس قبل ما يوصل خطّو كان يطلع أعرض من العمود. بينقاس من جديد بعد ما توصل الخطوط (30/12). */
 (() => {
   'use strict';
   const D = document, P = window.__deck; if (!P || !P.setStep || window.__fixes) return; window.__fixes = 1;
   D.head.appendChild(D.createElement('style')).textContent = '#colft{padding-top:8px}';
+  if (D.fonts && D.fonts.load) Promise.all(['600 64px Alx', '800 64px Alx', '500 40px Taj', '700 40px Taj'].map((f) => D.fonts.load(f, 'aأ'))).then(() => { D.querySelectorAll('[data-fit]').forEach((e) => { delete e.dataset.fit; }); D.fonts.dispatchEvent(new Event('loadingdone')); }).catch(() => {});
   const LONG = 9000, now = () => performance.now(), has = (e, c) => e.classList.contains(c);      // أطول حركة جواب بالدروس حوالي 5 ثواني
   P.slides.forEach((s) => {
     const Y = [...s.querySelectorAll('.opts .opt[data-ok="1"]')]; if (!Y.length) return;
@@ -2807,4 +2848,22 @@ body{
     [s, ...Y].forEach((e) => m.observe(e, { attributes: true, attributeFilter: ['class'] }));
   });
 })();
-</script><script>K.start();</script></body></html>
+</script><script id="flat-js">/* الستايل الهادي (kit/flat.py): كل تدرّج بالرسمات بيصير لون واحد، واللمعة بتختفي، والتوهّج بيصير دائرة خفيفة */
+(() => {
+  'use strict';
+  const D = new WeakSet(), cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); cv.canvas.width = cv.canvas.height = 1;
+  const rgba = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return cv.getImageData(0, 0, 1, 1).data; }, lum = (p) => (.3 * p.r + .59 * p.g + .11 * p.b) / 255;
+  const hue = (p) => { const M = Math.max(p.r, p.g, p.b), m = Math.min(p.r, p.g, p.b), d = M - m; return d < 30 ? null : 60 * (M === p.r ? ((p.g - p.b) / d + 6) % 6 : M === p.g ? (p.b - p.r) / d + 2 : (p.r - p.g) / d + 4); }, hueGap = (p, q) => { const a = hue(p), b = hue(q); if (a == null || b == null) return 0; const d = Math.abs(a - b); return Math.min(d, 360 - d); };      // سما الغروب: لونين بعاد عن بعض، فمنتصفهن عكر ← لون أول السما
+  const flat = (G) => {
+    if (D.has(G) || G.closest('mask')) return; const S = [...G.querySelectorAll('stop')]; if (S.length < 2) return; D.add(G);
+    if (G.id && document.querySelector(`mask [fill="url(#${CSS.escape(G.id)})"]`)) return;                                     // قناع: تلاشيه جزء من الرسمة
+    const P = S.map((s) => { const c = getComputedStyle(s), q = rgba(c.stopColor), t = s.getAttribute('offset') || '0', o = parseFloat(t) || 0; return { r: q[0], g: q[1], b: q[2], a: parseFloat(c.stopOpacity), o: /%/.test(t) ? o / 100 : o }; });
+    if (G.getAttribute('gradientUnits') === 'userSpaceOnUse' && P.every((p) => p.a > .3) && hueGap(P[0], P[P.length - 1]) > 50) return;      // لونين بعاد، ومكانهن محسوب بالرسمة (فوق الخط أخضر وتحتو أحمر): اللون إلو معنى، فبيضل
+    const rad = G.nodeName === 'radialGradient', V = P.filter((p) => p.a > .02), hi = Math.max(0, ...V.map((p) => p.a)), lo = Math.min(...P.map((p) => p.a)); let c, a;
+    if (lo < .06 && hi > .06) { const L = V.map(lum); c = V.reduce((x, p) => (p.a > x.a ? p : x)); a = Math.max(...L) - Math.min(...L) > .45 ? 0 : rad ? Math.min(.09, hi * .2) : Math.min(.14, hi * .3); }      // لمعة فوق جسم ← بتنشال، وتوهّج ← دائرة خفيفة
+    else { const t = rad ? .5 : hueGap(P[0], P[P.length - 1]) > 50 ? .1 : .35, i = Math.max(1, P.findIndex((p) => p.o >= t)), p = P[i - 1], q = P[i] || p, k = q.o > p.o ? Math.max(0, Math.min(1, (t - p.o) / (q.o - p.o))) : 0, m = (z) => p[z] + (q[z] - p[z]) * k; c = { r: m('r'), g: m('g'), b: m('b') }; a = P.reduce((x, z) => x + z.a, 0) / P.length; }
+    S.forEach((s) => { s.style.stopColor = `rgb(${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)})`; s.style.stopOpacity = a; });
+  };
+  const all = () => document.querySelectorAll('linearGradient,radialGradient').forEach(flat); window.__flat = all; all();
+  new MutationObserver((L) => { if (L.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && (/Gradient$|^stop$/.test(n.nodeName) || (n.querySelector && n.querySelector('linearGradient,radialGradient')))))) all(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();</script><script>K.start();</script></body></html>
