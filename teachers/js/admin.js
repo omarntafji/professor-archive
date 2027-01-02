@@ -33,11 +33,13 @@ function Shoot({ X }) {
 
 export function People(X) {
   const { W, phone } = X, ed = kindN(X, 'edit'), ak = kindN(X, 'ask'), fs = uniq(kindN(X, 'free').map((x) => x.s.id)), bl = W.toBuild(), one = (n) => n === 1, hid = W.S.people.some(W.away);
+  /* 1 مادة، 2-10 مواد، 11 وفوق بترجع مفرد: 18 مادة، 18 درساً */
+  const say = (n, a, few) => (one(n) ? a : n < 11 || (n % 100 > 2 && n % 100 < 11) ? few : a.replace(/^درس /, 'درساً '));
   const todo = [
-    [ak.length, one(ak.length) ? 'درس ينتظر فيه كلود جوابك' : 'دروس ينتظر فيها كلود جوابك', Object.assign({ stage: null, free: false }, one(ak.length) && { card: ak[0].k })],      // واحد: دغري على السؤال
-    [ed.length, one(ed.length) ? 'درس فيه ملاحظات للتعديل' : 'دروس فيها ملاحظات للتعديل', { stage: null, free: false }],
-    [bl.length, one(bl.length) ? 'مادة يلزمها دروس جديدة' : 'مواد يلزمها دروس جديدة', { stage: 0, build: true }],
-    [W.people.length ? fs.length : 0, one(fs.length) ? 'مادة ملفاتها جاهزة بلا أستاذ' : 'مواد ملفاتها جاهزة بلا أستاذ', { stage: 1, free: true }]
+    [ak.length, say(ak.length, 'درس ينتظر فيه كلود جوابك', 'دروس ينتظر فيها كلود جوابك'), Object.assign({ stage: null, free: false }, one(ak.length) && { card: ak[0].k })],      // واحد: دغري على السؤال
+    [ed.length, say(ed.length, 'درس فيه ملاحظات للتعديل', 'دروس فيها ملاحظات للتعديل'), { stage: null, free: false }],
+    [bl.length, say(bl.length, 'مادة يلزمها دروس جديدة', 'مواد يلزمها دروس جديدة'), { stage: 0, build: true }],
+    [W.people.length ? fs.length : 0, say(fs.length, 'مادة ملفاتها جاهزة بلا أستاذ', 'مواد ملفاتها جاهزة بلا أستاذ'), { stage: 1, free: true }]
   ].filter((x) => x[0]);
   const rows = W.people.map((p) => {
     const ids = W.idsOf(p), s = W.statsOf(p, ids), d = p.subjects.filter((x) => x.due && W.SUB[x.s] && W.statsOf(p, [x.s]).left).map((x) => x.due).sort()[0] || '', u = W.due(d), c = W.sorryN(p), sorry = c ? 'اعتذر ' + cnt(c, C.x) : '';

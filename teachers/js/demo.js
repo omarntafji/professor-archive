@@ -33,9 +33,9 @@ const J = (x) => JSON.parse(JSON.stringify(x));
 const row = (t, l) => { let w = DB.work.find((x) => x.t === t && x.l === l); if (!w) DB.work.push(w = { t, l, ready: null, ok: null, film: 0 }); return w; };
 function state() {
   if (!who) throw { code: 'auth' };
-  if (who === 'admin') return J(Object.assign({ me: { id: 'admin', role: 'admin', name: 'الإدارة', username: 'admin' }, hide: '12 +12s-math', bad: '' }, DB, { notes: DB.notes.filter((n) => n.sent) }));
+  if (who === 'admin') return J(Object.assign({ me: { id: 'admin', role: 'admin', name: 'الإدارة', username: 'admin' }, hide: '', bad: '' }, DB, { notes: DB.notes.filter((n) => n.sent) }));
   const p = DB.people.find((x) => x.id === who), my = (a) => a.filter((x) => x.t === who);
-  return J({ me: { id: p.id, role: 'teacher', name: p.name, username: p.username }, people: [Object.assign({}, p, { subjects: p.subjects.map((s) => ({ s: s.s, slot: s.slot, since: s.since, shared: DB.people.filter((o) => o.on && o.subjects.some((z) => z.s === s.s)).length > 1 })) })], work: my(DB.work), notes: my(DB.notes), sessions: my(DB.sessions), films: my(DB.films), hide: '12' });
+  return J({ me: { id: p.id, role: 'teacher', name: p.name, username: p.username }, people: [Object.assign({}, p, { subjects: p.subjects.map((s) => ({ s: s.s, slot: s.slot, since: s.since, shared: DB.people.filter((o) => o.on && o.subjects.some((z) => z.s === s.s)).length > 1 })) })], work: my(DB.work), notes: my(DB.notes), sessions: my(DB.sessions), films: my(DB.films), hide: '' });
 }
 const box = (lesson, x) => {
   const n = +x.n, t = (x.x || '').trim(), old = DB.notes.find((o) => o.t === who && o.l === lesson && o.n === n && !o.sent);
